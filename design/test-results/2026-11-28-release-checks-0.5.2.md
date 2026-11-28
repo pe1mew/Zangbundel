@@ -18,8 +18,8 @@ No manifest, permission, backup rule, dependency or database schema changed (`gi
 | **G-04** Network during import | Packet capture | **Not run:** no capture app on the phones. `platform/net` and the import's network code are unchanged since 0.4.0. Open with D-10's capture. |
 | **G-05** Logs | `git diff v0.5.1` on every Kotlin source file, for new `Log.`, `println` or `FieldLog.` calls | **Pass:** none added; the two `Log.d` lines in the diff moved from `sing` into `show` unchanged. Not rerun with `adb logcat` on a release build. |
 | **G-06** Dependencies | `git diff v0.5.1` on `libs.versions.toml`, `verification-metadata.xml` and every `build.gradle.kts` | **Pass.** No artefact or version changed; `app/build.gradle.kts` changed in `versionCode` and `versionName` only. |
-| **G-07** Reproducibility | A fresh clone of the tag, built as for 0.5.1, compared with CI's unsigned APK | **Not yet run:** needs the commit and tag `v0.5.2` (the owner's). |
-| **G-08** Signature | `apksigner verify --print-certs` on the GitHub APK and a Play install | **Not yet run:** after the tag and the owner's signing with the app signing key (RUNBOOK Step 9.7). The bundle is signed with the upload key `C0:A3:C6:…:95:17:2A`, as it should be. |
+| **G-07** Reproducibility | A fresh clone of `f2d1dd4`, the commit tag `v0.5.2` points at, with `core.autocrlf=false` in `C:\Users\drasv\build\zangbundel-0.5.2`; `assembleRelease` with `--no-daemon --no-build-cache --no-configuration-cache` and no `keystore.properties`. Compared with CI's unsigned APK (run 46170548816, which passed) | **Pass** (2026-11-28). Both are 5 891 682 bytes with SHA-256 `efdb7ecb52c39b5f9e22ffdc0da8b3f746fb89a505f549b968c9aeee4beb677e`; `cmp` finds no difference. |
+| **G-08** Signature | `apksigner verify --print-certs` (build-tools 34.0.0) on the APK downloaded from the GitHub release | **GitHub APK: pass** (2026-11-28). The owner signed the build of G-07 with apksigner 34.0.0 and the app signing key, `--v1-signing-enabled false` (from Command Prompt; the PowerShell form failed in Git Bash and in `cmd`): v2 and v3 verified, one signer, `CN=Remko Welling, O=PE1MEW, C=NL`, SHA-256 `57867b3f…a2c89b10`; versionCode 2026112801, versionName 0.5.2. Release https://github.com/pe1mew/Zangbundel/releases/tag/v0.5.2, published 2026-11-28 17:38 UTC (not a draft or pre-release, marked Latest), with `zangbundel-0.5.2.apk`, 5 902 730 bytes, SHA-256 `49204dbe86cd37e7cad652a814b9ca81c0ec69bc25216fa12d8c2a19179c598e`, the same as the file signed. **A Play install: not yet checked.** The bundle is signed with the upload key `C0:A3:C6:…:95:17:2A`, as it should be. |
 | **G-09** Fuzzing | `scripts/fuzz.sh 3600` on every target whose code changed since 0.5.1: `libraryOpen`, which reaches `PackageImport.sngCode` | **Pass.** 2026-11-28 16:54 to 17:54, `libraryOpen` 3 608 s, 0 findings, no `crash-*` file left. No other target reaches changed code: the singer's gate and `AndroidGatt` are app and platform code, which the fuzz targets do not cover; every target replays its saved inputs in `check`. |
 | **G-10** Assessment | `design/security-privacy-assessment.md` v0.34 | **Pass.** SP-43 is built as resolved (Low). The shorter waits change no data flow, permission or peer. No data to the developer; the Data safety declaration stays "no data collected". |
 
@@ -36,9 +36,10 @@ No manifest, permission, backup rule, dependency or database schema changed (`gi
 
 **Known and not fixed in 0.5.2:** a leave notice can still be lost when every retry goes to the same stale leader address (3 of 15 rounds on the Huawei), leaving the leader counting one singer too many until the campfire ends.
 
+**After the tag (2026-11-28).** Tag `v0.5.2` on `f2d1dd4`, G-07 passes, and the GitHub release carries the APK signed with the app signing key (RUNBOOK Step 9.7).
+
 **Open, the owner's:**
-- commit, upload the bundle to internal testing and promote it to the closed test, with the release notes of `docs/store-listing/` for nl-NL, de-DE and en-GB (the en-US text); D-01 to D-08 from the Play install (RUNBOOK Step 9.4 and 9.5);
-- tag `v0.5.2`, then G-07, G-08 and the GitHub release with the app-key APK (RUNBOOK Step 9.7);
-- commit and push the wiki clone (the manuals now say 0.5.2);
+- upload the bundle to internal testing and promote it to the closed test, with the release notes of `docs/store-listing/` for nl-NL, de-DE and en-GB (the en-US text); D-01 to D-08 and G-08 from the Play install (RUNBOOK Step 9.4 and 9.5);
+- commit and push the wiki clone (the manuals now say 0.5.2), if not done yet;
 - the German reviewer's check of the German release note;
 - G-04 and D-10's packet capture, as for 0.4.0.
