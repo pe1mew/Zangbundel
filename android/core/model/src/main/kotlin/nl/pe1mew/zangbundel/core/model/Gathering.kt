@@ -16,6 +16,6 @@ class GatheringId(bytes: ByteArray) {
     init { require(bytes.size == SIZE) { "gathering id must be $SIZE bytes" } }
     override fun equals(other: Any?): Boolean = other is GatheringId && bytes.contentEquals(other.bytes)
     override fun hashCode(): Int = bytes.contentHashCode()
-    override fun toString(): String = "GatheringId(" + bytes.joinToString("") { "%02x".format(it) } + ")"
+    override fun toString(): String = "GatheringId(" + bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') } + ")"
     companion object { const val SIZE = 5 }
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.model
 
+import kotlin.jvm.JvmInline
+
 /** Library id: song-format section 3.2 syntax, at most 64 characters. */
 @JvmInline
 value class LibraryId(val value: String) {
@@ -27,7 +29,7 @@ fun isValidId(value: String): Boolean = value.length in 1..64 && ID_PATTERN.matc
 class ContentHash(bytes: ByteArray) {
     val bytes: ByteArray = bytes.copyOf()
     init { require(bytes.size == SIZE) { "content hash must be $SIZE bytes" } }
-    fun toHex(): String = bytes.joinToString("") { "%02x".format(it) }
+    fun toHex(): String = bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
     override fun equals(other: Any?): Boolean = other is ContentHash && bytes.contentEquals(other.bytes)
     override fun hashCode(): Int = bytes.contentHashCode()
     override fun toString(): String = "ContentHash(${toHex()})"

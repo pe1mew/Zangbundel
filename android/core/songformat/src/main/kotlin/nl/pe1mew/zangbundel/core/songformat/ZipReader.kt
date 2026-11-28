@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.songformat
 
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.util.Locale
-import java.util.zip.CRC32
-import java.util.zip.DataFormatException
-import java.util.zip.Inflater
 
 /**
  * A bounded ZIP reader for release archives and snapshots (song-format 12.2, 12.7 step 1, 12.9).
@@ -40,7 +34,7 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
         val extraLen = u16(p.toInt() + 28)
         val start = p + LOCAL_HEADER + nameLen + extraLen
         val localName = zip.copyOfRange(p.toInt() + LOCAL_HEADER, minOf(zip.size, p.toInt() + LOCAL_HEADER + nameLen))
-        if (!localName.contentEquals(entry.name.toByteArray(Charsets.UTF_8))) throw Refused("A006", "${entry.name}: local name differs from the directory")
+        if (!localName.contentEquals(entry.name.utf8())) throw Refused("A006", "${entry.name}: local name differs from the directory")
         if (entry.compressedSize > zip.size - start) throw Refused("A001", "${entry.name}: data beyond the end")
         val data = zip.copyOfRange(start.toInt(), (start + entry.compressedSize).toInt())
         val out = when (entry.method) {
@@ -48,36 +42,21 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
             DEFLATED -> inflate(entry, data)
             else -> throw Refused("A004", "${entry.name}: method ${entry.method}")
         }
-        val crc = CRC32().apply { update(out) }.value
+        val crc = crc32(out)
         if (crc != entry.crc) throw Refused("A001", "${entry.name}: CRC mismatch")
         return out
     }
 
     private fun inflate(entry: Entry, data: ByteArray): ByteArray {
         val out = ByteArray(entry.size.toInt())
-        val inflater = Inflater(true)
-        try {
-            inflater.setInput(data)
-            var n = 0
-            while (!inflater.finished()) {
-                if (n == out.size) {
-                    // Declared size reached but the stream goes on: a bomb that lied in the directory (12.9).
-                    val probe = ByteArray(1)
-                    if (inflater.inflate(probe) > 0) throw Refused("A003", "${entry.name}: inflates beyond its declared ${entry.size} bytes")
-                    if (!inflater.finished()) throw Refused("A001", "${entry.name}: truncated deflate stream")
-                    break
-                }
-                val got = inflater.inflate(out, n, out.size - n)
-                if (got == 0 && (inflater.needsInput() || inflater.needsDictionary())) throw Refused("A001", "${entry.name}: truncated deflate stream")
-                n += got
-            }
-            if (n != out.size) throw Refused("A001", "${entry.name}: inflates to $n of ${entry.size} bytes")
-            return out
-        } catch (e: DataFormatException) {
-            throw Refused("A001", "${entry.name}: bad deflate data")
-        } finally {
-            inflater.end()
+        val n = inflateRaw(data, out)
+        when (n) {
+            INFLATE_BEYOND -> throw Refused("A003", "${entry.name}: inflates beyond its declared ${entry.size} bytes")
+            INFLATE_TRUNCATED -> throw Refused("A001", "${entry.name}: truncated deflate stream")
+            INFLATE_BAD -> throw Refused("A001", "${entry.name}: bad deflate data")
         }
+        if (n != out.size) throw Refused("A001", "${entry.name}: inflates to $n of ${entry.size} bytes")
+        return out
     }
 
     private fun u16(at: Int): Int = (zip[at].toInt() and 0xFF) or ((zip[at + 1].toInt() and 0xFF) shl 8)
@@ -161,7 +140,7 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
                 val mode = (external ushr 16) and 0xFFFF
                 val type = mode and 0xF000
                 if ((host == 3 || host == 19) && mode != 0L && type != 0x8000L && type != 0x4000L) throw Refused("A005", "$name is a special entry")
-                if (!seen.add(name.lowercase(Locale.ROOT))) throw Refused("A006", "$name occurs twice")
+                if (!seen.add(name.lowercase())) throw Refused("A006", "$name occurs twice")
                 if (csize < 0 || usize < 0) throw Refused("A001", "$name: bad sizes")
                 total += usize
                 entries += Entry(name, method, crc, csize, usize, offset)
@@ -178,7 +157,7 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
             val ascii = raw.all { it >= 0 }
             if (!ascii && (flags and 0x0800) == 0) throw Refused("A006", "a name that is not marked UTF-8")
             val name = try {
-                Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString()
+                utf8Strict(raw)
             } catch (e: CharacterCodingException) {
                 throw Refused("A006", "a name that is not UTF-8")
             }

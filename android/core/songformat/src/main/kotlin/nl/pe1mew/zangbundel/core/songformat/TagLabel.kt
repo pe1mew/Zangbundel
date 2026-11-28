@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.songformat
 
-import java.util.Locale
 
 /** Which label a tag is shown by (song format 4.2 as of v0.28), for `zangbundel.json` and a package's manifest alike. */
 object TagLabel {
@@ -13,9 +12,9 @@ object TagLabel {
      */
     fun choose(byLanguage: Map<String, String>, appLanguage: String): String? {
         if (byLanguage.isEmpty()) return null
-        val sorted = byLanguage.entries.sortedBy { it.key.lowercase(Locale.ROOT) }
+        val sorted = byLanguage.entries.sortedBy { it.key.lowercase() }
         fun find(code: String) = sorted.firstOrNull { it.key.equals(code, ignoreCase = true) }?.value
-        val app = appLanguage.lowercase(Locale.ROOT)
+        val app = appLanguage.lowercase()
         return find(app) ?: find(app.substringBefore('-')) ?: find("en") ?: sorted.first().value
     }
 }

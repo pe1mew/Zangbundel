@@ -2,10 +2,6 @@
 package nl.pe1mew.zangbundel.core.songformat
 
 import nl.pe1mew.zangbundel.core.model.isValidId
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.text.Normalizer
-import java.util.Locale
 
 /** A setlist file `.zbs` (song-format section 13), entries in sung order. */
 data class Setlist(
@@ -40,7 +36,7 @@ object SetlistParser {
         fun add(level: ReportLevel, code: String, line: Int? = null, detail: String? = null) { report += ReportEntry(level, code, path, line, detail) }
         // Over the size of 13.1 nothing is read; 13.6 has no code of its own, so SL001 names the reason.
         if (bytes.size > Limits.SONG_FILE_MAX_BYTES) { add(ReportLevel.SONG_ERROR, "SL001", detail = "${bytes.size} bytes"); return Result(null, report) }
-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) {
+        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) {
             add(ReportLevel.SONG_ERROR, "SL001", detail = "not valid UTF-8"); return Result(null, report)
         }
         if (text.any { SongParser.isControl(it) }) {   // C0 and C1, as in songs (5.1, v0.24)
@@ -73,7 +69,7 @@ object SetlistParser {
                             val v = value.orEmpty()
                             // 5.3 (v0.24): split at the first run of spaces or tabs, as in songs.
                             val split = v.indexOfFirst { it == ' ' || it == '\t' }
-                            val metaName = (if (split < 0) v else v.substring(0, split)).lowercase(Locale.ROOT)
+                            val metaName = (if (split < 0) v else v.substring(0, split)).lowercase()
                             val metaValue = if (split < 0) "" else v.substring(split).trim(' ', '\t')
                             when (metaName) {
                                 "id" -> if (id != null) add(ReportLevel.SONG_ERROR, "SL002", n, "a second id") else id = metaValue
@@ -122,7 +118,7 @@ object SetlistParser {
         val colon = inner.indexOf(':')
         val name = (if (colon < 0) inner else inner.substring(0, colon)).trim(' ', '\t')
         if (!Regex("[A-Za-z_]+").matches(name)) return null
-        return name.lowercase(Locale.ROOT) to (if (colon < 0) null else inner.substring(colon + 1).trim(' ', '\t'))
+        return name.lowercase() to (if (colon < 0) null else inner.substring(colon + 1).trim(' ', '\t'))
     }
 
     const val EXTENSION = ".zbs"
@@ -170,7 +166,7 @@ object SetlistResolver {
 
     /** Case- and accent-insensitive form of a title (13.5): NFD without combining marks, lower case, single spaces. */
     fun fold(title: String): String =
-        Normalizer.normalize(title, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase(Locale.ROOT).trim().replace(Regex("\\s+"), " ")
+        nfd(title).replace(Regex("\\p{Mn}+"), "").lowercase().trim().replace(Regex("\\s+"), " ")
 }
 
 /** Writes a setlist as 13.5 asks for an export: canonical, titles as comments, `? <title>` for entries never resolved. */

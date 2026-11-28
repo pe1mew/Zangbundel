@@ -2,8 +2,6 @@
 package nl.pe1mew.zangbundel.core.songformat
 
 import nl.pe1mew.zangbundel.core.model.ContentHash
-import java.security.MessageDigest
-import java.text.Normalizer
 
 /**
  * Canonical form and content hash of a song file (song-format section 8).
@@ -12,13 +10,13 @@ import java.text.Normalizer
  * normalise to NFC, CRLF and lone CR become LF, trailing spaces and tabs are removed per line,
  * trailing empty lines are removed and exactly one LF ends the file.
  *
- * The platform calls (NFC, SHA-256) are confined to this file (architecture A-05).
+ * The platform calls (NFC, SHA-256) are behind `Platform.kt` (architecture A-27).
  */
 object Canonical {
     /** Returns the canonical text; `changed` reports whether the input deviated (report code W001). */
     fun canonicalise(text: String): Result {
         var s = text.removePrefix("﻿")
-        s = Normalizer.normalize(s, Normalizer.Form.NFC)
+        s = nfc(s)
         s = s.replace("\r\n", "\n").replace('\r', '\n')
         val lines = s.split('\n').map { it.trimEnd(' ', '\t') }.toMutableList()
         while (lines.isNotEmpty() && lines.last().isEmpty()) lines.removeAt(lines.size - 1)
@@ -27,7 +25,7 @@ object Canonical {
     }
 
     fun hash(canonicalText: String): ContentHash {
-        val digest = MessageDigest.getInstance("SHA-256").digest(canonicalText.toByteArray(Charsets.UTF_8))
+        val digest = sha256(canonicalText.utf8())
         return ContentHash(digest.copyOf(ContentHash.SIZE))
     }
 

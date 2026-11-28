@@ -6,15 +6,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.time.OffsetDateTime
-import java.time.format.DateTimeParseException
 
 /** A library's release index `releases.json` (song-format 12.6). */
 data class ReleaseIndex(val library: String, val releases: List<Release>) {
     data class Release(val version: String, val revision: String, val created: String, val url: String, val size: Long, val sha256: String) {
-        internal val createdAt: OffsetDateTime get() = OffsetDateTime.parse(created)
+        internal val createdAt: IsoTime get() = IsoTime.parse(created) ?: throw IllegalArgumentException(created)
     }
 
     /** The release to install: ordered by `created`, never by version string (12.6). */
@@ -32,7 +28,7 @@ data class ReleaseIndex(val library: String, val releases: List<Release>) {
          */
         fun parse(bytes: ByteArray): ReleaseIndex? {
             if (bytes.size > MAX_BYTES) return null
-            val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { return null }
+            val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { return null }
             if (LibraryFileParser.depth(text) > LibraryFileParser.MAX_DEPTH) return null
             val root = try { Json.parseToJsonElement(text) as? JsonObject } catch (e: Exception) { null } ?: return null
             fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -50,7 +46,7 @@ data class ReleaseIndex(val library: String, val releases: List<Release>) {
             return ReleaseIndex(library, releases)
         }
 
-        private fun isTime(s: String) = try { OffsetDateTime.parse(s); true } catch (e: DateTimeParseException) { false }
+        private fun isTime(s: String) = IsoTime.parse(s) != null
         private val REVISION = Regex("^([0-9a-f]{40}|[0-9a-f]{64})$")
         private val SHA256 = Regex("^[0-9a-f]{64}$")
     }
