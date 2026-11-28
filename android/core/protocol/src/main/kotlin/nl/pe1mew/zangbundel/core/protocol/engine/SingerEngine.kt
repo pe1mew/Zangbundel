@@ -251,7 +251,8 @@ class SingerEngine(
             client.control(ControlCommand(tok, random.nextBytes(FieldSizes.COMMAND_ID), ControlCommand.LEAVE, gid = g), ek)
             Sent.YES
         } catch (e: Transport.GattException) {
-            // 10.11: refused (0x80, 0x88) or the link broke; the singer has left anyway and the leader's 10-minute rule catches up.
+            // 10.11: refused (0x80, 0x88) or the link broke; the singer has left anyway. The leader has no expiry,
+            // so a notice that never arrives leaves the singer counted until the gathering ends.
             if (e.status == Transport.CONNECTION_FAILED) Sent.UNREACHABLE else Sent.REFUSED
         } finally {
             runCatching { client.close() }

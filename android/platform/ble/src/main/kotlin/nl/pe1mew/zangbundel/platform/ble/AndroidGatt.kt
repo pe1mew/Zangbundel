@@ -353,6 +353,15 @@ internal class AndroidGattConnection private constructor(private val gatt: Bluet
         const val REQUESTED_MTU = 517
         const val CONNECT_TIMEOUT_MS = 10_000L
         const val OP_TIMEOUT_MS = 5_000L
+        /**
+         * The waits for the MTU and the service discovery after connecting, shorter than [OP_TIMEOUT_MS]: on the
+         * Huawei (Android 10) a connection sometimes gets both answers tagged with another address of the leader,
+         * which `BluetoothGatt` drops, and such a connection never works. Giving up on it early leaves time for a
+         * new one within the leave's 10 s (`design/test-results/2026-11-28-join-code.md`); a good connection has
+         * both answers in well under a second. Without the MTU answer the connection goes on at MTU 23 (8.2).
+         */
+        const val MTU_TIMEOUT_MS = 2_000L
+        const val DISCOVERY_TIMEOUT_MS = 2_500L
 
         /** 8.2: connect, largest MTU first and waited for, then the service; high priority while connected. */
         suspend fun open(context: Context, device: BluetoothDevice): AndroidGattConnection {
@@ -364,9 +373,9 @@ internal class AndroidGattConnection private constructor(private val gatt: Bluet
                 val status = withTimeoutOrNull(CONNECT_TIMEOUT_MS) { link.connected.await() } ?: fail("connect timeout")
                 if (status != BluetoothGatt.GATT_SUCCESS) fail("connect status $status")
                 gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
-                val mtu = if (gatt.requestMtu(REQUESTED_MTU)) withTimeoutOrNull(OP_TIMEOUT_MS) { link.mtu.await() } ?: MIN_MTU else MIN_MTU
+                val mtu = if (gatt.requestMtu(REQUESTED_MTU)) withTimeoutOrNull(MTU_TIMEOUT_MS) { link.mtu.await() } ?: MIN_MTU else MIN_MTU
                 if (!gatt.discoverServices()) fail("discovery refused")
-                val found = withTimeoutOrNull(OP_TIMEOUT_MS) { link.services.await() } ?: fail("discovery timeout")
+                val found = withTimeoutOrNull(DISCOVERY_TIMEOUT_MS) { link.services.await() } ?: fail("discovery timeout")
                 if (found != BluetoothGatt.GATT_SUCCESS || gatt.getService(AndroidTransport.SERVICE_UUID) == null) fail("no Zangbundel service")
                 return AndroidGattConnection(gatt, link).also { it.mtu = mtu }
             } catch (e: CancellationException) {
