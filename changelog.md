@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **Fixed: a singer the leader refused for a wrong join code saw the lyrics anyway.** The singer's app showed what the broadcast carried before the leader had answered, behind the dialog asking for the code again. With a join code, nothing received is now shown until the leader accepts it, and a refused singer keeps no memory of the songs (`Admission`, `Gathering.sing`). Found on two phones after a user report (assessment v0.34 SP-43, GUI design v0.70 D-26). Open gatherings are unchanged.
 - Song format v0.29: hard bound on the canonical line list, 32 768 lines (5.5, 7.2, S013).
 - Conformance vector `songs/chorus-label-most-recent`, asked for by the library session: two choruses with the same label, and `{chorus: R}` repeats the most recent of them (song format 7.2). The app already reads it so; the corpus had no case for it.
 - A package reports S013 as SNG-19, the library manager's rule for it (FDS draft 0.13), with the same report text; `PackageImport.sngCode` and `ReportText`, the owner's decision 2026-11-15. The manager's package case `song-chorus-repeat-bound` (manager `42a7bd3`) is copied byte for byte into `conformance/packages/`, making 60; `PackageTest` gives it the expected verdict with no new difference. Test plan v0.23 3.2 counts 60.

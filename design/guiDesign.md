@@ -4,8 +4,8 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.69 (draft) |
-| Date | 2026-11-06 |
+| Document version | 0.70 (draft) |
+| Date | 2026-11-28 |
 | Author | Remko Welling |
 | Status | Draft for review |
 | Depends on | `design/functional-requirements.md` v0.26, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
@@ -81,6 +81,7 @@
 | 0.67 | 2026-11-06 | Depends on FRD v0.25. D-86 added, the owner's decision on issue #6: *Over* checks GitHub for a newer version on a tap, says which version the user has and which was released, and with a newer one opens the place the app was installed from (FR-GEN-09, architecture A-25, assessment SP-38). |
 | 0.68 | 2026-11-06 | D-44 amended, the owner's request on issue #7: the name field gets a check-mark button while it has the focus; it and the keyboard's *Klaar* key close the keyboard, and *Opgeslagen.* confirms. The name is still saved as it is typed. No FRD change (FR-SING-01). |
 | 0.69 | 2026-11-06 | Depends on FRD v0.26. D-87 and D-88 added, approved by the owner the same day: the library row's version, signing status (fingerprint, or *Niet ondertekend* for every unsigned library, W013), maintainer as plain text and change note; and a package import's one question (FDS M-70 to M-74), refusals (M-36 to M-38, and the app's wording for MAN-08) and W013, with Dutch texts. D-79 gets *ondertekend door*, *niet ondertekend* and *vingerafdruk*, with drafts in the other languages. |
+| 0.70 | 2026-11-28 | D-26 amended (assessment SP-43, the owner's go-ahead the same day): with a join code the singer page shows nothing of the songs until the leader accepts the code, so a refused singer sees no lyrics behind the dialog. Found on two phones after a user report. |
 
 ---
 
@@ -182,7 +183,7 @@ QR-only gatherings [FR-GATH-21] are not in the list by design; they are joined t
 
 **D-25 — Start leads into leader mode through one screen.** Tapping start opens the gathering settings screen (a configuration screen): the proposed neutral name [FR-GATH-01], the optional join code and the QR-only switch [FR-GATH-05, FR-GATH-21], and the setlist to begin with [FR-LEAD-02]. Its primary button *Starten* switches the app into leader mode and the gathering family: the lyric view (empty until the first song is pushed) with the leader controls and the join QR code one tap away [FR-DIST-02]. *(As built in v0.25:)* the join code and the QR-only switch are one choice, *Wie mag meedoen*: *Iedereen in de buurt*, *Met een deelnamecode* (four digits the leader says aloud, shown on the QR screen of D-57) or *Alleen via de QR-code* (eight random characters that exist only in the QR code). The code is drawn when *Starten* is tapped, so every gathering gets a fresh one (D-71). *(Amended in v0.55, architecture A-06, assessment SP-18:)* on Android 13 and later the first *Starten* while notifications are not allowed shows *Een melding zolang het kampvuur loopt*: the phone shows a notification while the campfire runs, so the leader sees the broadcast goes on and can stop it; Android asks next; saying no is fine. *Verder* opens Android's question, and the campfire starts after either answer. It is asked once; a singer is never asked.
 
-**D-26 — Join leads into singer mode through at most one screen.** Tapping a gathering card joins it directly when it is open; when it needs a join code, a dialog asks for the code first. The first join ever also asks for the optional display name [FR-SING-01] on the same dialog, and never again unless the user changes it in settings. After joining, the app switches into singer mode and the gathering family: the current song is shown at once [FR-GATH-06]. *(As built in v0.25:)* the dialog is titled *Meedoen met <naam>*, says the campfire needs a join code and to ask the leader or scan the QR code, and has a number field with *Meedoen* and *Annuleren*. A code the leader refuses brings the same dialog back over the singer page with *De leider heeft de code niet aangenomen*; *Annuleren* there leaves the gathering. The display-name part is not built yet.
+**D-26 — Join leads into singer mode through at most one screen.** Tapping a gathering card joins it directly when it is open; when it needs a join code, a dialog asks for the code first. The first join ever also asks for the optional display name [FR-SING-01] on the same dialog, and never again unless the user changes it in settings. After joining, the app switches into singer mode and the gathering family: the current song is shown at once [FR-GATH-06]. *(As built in v0.25:)* the dialog is titled *Meedoen met <naam>*, says the campfire needs a join code and to ask the leader or scan the QR code, and has a number field with *Meedoen* and *Annuleren*. A code the leader refuses brings the same dialog back over the singer page with *De leider heeft de code niet aangenomen*; *Annuleren* there leaves the gathering. The display-name part is not built yet. *(Amended in v0.70, assessment SP-43:)* with a join code, typed or from a QR code, the singer page shows nothing of the gathering's songs until the leader accepts the code: no song, no lyrics, no reception bar, only *Wachten op het eerste lied…*. What came in meanwhile appears once the code is accepted. A refused singer therefore sees no lyrics behind the dialog, and one who leaves from there keeps no memory of the songs.
 
 ---
 

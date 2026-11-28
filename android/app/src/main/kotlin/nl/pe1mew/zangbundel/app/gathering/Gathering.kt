@@ -774,6 +774,8 @@ class Gathering(
             val engine = SingerEngine(t, crypto, s, clock, chooses = { it.gid == gid }, name = singerName, hasSong = { it.hash.toHex() in local },
                 pinnedKey = pinnedKey, code = code)
             singer = engine
+            // FR-GATH-05, SP-43: with a join code nothing received is shown until the leader accepts it.
+            val admission = Admission<SingerEngine.Event>(admitted = code == null)
             GatheringService.start(context)
             // Architecture A-20: the fieldtest build's local log, once a minute while singing; counts and flags only.
             var repairs = 0
@@ -805,22 +807,17 @@ class Gathering(
                     }
                     when (e) {
                         is SingerEngine.Event.Joined -> when (e.result) {
-                            JoinResponse.ACCEPTED -> { singing { it.copy(needsCode = false) }; connection(Connection.CONNECTED) }
+                            JoinResponse.ACCEPTED -> {
+                                singing { it.copy(needsCode = false) }
+                                connection(Connection.CONNECTED)
+                                for (held in admission.admit()) show(held, engine, local)
+                            }
                             JoinResponse.WRONG_CODE -> singing { it.copy(needsCode = true) }
                             else -> Unit
                         }
                         is SingerEngine.Event.NotTheCampfire -> singing { it.copy(notTheCampfire = true) }
-                        // The beacon's new seq comes before the state that names the song; the verified state moves the page.
-                        is SingerEngine.Event.Delivered -> when (e.doc) {
-                            DocumentType.STATE -> current(engine)
-                            DocumentType.SONG -> received(e)
-                        }
-                        is SingerEngine.Event.LocalSong -> local[e.ref.hash.toHex()]?.let { entry -> localSong(e.ref, entry) }
-                        is SingerEngine.Event.EarlierSong -> earlier(e)
-                        is SingerEngine.Event.HintedSong -> { Log.d("singer hint ${e.song.ref.song.value}"); hinted(e) }
-                        is SingerEngine.Event.HintWithdrawn -> { Log.d("singer hint withdrawn ${e.ref.song.value}"); unhinted(e, engine) }
                         is SingerEngine.Event.Ended -> connection(Connection.ENDED)
-                        else -> Unit
+                        else -> for (shown in admission.offer(e)) show(shown, engine, local)
                     }
                 }
             }
@@ -828,6 +825,7 @@ class Gathering(
                 // D-29 (v0.21): the song bar on the divider of the song still coming in.
                 while (isActive) {
                     delay(COLLECTING_REFRESH_MS)
+                    if (!admission.admitted) continue      // SP-43: not even the reception bar before the code is accepted
                     val m = _mode.value as? Mode.Singing ?: continue
                     val waiting = m.current?.let { m.songs.getOrNull(it) }?.let { it.song == null && !it.libraryOnly } == true
                     val rows = engine.reception()
@@ -910,6 +908,22 @@ class Gathering(
         val m = _mode.value as? Mode.Singing ?: return
         if (m.connection == Connection.ENDED || m.connection == c) return
         _mode.value = m.copy(connection = c)
+    }
+
+    /** What the singer's page does with something received, once [Admission] lets it through. */
+    private suspend fun show(e: SingerEngine.Event, engine: SingerEngine, local: Map<String, SongbookEntry>) {
+        when (e) {
+            // The beacon's new seq comes before the state that names the song; the verified state moves the page.
+            is SingerEngine.Event.Delivered -> when (e.doc) {
+                DocumentType.STATE -> current(engine)
+                DocumentType.SONG -> received(e)
+            }
+            is SingerEngine.Event.LocalSong -> local[e.ref.hash.toHex()]?.let { entry -> localSong(e.ref, entry) }
+            is SingerEngine.Event.EarlierSong -> earlier(e)
+            is SingerEngine.Event.HintedSong -> { Log.d("singer hint ${e.song.ref.song.value}"); hinted(e) }
+            is SingerEngine.Event.HintWithdrawn -> { Log.d("singer hint withdrawn ${e.ref.song.value}"); unhinted(e, engine) }
+            else -> Unit
+        }
     }
 
     /** A new state: the current song moves; a song not yet received gets its place with the state's title (D-29). */
