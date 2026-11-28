@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- Device tests of 0.5.2 from Play (`design/test-results/2026-11-28-internal-test-0.5.2.md`): G-08 on the Play install, D-01 to D-06 and D-08 pass (D-02: release address, file, *Delen → Zangbundel*, a signed package, and a damaged package refused with SNG-19); D-07 fails on the known lost leave. Found: the Huawei cannot lead while another service holds its one advertising instance, and the home screen does not check for that.
 - G-07 for 0.5.2 on a third machine (2026-11-28): a fresh clone of tag `v0.5.2` built on an Apple silicon Mac (macOS, Temurin JDK 17) gives the same unsigned release APK as the Windows PC and CI, 5 891 682 bytes, SHA-256 `efdb7ecb…`; recorded in `design/test-results/2026-11-28-release-checks-0.5.2.md`.
 - 0.5.2 after the tag (2026-11-28): tag `v0.5.2` on `f2d1dd4`; G-07 passes (the tag's build equals CI's, `efdb7ecb…`); the GitHub release carries `zangbundel-0.5.2.apk` signed with the app signing key (G-08 on the GitHub APK, `49204dbe…`). The README's GitHub line says 0.5.2.
 - 0.5.2 is on Play's internal and closed-testing tracks (the owner, 2026-11-28); the README's status of 28 November 2026 says so, with the release checks of 0.5.2 and the leave that can still be lost.
