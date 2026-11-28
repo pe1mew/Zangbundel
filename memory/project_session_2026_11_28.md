@@ -10,6 +10,9 @@ Dated record, not a status board. Current state is in `memory/MEMORY.md`. Test r
 | "yes, fix bug 1" | Closed in `f12594e`: `Admission` holds what a singer receives until the leader accepts the code; assessment v0.34 SP-43, GUI design v0.70 D-26; checked on the phones (wrong code shows nothing, right code shows the held song in 3 s, cancel leaves no memory). |
 | "check bug 2" | Closed: in 3 of 15 rounds the leave was never written; the Huawei's stack tags MTU and discovery answers with another (often the previous) leader address, `BluetoothGatt` drops them, and the 5 s waits ate the 10 s budget. |
 | "yes, implement option 1" | Partial, in `38912b2`: MTU wait 2 s, discovery 2.5 s. 4 of 15 leaves got through on a retry that would have been lost; 3 were still lost, each retrying the same stale address. The next step, a fresh leader address before each retry (`SingerEngine.leave`), was offered and is unanswered. |
+| "update documents and changelog and create a new release to push to the testers" | Closed in `f2d1dd4`, `e89edc5`, `8852594`: 0.5.2 (2026112801), `libraryOpen` fuzzed an hour (0 findings), release checks, notes in three languages; the owner uploaded it to internal and closed testing. |
+| "how can we prepare this repo for the creation of a ios app?", "the ios app will developed on apple scilicon M1 not here", "yes, write the proposal after 0.5.2 is staged" | Closed in `f2d1dd4`: `design/proposals/2026-11-28-ios-preparation.md`, five decisions for the owner. |
+| "tag v0.5.2 is pushed, do G-07 and G-08" | Closed in `e89edc5`. The tag was not there at first (no command had been given; gotcha-log 2026-11-15 [x2]); after it was pushed, G-07 passed and the owner signed from Command Prompt after two shell mix-ups (gotcha-log 2026-11-28); GitHub release v0.5.2 published. |
 
 ## The owner's decisions
 
@@ -19,5 +22,6 @@ Dated record, not a status board. Current state is in `memory/MEMORY.md`. Test r
 ## Left open
 
 - Bug 2's remaining cause: a fresh leader address before each leave retry; the home screen's own scan starts at the same moment (`Gathering.leave`).
-- Neither fix is in a release: 0.5.1 on Play has both bugs.
+- 0.5.2: G-08 on a Play install and D-01 to D-08; G-04.
+- The iOS proposal's five decisions.
 - The phones: the Huawei has the debug build of `38912b2`'s tree (over its earlier 0.3.0 debug build); the S9 was left leading *mus-koffer* with ghost singers.

@@ -299,10 +299,16 @@
 **Root cause**: ZIP64 fields are u64 up to 2^63 - 1, read into `Long`; the sum wraps to a negative number, and the check passes.
 **Fix**: compare by subtraction once each side is known non-negative: `offset < 0 || size < 0 || offset > n || size > n - offset`. Apply it to every length read from untrusted bytes.
 
-### Commands for the owner were missing, then unseen, so "done" was reported for steps that never ran (2026-11-15)
+### Commands for the owner were missing, then unseen, so "done" was reported for steps that never ran (2026-11-15) [x2]
 **Problem**: for the tag and the wiki push, one reply said "they're yours" with no commands; the owner answered "Both pushed", and nothing was on GitHub. The next reply had the commands in the text before a question box, and the owner asked "what commands?".
 **Root cause**: the app's next-step box ends the turn and the owner reads the box; the text before it was not read. The first reply simply left the commands out.
 **Fix**: put commands the owner must run in the closing message, after a `wrap_up` without a question, or with the ask saying only "run the commands below". After "done", check the remote (`git ls-remote`, `gh release view`) before going on, as the promoted owner-command row says.
+**Again 2026-11-28**: the 0.5.2 handover said "tag `v0.5.2` on the commit" with no command; the owner reported "tag v0.5.2 is pushed" and there was none, locally or on GitHub. The `ls-remote` check caught it. Every step handed to the owner gets its command, with the commit hash, even when it is "only" a tag.
+
+### A PowerShell command for the owner, run in Git Bash and then in Command Prompt (2026-11-28)
+**Problem**: the apksigner signing command (`$env:…; & "…\apksigner.bat" …`) failed twice: "syntax error near unexpected token `&'" in Git Bash (MINGW64), then "De syntaxis van de bestandsnaam … is onjuist" in `cmd.exe`.
+**Root cause**: the command was PowerShell, but the fenced block was labelled `bash`, and the owner pastes into whichever terminal is open. The promoted owner-command rule (full paths, variables set in the same line) holds within one shell, not across shells.
+**Fix**: for the owner, write commands with full paths and no variables, label the fence with the shell they need (`cmd`, `powershell`, `bash`), and say in the text which window to paste into. The form that worked: `"C:\…\apksigner.bat" sign --ks "C:\…\zangbundel-appsigning.jks" … --out "C:\…\zangbundel-<v>.apk" "C:\…\app-release-unsigned.apk"` in Command Prompt. FDROID-RUNBOOK Step 6 still has the PowerShell form.
 
 ### A GATT connection that connects but never answers: callbacks tagged with another address (2026-11-28)
 **Problem**: 3 of 15 leave notices from the Huawei never reached the S9; each connection succeeded (status 0), then the MTU and discovery waits ran out and nothing was written.
