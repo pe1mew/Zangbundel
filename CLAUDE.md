@@ -17,6 +17,7 @@ Zangbundel is a campfire songbook app for scouting groups. One phone is the **le
 | When | Read |
 |------|------|
 | Picking up where the last session left off | `memory/MEMORY.md` — **the index itself, not the topic files it lists**; those stay on demand, or Layer 3 collapses back into always-loaded context. Nothing loads this file on its own: since ADR-001 it sits below the cliff, so if this row is missing it is simply never read. Keep it near the top — an open handoff is worthless one session late. |
+| Using a local path, a tool, a phone or a signing key | `memory/machine-windows.md` or `memory/machine-mac.md`, for the machine the session runs on (two since A-27). |
 | Starting any session (framework drift) | Compare the `framework: agent-ready-projects vX.Y.Z` line in this file's header against https://github.com/ducroq/agent-ready-projects/blob/master/CHANGELOG.md (or local clone if present). If the project is behind the latest released version, briefly surface the drift to the user before starting work. `/update-drift`, or `templates/update-drift.md` <!-- placeholder --> pasted as a prompt, does this triage. Don't auto-update — adopting changes is the engineer's call. |
 | Changing what the app must do, or checking whether something is required | `design/functional-requirements.md` — numbered FR/NFR requirements with MUST/SHOULD/MAY and phase tags, assumptions, open questions. Section 1.3 has the ID rules. |
 | Working on the gathering, the beacon, lyric distribution, requests, delegates or anything on the air | `design/ble-protocol.md` — broadcast carousel, frame formats, GATT service, CBOR payloads, procedures, security. Its header names the FRD version it depends on. |
@@ -95,7 +96,7 @@ Zangbundel/
 │   ├── fdroid/                   ← F-Droid build metadata, copied into a fork of fdroiddata at submission
 │   └── store-listing/            ← listing texts and graphics for Play, the source of fastlane/
 ├── wiki/                         ← sources of the GitHub wiki: Home, Handleiding (nl), Manual (en); the owner pushes them to the wiki repo
-├── memory/                       ← MEMORY.md index, gotcha-log.md, session records (committed, shared)
+├── memory/                       ← MEMORY.md index, gotcha-log.md, machine-*.md, session records (committed, shared)
 ├── .claude/                      ← review-profile.md, launch.json (preview servers)
 ├── raw/                          ← owner's scratch folder, ignored by git
 ├── README.md, changelog.md, contributing.md, code_of_conduct.md, license.md, LICENSE, NOTICE
