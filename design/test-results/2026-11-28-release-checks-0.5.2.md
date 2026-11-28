@@ -38,8 +38,10 @@ No manifest, permission, backup rule, dependency or database schema changed (`gi
 
 **After the tag (2026-11-28).** Tag `v0.5.2` on `f2d1dd4`, G-07 passes, and the GitHub release carries the APK signed with the app signing key (RUNBOOK Step 9.7).
 
+**From Play.** The owner uploaded the bundle to internal testing and the closed test on 2026-11-28 (reported by the owner).
+
 **Open, the owner's:**
-- upload the bundle to internal testing and promote it to the closed test, with the release notes of `docs/store-listing/` for nl-NL, de-DE and en-GB (the en-US text); D-01 to D-08 and G-08 from the Play install (RUNBOOK Step 9.4 and 9.5);
+- D-01 to D-08 and G-08 from the Play install (RUNBOOK Step 9.4 and 9.5);
 - commit and push the wiki clone (the manuals now say 0.5.2), if not done yet;
 - the German reviewer's check of the German release note;
 - G-04 and D-10's packet capture, as for 0.4.0.

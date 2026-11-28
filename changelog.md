@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ## [Unreleased]
 
 - 0.5.2 after the tag (2026-11-28): tag `v0.5.2` on `f2d1dd4`; G-07 passes (the tag's build equals CI's, `efdb7ecb…`); the GitHub release carries `zangbundel-0.5.2.apk` signed with the app signing key (G-08 on the GitHub APK, `49204dbe…`). The README's GitHub line says 0.5.2.
+- 0.5.2 is on Play's internal and closed-testing tracks (the owner, 2026-11-28); the README's status of 28 November 2026 says so, with the release checks of 0.5.2 and the leave that can still be lost.
 
 ## [0.5.2] - 2026-11-28
 
