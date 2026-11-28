@@ -22,6 +22,7 @@
 | Shell profile | `~/.zshrc` sets `JAVA_HOME`, `ANDROID_HOME` and the `PATH`; a shell started without it needs both set in the command |
 | Kotlin/Native | Downloaded by Gradle on first use into `~/.konan` (about 1.7 GB) |
 | Test iPhone | The owner's iPhone XR, iOS 18.7.7 (its last major version); `xcrun devicectl list devices` shows it when connected |
+| GitHub CLI | `gh` 2.106.0 in `~/.local/bin` (on the `PATH` through `~/.zshrc`), installed 2026-11-28 from the official release; the owner signs in with `gh auth login` |
 | Not installed | Homebrew, Docker (so no F-Droid container test here; the F-Droid image is for Intel Linux and would run emulated), a packet capture tool |
 
 ## Things that differ from the Windows PC
