@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.2 (2026112801)
+
+Fixed: a singer who typed a wrong join code still saw the lyrics. Now nothing appears until the leader has accepted the code. Improved: when you leave a campfire, the leader's phone hears about it more often, so the number of singers is right more often. On some phones that message was sometimes lost.
+
 ### 0.5.1 (2026111201)
 
 Fixed: a song that repeats its chorus inside its own chorus could fill the phone's memory and close the app, when you added a library or when the leader sent that song at a campfire. Such a song is now skipped; when you add a library, the app says why. Every other song stays as it was. A damaged library file no longer closes the app either; it is refused.

@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.2 (2026112801)
+
+Behoben: Wer einen falschen Teilnahmecode eingab, sah die Liedtexte trotzdem. Jetzt erscheint erst etwas, wenn die Leitung den Code angenommen hat. Verbessert: Wenn du ein Lagerfeuer verlässt, erfährt das Telefon der Leitung das öfter, sodass die Zahl der Sänger*innen öfter stimmt. Auf manchen Telefonen ging diese Nachricht manchmal verloren.
+
 ### 0.5.1 (2026111201)
 
 Behoben: Ein Lied, das seinen Refrain innerhalb seines eigenen Refrains wiederholt, konnte den Speicher des Telefons füllen und die App schließen, beim Hinzufügen einer Bibliothek oder wenn die Leitung dieses Lied an einem Lagerfeuer schickte. Ein solches Lied wird jetzt übersprungen; beim Hinzufügen einer Bibliothek sagt die App, warum. Alle anderen Lieder bleiben, wie sie waren. Auch eine beschädigte Bibliotheksdatei schließt die App nicht mehr; sie wird abgelehnt.

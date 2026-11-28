@@ -1,0 +1,1 @@
+Fixed: a singer who typed a wrong join code still saw the lyrics. Now nothing appears until the leader has accepted the code. Improved: when you leave a campfire, the leader's phone hears about it more often, so the number of singers is right more often. On some phones that message was sometimes lost.

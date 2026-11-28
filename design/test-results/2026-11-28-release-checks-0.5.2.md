@@ -1,0 +1,44 @@
+# Release checks 0.5.2 – 2026-11-28
+
+Test plan section 6 for version 0.5.2 (versionCode 2026112801), on the working tree of `main` at `38912b2` plus the version change, before it is committed. Compared with 0.5.1 (tag `v0.5.1`, `435c0de`; its tag build in `C:\Users\drasv\build\zangbundel-0.5.1`).
+
+**What changed in the app since 0.5.1** (the user report of 2026-11-28 on joining with a code, `design/test-results/2026-11-28-join-code.md`):
+- a singer of a campfire with a join code shows nothing received until the leader accepts the code (`Admission`, `Gathering.sing`; assessment SP-43, guiDesign v0.70 D-26);
+- the GATT client waits 2 s for the MTU answer and 2.5 s for service discovery instead of 5 s each (`AndroidGatt`), so a connection whose answers Android drops gives way to a new one within the leave's 10 s;
+- a package reports S013 as SNG-19 (`PackageImport.sngCode`, `ReportText`), with the same report text;
+- a comment in `SingerEngine.sendLeave`.
+
+No manifest, permission, backup rule, dependency or database schema changed (`git diff v0.5.1 --stat` on those paths shows only `app/build.gradle.kts`, the version).
+
+| Check | How | Result |
+|---|---|---|
+| **G-01** Permissions | `aapt2 dump permissions` and `dump xmltree AndroidManifest.xml` (build-tools 36.0.0) of the 0.5.1 tag build and the 0.5.2 release APK, compared | **Pass.** The same 14 permissions. The manifests differ only in `versionCode` and `versionName`. Not debuggable. |
+| **G-02** Backup | `git diff v0.5.1` on the backup and data-extraction rules and the manifest | **Pass.** No change; the database schema is still version 6. |
+| **G-03** Network during a campfire | `git diff v0.5.1 --stat` on `core/protocol`, `platform/ble`, `platform/crypto` and the gathering code | **Pass by code.** `AndroidGatt` changed two waits and `SingerEngine` a comment; nothing reaches the network. The singer's gate only holds back what was already received. |
+| **G-04** Network during import | Packet capture | **Not run:** no capture app on the phones. `platform/net` and the import's network code are unchanged since 0.4.0. Open with D-10's capture. |
+| **G-05** Logs | `git diff v0.5.1` on every Kotlin source file, for new `Log.`, `println` or `FieldLog.` calls | **Pass:** none added; the two `Log.d` lines in the diff moved from `sing` into `show` unchanged. Not rerun with `adb logcat` on a release build. |
+| **G-06** Dependencies | `git diff v0.5.1` on `libs.versions.toml`, `verification-metadata.xml` and every `build.gradle.kts` | **Pass.** No artefact or version changed; `app/build.gradle.kts` changed in `versionCode` and `versionName` only. |
+| **G-07** Reproducibility | A fresh clone of the tag, built as for 0.5.1, compared with CI's unsigned APK | **Not yet run:** needs the commit and tag `v0.5.2` (the owner's). |
+| **G-08** Signature | `apksigner verify --print-certs` on the GitHub APK and a Play install | **Not yet run:** after the tag and the owner's signing with the app signing key (RUNBOOK Step 9.7). The bundle is signed with the upload key `C0:A3:C6:…:95:17:2A`, as it should be. |
+| **G-09** Fuzzing | `scripts/fuzz.sh 3600` on every target whose code changed since 0.5.1: `libraryOpen`, which reaches `PackageImport.sngCode` | **Pass.** 2026-11-28 16:54 to 17:54, `libraryOpen` 3 608 s, 0 findings, no `crash-*` file left. No other target reaches changed code: the singer's gate and `AndroidGatt` are app and platform code, which the fuzz targets do not cover; every target replays its saved inputs in `check`. |
+| **G-10** Assessment | `design/security-privacy-assessment.md` v0.34 | **Pass.** SP-43 is built as resolved (Low). The shorter waits change no data flow, permission or peer. No data to the developer; the Data safety declaration stays "no data collected". |
+
+**Build.**
+- `./gradlew check assembleRelease bundleRelease` passes (2026-11-28, `BUILD SUCCESSFUL in 1m 34s`): every unit test, `AdmissionTest` and the 60 package cases included, and lint with missing and extra translations as errors.
+- `check-design.sh` (187 requirements, FRD v0.26), `check-translation.py all` (one warning on an Italian review-build label, as before; no error) and `store-metadata.sh --check` pass.
+
+**On the phones** (`design/test-results/2026-11-28-join-code.md`): the gate was checked on the S9 and the Huawei with a debug build of `f12594e`'s tree, and the shorter waits with one of `38912b2`'s: 15 leave rounds, 12 through (4 of them after a failed connection), 3 still lost. Not checked on the release build itself; D-01 to D-08 follow from the Play install.
+
+**The bundle.**
+- File: `C:\Users\drasv\build\zangbundel-0.5.2-2026112801.aab`, 7 694 515 bytes, SHA-256 `a7e9bd4621b1d02d827ccd89cf0132e974beb9dea345485cae539e02ef63484d`, signed with the upload key (`CN=Remko Welling, O=PE1MEW, C=NL`, SHA-256 `C0:A3:C6:52:…:95:17:2A`).
+- Version: versionName `0.5.2`, no `-review`.
+- Languages: the app's own texts are in English, Dutch and German (`aapt2 dump resources`, for example `home_songbook`: *Songbook*, *Zangbundel*, *Liederbuch*).
+
+**Known and not fixed in 0.5.2:** a leave notice can still be lost when every retry goes to the same stale leader address (3 of 15 rounds on the Huawei), leaving the leader counting one singer too many until the campfire ends.
+
+**Open, the owner's:**
+- commit, upload the bundle to internal testing and promote it to the closed test, with the release notes of `docs/store-listing/` for nl-NL, de-DE and en-GB (the en-US text); D-01 to D-08 from the Play install (RUNBOOK Step 9.4 and 9.5);
+- tag `v0.5.2`, then G-07, G-08 and the GitHub release with the app-key APK (RUNBOOK Step 9.7);
+- commit and push the wiki clone (the manuals now say 0.5.2);
+- the German reviewer's check of the German release note;
+- G-04 and D-10's packet capture, as for 0.4.0.

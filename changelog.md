@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+Prepared for Google Play (versionCode 2026112801), for the internal and closed-testing tracks: the two fixes from the user report of 2026-11-28 on joining with a code. Release checks: `design/test-results/2026-11-28-release-checks-0.5.2.md`.
+
 - **Faster recovery from a faulty Bluetooth connection.** On the Huawei (Android 10) a connection to the leader sometimes gets its MTU and service answers tagged with another address, which Android drops; the app then waited 5 s for each, so a leave notice ran out of its 10 s and the leader kept counting the singer. The waits are now 2 s and 2.5 s (`AndroidGatt`), so a second attempt fits: of 15 leaves on two phones, 4 got through after a failed connection that would have lost them before; 3 were still lost, each retrying the same stale address (`design/test-results/2026-11-28-join-code.md`). The comment in `SingerEngine.sendLeave` no longer mentions a 10-minute rule the leader does not have.
 - **Fixed: a singer the leader refused for a wrong join code saw the lyrics anyway.** The singer's app showed what the broadcast carried before the leader had answered, behind the dialog asking for the code again. With a join code, nothing received is now shown until the leader accepts it, and a refused singer keeps no memory of the songs (`Admission`, `Gathering.sing`). Found on two phones after a user report (assessment v0.34 SP-43, GUI design v0.70 D-26). Open gatherings are unchanged.
 - Song format v0.29: hard bound on the canonical line list, 32 768 lines (5.5, 7.2, S013).

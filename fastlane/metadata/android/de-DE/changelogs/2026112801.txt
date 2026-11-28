@@ -1,0 +1,1 @@
+Behoben: Wer einen falschen Teilnahmecode eingab, sah die Liedtexte trotzdem. Jetzt erscheint erst etwas, wenn die Leitung den Code angenommen hat. Verbessert: Wenn du ein Lagerfeuer verlässt, erfährt das Telefon der Leitung das öfter, sodass die Zahl der Sänger*innen öfter stimmt. Auf manchen Telefonen ging diese Nachricht manchmal verloren.

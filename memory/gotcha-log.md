@@ -146,11 +146,12 @@
 **Root cause**: The check matches only references written "section N.M"; the protocol mostly cites bare numbers in parentheses.
 **Fix**: Corrected by hand in protocol v0.16. A wider check is proposed in the Mechanized table. If a design document cites "(N.M)", then confirm the heading exists; the script will not.
 
-### Git Bash rewrites paths for adb, or with MSYS_NO_PATHCONV not at all (2026-10-25) [x2]
+### Git Bash rewrites paths for adb, or with MSYS_NO_PATHCONV not at all (2026-10-25) [x3]
 **Problem**: `adb shell cat /sdcard/ui.xml` failed with `C:/Program Files/Git/sdcard/ui.xml`; with `MSYS_NO_PATHCONV=1` set to stop that, `adb install /c/Users/...apk` failed with "failed to stat".
 **Root cause**: MSYS converts any argument that looks like a POSIX path for a Windows program: device paths get the Git root prefixed. Switching conversion off also leaves `/c/...` host paths unconverted, which adb.exe cannot open.
 **Fix**: Set `MSYS_NO_PATHCONV=1` for adb commands and give host files as `C:/...` paths.
 **Recurred 2026-11-06**: `adb install` of a `/c/...` APK under `MSYS_NO_PATHCONV=1`, during the package tests.
+**Recurred 2026-11-28**: `uiautomator dump /sdcard/ui.xml` went to `/Files/Git/sdcard/ui.xml`, so the first text dumps came back empty; fixed in the scratchpad helper with `export MSYS_NO_PATHCONV=1`.
 
 ### Git converts CRLF in byte-exact test vectors (2026-10-25)
 **Problem**: The song vector `non-canonical.cho` (BOM, CRLF, trailing spaces) was staged with its CRLFs turned into LFs (`git ls-files --eol`: `i/lf w/crlf`); committed like that it would no longer test CRLF, and the test would still pass.
@@ -180,11 +181,12 @@
 **Again 2026-10-26**, the day after logging it (`LibraryRepositoryTest`): a list after a colon reads naturally in a test name, so the habit wins; one more recurrence and this goes to the memory index.
 **Again 2026-10-26** with a `.` in a protocol test name. Fourth time: promoted with the heredoc rule to the auto-loaded user memory.
 
-### Tapping a remembered coordinate after the screen changed (2026-10-25) [x3]
+### Tapping a remembered coordinate after the screen changed (2026-10-25) [x4]
 **Problem**: After a button was added to the two-phone test, a tap meant for *Stoppen* on the S23 hit the new *Extended set onderzoeken* and started a probe that advertised for a minute.
 **Root cause**: The tap reused coordinates read before the layout changed.
 **Fix**: Find every control by its text in a fresh `uiautomator dump` immediately before tapping (the `tap <label>` helper of the later runs); check the log afterwards for what actually started.
-**Again 2026-10-26, twice**: a tap meant for the orange ended bar missed after the layout changed (bounds from `uiautomator` fixed it); and on the Huawei a coordinate copied from the S23 landed in the status bar, because the two phones' bars differ in height. The text-lookup helper has its own trap for transient UI: `uiautomator dump` takes 2–4 s on the Huawei, longer than a toolbar that hides after 3 s, so tap such UI by coordinates read from a screenshot of that phone, taken right after opening it.
+**Again 2026-10-26, twice**: a tap meant for the orange ended bar missed after the layout changed (bounds from `uiautomator` fixed it); and on the Huawei a coordinate copied from the S23 landed in the status bar, because the two phones' bars differ in height. 
+**Again 2026-11-28, twice**: after Back had left the app, a tap at the old *Kampvuur leiden* spot opened Google search on the S9's home screen; and a tab position read from the Play build opened *Radiocheck* in the debug build, whose home screen has one more row. Also: a Compose `uiautomator dump` lists a closed drawer's contents, so check open or shut with a screenshot.The text-lookup helper has its own trap for transient UI: `uiautomator dump` takes 2–4 s on the Huawei, longer than a toolbar that hides after 3 s, so tap such UI by coordinates read from a screenshot of that phone, taken right after opening it.
 
 ### A local value named like a receiver property shadows it in Compose lambdas (2026-10-26)
 **Problem**: Inside `pointerInput { detectTapGestures { … size.height … } }` the compiler reported "Function invocation 'height(...)' expected": `size` resolved to the screen's own `val size = LYRIC_SIZES_SP[…]` (an `Int`), not to `PointerInputScope.size`.
@@ -301,6 +303,11 @@
 **Problem**: for the tag and the wiki push, one reply said "they're yours" with no commands; the owner answered "Both pushed", and nothing was on GitHub. The next reply had the commands in the text before a question box, and the owner asked "what commands?".
 **Root cause**: the app's next-step box ends the turn and the owner reads the box; the text before it was not read. The first reply simply left the commands out.
 **Fix**: put commands the owner must run in the closing message, after a `wrap_up` without a question, or with the ask saying only "run the commands below". After "done", check the remote (`git ls-remote`, `gh release view`) before going on, as the promoted owner-command row says.
+
+### A GATT connection that connects but never answers: callbacks tagged with another address (2026-11-28)
+**Problem**: 3 of 15 leave notices from the Huawei never reached the S9; each connection succeeded (status 0), then the MTU and discovery waits ran out and nothing was written.
+**Root cause**: the Huawei's stack (Android 10) sometimes reports the MTU and discovery answers for another address of the leader, often the one of the previous connection (the S9 takes a new random address after each connection); `BluetoothGatt` drops callbacks whose address is not its device's, so the app never sees them. A release build logs nothing of the app (`Log.d` is stripped), so only the debug build showed `singer leave sent=false ms=10013`.
+**Fix**: diagnose with the debug build and Android's own `BluetoothGatt` lines (connect address versus `onConfigureMTU` / `onSearchComplete` address; the scratchpad `conns.py` compares them per connection). Shorter MTU and discovery waits (`38912b2`) let a retry fit; retrying the same stale address still fails, a fresh address from a scan is the open step.
 
 ## Promoted
 

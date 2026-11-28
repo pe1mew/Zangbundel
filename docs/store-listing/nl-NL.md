@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.2 (2026112801)
+
+Opgelost: wie een verkeerde deelnamecode intikte, zag de liedteksten toch. Nu verschijnt er pas iets als de leider de code heeft aangenomen. Verbeterd: als je een kampvuur verlaat, hoort de telefoon van de leider dat vaker, zodat het aantal zangers vaker klopt. Op sommige telefoons ging dat bericht soms verloren.
+
 ### 0.5.1 (2026111201)
 
 Opgelost: een lied dat zijn refrein binnen zijn eigen refrein herhaalt, kon het geheugen van de telefoon vullen en de app laten sluiten, bij het toevoegen van een bibliotheek of als de leider dat lied bij een kampvuur stuurde. Zo'n lied wordt nu overgeslagen; bij het toevoegen van een bibliotheek zegt de app waarom. Alle andere liederen blijven zoals ze waren. Ook een beschadigd bibliotheekbestand laat de app niet meer sluiten; het wordt geweigerd.
