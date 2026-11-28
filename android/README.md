@@ -6,7 +6,9 @@ application module is `app/`; F-Droid builds it with `subdir: android/app`.
 ## Build
 
 Requirements: JDK 17, Android SDK with platform 36 and build-tools 36.0.0 (`ANDROID_HOME` set or
-`local.properties` with `sdk.dir`). The Gradle wrapper downloads Gradle itself.
+`local.properties` with `sdk.dir`). The Gradle wrapper downloads Gradle itself. On a Mac with Xcode, `check` also
+runs the tests of the multiplatform core modules natively on macOS and in the iOS simulator (architecture A-27); the
+Kotlin/Native compiler is downloaded on first use (about 1.7 GB under `~/.konan`). Linux and Windows skip those targets.
 
 ```bash
 cd android
@@ -31,8 +33,8 @@ keyPassword=...
 
 | Module | Kind | Content |
 |---|---|---|
-| `core/model` | Kotlin/JVM | ids, song references, setlist entries, gathering and role states |
-| `core/songformat` | Kotlin/JVM | canonical form, hash, limits, report codes; the song parser (`SongParser`, `Song`: metadata, sections, canonical line list, the 11.3 codes a single file can raise, the BLE licence summary), the library file (`LibraryFileParser`, `Library`) and the import check across a library's files (`LibraryImport`), release archives and snapshots (`ArchiveImport` on a bounded `ZipReader`), setlists (`SetlistParser`, `SetlistResolver`, `SetlistWriter`), the release index and the URLs a leader pastes (`ReleaseIndex`, `LibraryUrl`) |
+| `core/model` | Kotlin Multiplatform | ids, song references, setlist entries, gathering and role states |
+| `core/songformat` | Kotlin Multiplatform | common code in `src/main/kotlin`, the platform's part behind `Platform.kt` (`src/jvmMain`, `src/appleMain`), `src/commonTest` on every target; canonical form, hash, limits, report codes; the song parser (`SongParser`, `Song`: metadata, sections, canonical line list, the 11.3 codes a single file can raise, the BLE licence summary), the library file (`LibraryFileParser`, `Library`) and the import check across a library's files (`LibraryImport`), release archives and snapshots (`ArchiveImport` on a bounded `ZipReader`), setlists (`SetlistParser`, `SetlistResolver`, `SetlistWriter`), the release index and the URLs a leader pastes (`ReleaseIndex`, `LibraryUrl`) |
 | `core/protocol` | Kotlin/JVM | `Transport` and `Crypto` interfaces, protocol constants, bounded CBOR codec (`cbor/`), erasure code (`fec/`), coded frame codec, framer and reassembler (`frame/`), section 9 payloads, the signed state, DEFLATE and sealed payloads (`payload/`), `ProtocolError` with the 8.3 codes, the carousel scheduler (`carousel/`), singer, leader and slot state machines with `SingerEngine` and `LeaderSession` that run them against a `Transport` (`engine/`), the GATT service, client and Data stream (`gatt/`), beacon and join-link codecs (`beacon/`) |
 | `core/testing` | Kotlin/JVM | fake clock, `JvmSodiumCrypto` (lazysodium-java), `SimulatedAir` and `SimulatedTransport` (advertising with loss, GATT with slots and latency, in virtual time), conformance corpus (test fixture, never ships) |
 | `platform/ble` | Android | `AndroidTransport`: beacon, legacy and extended data sets, continuous scan, GATT server and client (`AndroidGatt.kt`); `AdvertisingProbe` for the radio check; Bluetooth permissions |
@@ -46,6 +48,10 @@ section 8 in the same change. `gradle/verification-metadata.xml` is regenerated 
 `./gradlew --no-configuration-cache --refresh-dependencies --write-verification-metadata sha256 assembleDebug check assembleRelease`
 whenever a dependency changes; `--refresh-dependencies` matters, or poms already in the local cache are left out.
 The `aapt2` entries for `-linux` and `-osx` are added by hand from Google Maven's `.sha256` sidecars (a Windows
-machine records only `-windows`); a new AGP version needs them fetched again.
+machine records only `-windows`); a new AGP version needs them fetched again. The same holds for the Kotlin/Native
+compiler `kotlin-native-prebuilt` (`-linux-x86_64`, `-macos-aarch64`, `-windows-x86_64`): Maven Central has no `.sha256`
+sidecar for it, so the hash of another host's file is computed from the download after its SHA-1 matched the `.sha1`
+sidecar; a new Kotlin version needs all three again. Native tasks to add when regenerating on a Mac:
+`:core:model:compileKotlinIosArm64 :core:songformat:compileKotlinIosArm64`.
 
 Every source file starts with `SPDX-License-Identifier: Apache-2.0`.

@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.23 (draft) |
-| Date | 2026-11-15 |
+| Document version | 0.24 (draft) |
+| Date | 2026-11-28 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.29, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.30, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -35,6 +35,7 @@
 | 0.21 | 2026-11-06 | 3.2, `packages/`: the library manager's 56 shared test libraries (manager 0.1.0, FDS draft 0.7, O-04), copied byte for byte, and how a case where the app keeps its own reading is listed (`design/proposals/2026-11-06-shared-test-libraries.md`, approved by the owner). |
 | 0.22 | 2026-11-15 | 3.4: where a finding's input lands. Jazzer saves it in the module's folder, not under `src/fuzz/resources/`; `scripts/fuzz.sh` now moves it there, where the replay reads it (the 0.5.1 findings had to be moved by hand). The target count is 16: `packageManifest` and `libraryOpen` (0.4.0) were not listed. |
 | 0.23 | 2026-11-15 | 3.2, `packages/`: the folder holds 60 of the library manager's shared test libraries, with `song-chorus-repeat-bound` (manager `42a7bd3`, SNG-19); the count of 56 was from 2026-11-06. |
+| 0.24 | 2026-11-28 | Depends on architecture v0.30 (A-27, the multiplatform core). 3.1: `src/commonTest` runs on every target, natively on a Mac; `PlatformEqualityTest` and `DifferentialTest`. 3.2: `CorpusTest` runs the corpus through common code on every target. |
 
 ---
 
@@ -91,9 +92,10 @@ Simulation scenarios are **S-nn**, field scenarios **F-nn**, device smoke tests 
 
 ### 3.1 Unit tests
 
-Every core module has unit tests next to it (`core/*/src/test`). Time-dependent logic (repair timers, backoff, loss of contact, resume window, helper-code validity) runs with the fake clock from `core/testing`; no test sleeps. Areas covered at minimum:
+Every core module has unit tests next to it (`core/*/src/test`). A multiplatform core module (architecture A-27) also has `src/commonTest`, which runs on the JVM and, on a Mac, natively on macOS and in the iOS simulator as part of `check`; on Linux and Windows the Apple targets are skipped. Time-dependent logic (repair timers, backoff, loss of contact, resume window, helper-code validity) runs with the fake clock from `core/testing`; no test sleeps. Areas covered at minimum:
 
 - **Song format:** parsing, canonicalisation and hash, the line list, library-file checks, and setlist parsing and resolution. Each S-, W-, L-, A- and SL-code of song-format section 11 has at least one test that triggers it.
+- **Platform equality (multiplatform modules):** `PlatformEqualityTest` holds every platform to the values the JVM gave for normalisation, case folding, the regular expressions the parsers use, UTF-8 in both directions, SHA-256, CRC-32 and inflating; `DifferentialTest` (JVM) holds the code written out in common Kotlin (date-times, base64, UTF-8 encoding, code point counts) against the Java calls it replaced, on generated input. Pass: no difference. A new platform call or written-out replacement gets its lines in both.
 - **Protocol:** CBOR encode and decode, including every rejection rule of architecture A-08; frames; fragmentation and reassembly; DEFLATE with its cap; the carousel order; the burst on change; and the leader and singer state machines for every transition in ble-protocol section 3.3.
 - **Storage logic:**
   - staging and the atomic swap: an interrupted import leaves the old revision usable (FR-LIB-15);
@@ -120,6 +122,8 @@ Vector contents are written for the spec or generated. **Never lyrics from a rea
 The library repository (`github.com/pe1mew/Zangbundel-bibliotheek`) runs the `songs/`, `setlists/` and `archives/` vectors against `validate.py` at a pinned commit of this repository, so the two implementations cannot drift apart unnoticed (architecture A-22).
 
 A disagreement is a bug in one of them or in the spec, and is fixed before either side releases.
+
+`CorpusTest` in `core/songformat/src/commonTest` runs the `songs/`, `libraries/`, `archives/`, `setlists/` and `packages/` vectors through common code on every target (architecture A-27), so an iPhone and an Android phone are shown to read the corpus alike. It reads the corpus from the classpath on the JVM and from the file system natively. Its package run uses a verifier that says yes, because common code has no Ed25519: the vectors that expect SIG-03, and the known differences `PackageTest` lists, are left to `PackageTest` on the JVM.
 
 ### 3.3 Protocol simulation
 

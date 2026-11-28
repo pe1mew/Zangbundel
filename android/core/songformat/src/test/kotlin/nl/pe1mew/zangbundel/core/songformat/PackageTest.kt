@@ -51,14 +51,7 @@ class PackageTest {
      * when its new `expected.json` is copied here, and the test fails until it does, so the list is always the true
      * set of differences.
      */
-    private val knownAppDifferences = setOf(
-        // Proposal section 3.1: the ZIP reader refuses before the format is known, with its A-code.
-        "zip-truncated", "zip-ratio", "path-traversal", "symlink", "entry-encrypted", "names-case",
-        // 3.2: two top-level folders are not a package (APP-02), so A001, not PKG-05.
-        "two-top-folders",
-        // 3.4: the app reports the first refusing rule only.
-        "license-missing", "song-folder-invalid",
-    )
+    private val knownAppDifferences = PackageVectors.knownAppDifferences
 
     /** As [knownAppDifferences], for the format 1.1 path ([ArchiveImport] on the view). Empty since `song-two-files` follows song format v0.23 (proposal 3.7). */
     private val knownFormat11Differences = setOf<String>()

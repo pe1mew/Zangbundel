@@ -57,8 +57,8 @@ data class SongMeta(
         val parts = listOfNotNull(copyright?.let { if ('©' in it) it else "© $it" }, license ?: "licentie van bundel $libraryName") +
             lyricists + composers + listOfNotNull(source)
         val text = parts.joinToString(" · ")
-        if (text.codePointCount(0, text.length) <= LICENCE_SUMMARY_MAX_CHARS) return text
-        return text.substring(0, text.offsetByCodePoints(0, LICENCE_SUMMARY_MAX_CHARS))
+        if (codePoints(text) <= LICENCE_SUMMARY_MAX_CHARS) return text
+        return text.substring(0, offsetOfCodePoint(text, LICENCE_SUMMARY_MAX_CHARS))
     }
 
     companion object {

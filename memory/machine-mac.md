@@ -1,0 +1,34 @@
+# This machine: the Mac
+
+<!-- Facts that hold on the Mac only (architecture A-27, the owner's decision of 2026-11-28 on two machines).
+     Read it when the session runs on the Mac; a session on the Windows PC reads memory/machine-windows.md instead.
+     Paths are written with ~ on purpose. Shared facts (versions, decisions, state) stay in memory/MEMORY.md. -->
+
+## What is done here
+
+- **iOS:** the app, its builds and signing, TestFlight later. Minimum iOS 17. No Apple Developer Program enrolment yet (the owner's decision: before TestFlight); until then the app runs on the owner's iPhone with a free Apple ID in Xcode.
+- **The shared core** (`core/model`, `core/songformat`, later `core/protocol`): edited and tested here, because only a Mac runs the native tests (`macosArm64Test`, `iosSimulatorArm64Test`, part of `./gradlew check`).
+- **Android builds and tests work here too** (`./gradlew check`, `assembleDebug`, `assembleRelease` unsigned; G-07 was reproduced here for 0.5.2). **No signing and no release:** there is no `keystore.properties` and no key on this machine, and none should come here.
+- **No Android phone is connected here**, so no device test (D-nn) and nothing with adb beyond the tool itself.
+
+## The machine (set up 2026-11-28)
+
+| What | Where or which |
+|---|---|
+| Hardware, OS | Apple M1, 16 GB, macOS 27.2.1 (arm64) |
+| Xcode | 27.2 in `/Applications/Xcode.app`; simulators iPhone 17, 17e, Air, 18 Pro, 18 Pro Max |
+| JDK 17 | Eclipse Temurin 17.0.21.1 in `~/Library/Java/JavaVirtualMachines/` (found by `/usr/libexec/java_home -v 17`) |
+| Android SDK | `~/Library/Android/sdk`: command-line tools 23.0, platform 36, build-tools 36.0.0, platform-tools; `android/local.properties` points at it |
+| Shell profile | `~/.zshrc` sets `JAVA_HOME`, `ANDROID_HOME` and the `PATH`; a shell started without it needs both set in the command |
+| Kotlin/Native | Downloaded by Gradle on first use into `~/.konan` (about 1.7 GB) |
+| Test iPhone | The owner's iPhone XR, iOS 18.7.7 (its last major version); `xcrun devicectl list devices` shows it when connected |
+| GitHub CLI | `gh` 2.106.0 in `~/.local/bin` (on the `PATH` through `~/.zshrc`), installed 2026-11-28 from the official release; the owner signs in with `gh auth login` |
+| Not installed | Homebrew, Docker (so no F-Droid container test here; the F-Droid image is for Intel Linux and would run emulated), a packet capture tool |
+
+## Things that differ from the Windows PC
+
+- **SDK packages:** Google's `sdkmanager` is deprecated; packages are installed with `~/Library/Android/sdk/cmdline-tools/latest/bin/android sdk install <package>` (for example `platforms/android-36`, `build-tools/36.0.0`).
+- **bash is 3.2** (`/bin/bash`), zsh is the login shell. A script that works in Git Bash can fail here: `scripts/fuzz.sh` did (`${var//:/\/}` keeps the backslash in 3.2), fixed 2026-11-28.
+- **`python3` is Xcode's 3.9**, with no extra packages.
+- **Scratch work:** a clone or a copy of the tree in a scratch folder builds fine (the corpus and `.gitattributes` keep bytes exact); `core.autocrlf` is not an issue here.
+- **`verification-metadata.xml`** regenerated here records the macOS variants (`aapt2 …-osx`, `kotlin-native-prebuilt …-macos-aarch64`); the Linux and Windows entries are kept by hand (`android/README.md`). When regenerating, add `:core:model:compileKotlinIosArm64 :core:songformat:compileKotlinIosArm64` to the tasks.

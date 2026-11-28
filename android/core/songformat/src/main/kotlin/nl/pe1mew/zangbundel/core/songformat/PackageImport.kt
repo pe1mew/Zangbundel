@@ -7,12 +7,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import nl.pe1mew.zangbundel.core.model.isValidId
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.security.MessageDigest
-import java.time.OffsetDateTime
-import java.time.format.DateTimeParseException
-import java.util.Base64
 
 /** Checks an Ed25519 signature over [message]; the app passes libsodium's (architecture A-26), tests the JDK's. */
 fun interface SignatureVerifier {
@@ -178,8 +172,8 @@ object PackageImport {
 
     /** SG-20: the first 8 bytes of SHA-256 over the raw 32-byte key, as `AB12-CD34-EF56-7890`. */
     fun fingerprint(publicKey: ByteArray): String =
-        MessageDigest.getInstance("SHA-256").digest(publicKey).copyOf(8)
-            .joinToString("") { "%02X".format(it) }.chunked(4).joinToString("-")
+        sha256(publicKey).copyOf(8)
+            .joinToString("") { hex2(it).uppercase() }.chunked(4).joinToString("-")
 
     // --- the manifest (FDS §4.1) ---
 
@@ -192,7 +186,7 @@ object PackageImport {
 
     /** FDS §4.1 with MAN-02, MAN-03, MAN-07, MAN-08, SET-02 and SG-05; unknown fields are ignored. */
     fun parseManifest(bytes: ByteArray): Manifest {
-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) {
+        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) {
             return Manifest.Refused("MAN-02", "not valid UTF-8")
         }
         if (text.startsWith('﻿')) return Manifest.Refused("MAN-02", "starts with a byte order mark")
@@ -209,7 +203,7 @@ object PackageImport {
         fun bad(what: String, code: String = "MAN-02"): Nothing = throw Bad(code, what)
         fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
         fun JsonObject.int(k: String): Long? = (this[k] as? JsonPrimitive)?.takeIf { !it.isString && '.' !in it.content && 'e' !in it.content.lowercase() }?.longOrNull
-        fun String.characters() = codePointCount(0, length)
+        fun String.characters() = codePoints(this)
         fun JsonObject.text(k: String, min: Int, max: Int, code: String = "MAN-02"): String {
             val s = str(k) ?: bad("$k missing or not text", code)
             if (s.characters() !in min..max) bad("$k must be $min to $max characters", code)
@@ -223,7 +217,7 @@ object PackageImport {
         }
         fun JsonObject.time(k: String): String {
             val s = str(k) ?: bad("$k missing")
-            if (!UTC.matches(s) || try { OffsetDateTime.parse(s); false } catch (e: DateTimeParseException) { true }) bad("$k is not a UTC time")
+            if (!UTC.matches(s) || IsoTime.parse(s) == null) bad("$k is not a UTC time")
             return s
         }
 
@@ -258,7 +252,7 @@ object PackageImport {
             // brace, no leading or trailing space, NFC (proposal 2026-11-07-fds-0.8-readings, 3.1).
             val name = o.text("name", 1, 60)
             if (name.any { it == '{' || it == '}' || SongParser.isControl(it) || it == '\n' || it == '\r' } ||
-                name != name.trim(' ') || !java.text.Normalizer.isNormalized(name, java.text.Normalizer.Form.NFC)) {
+                name != name.trim(' ') || !isNfc(name)) {
                 bad("set name \"$name\" cannot be a setlist title")
             }
             PackageInfo.Set(name, songs)
@@ -267,7 +261,7 @@ object PackageImport {
 
         val author = (root["author"] as? JsonObject)?.let { a ->
             val key = a.str("publicKey") ?: bad("author.publicKey missing")
-            val raw = try { Base64.getDecoder().decode(key) } catch (e: IllegalArgumentException) { null }
+            val raw = try { base64Decode(key) } catch (e: IllegalArgumentException) { null }
             if (key.length != 44 || raw == null || raw.size != 32) bad("author.publicKey is not a raw 32-byte Ed25519 key in base64 (SG-05)")
             PackageInfo.Author(a.text("name", 1, 100), raw, fingerprint(raw))
         } ?: if ("author" in root) bad("author is not an object") else null
@@ -306,8 +300,8 @@ object PackageImport {
             tag to labels.entries.associate { (language, v) ->
                 if (!SongParser.LANGUAGE.matches(language)) bad("tags.$tag: \"$language\" is not a language code")
                 val label = (v as? JsonPrimitive)?.takeIf { it.isString }?.content ?: bad("tags.$tag.$language is not text")
-                if (label.codePointCount(0, label.length) !in 1..MAX_LABEL_CHARS || label.any { it.code < 0x20 || it in '\u007F'..'\u009F' } ||
-                    !java.text.Normalizer.isNormalized(label, java.text.Normalizer.Form.NFC)) {
+                if (codePoints(label) !in 1..MAX_LABEL_CHARS || label.any { it.code < 0x20 || it in '\u007F'..'\u009F' } ||
+                    !isNfc(label)) {
                     bad("tags.$tag.$language must be 1 to $MAX_LABEL_CHARS characters on one line, NFC, without control characters")
                 }
                 language to label
@@ -328,12 +322,12 @@ object PackageImport {
 
     /** `manifest.sig` (FDS §5.2): `{"algorithm": "Ed25519", "signature": "<base64 of 64 bytes>"}`; null when it is not that. */
     private fun parseSignature(bytes: ByteArray): ByteArray? {
-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { return null }
+        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { return null }
         if (LibraryFileParser.depth(text) > 2) return null
         val o = try { Json.parseToJsonElement(text) as? JsonObject } catch (e: Exception) { null } ?: return null
         if ((o["algorithm"] as? JsonPrimitive)?.content != "Ed25519") return null
         val sig = (o["signature"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
-        return try { Base64.getDecoder().decode(sig).takeIf { it.size == 64 } } catch (e: IllegalArgumentException) { null }
+        return try { base64Decode(sig).takeIf { it.size == 64 } } catch (e: IllegalArgumentException) { null }
     }
 
     // --- layout and view ---
@@ -378,7 +372,7 @@ object PackageImport {
         val library = parsed.library ?: return Triple("VIEW-03", parsed.report.joinToString { "${it.code} ${it.detail.orEmpty()}".trim() }, VIEW_FILE)
 
         // VIEW-02: zangbundel.json (PF-41), field by field and no other fields.
-        val root = Json.parseToJsonElement(files.getValue(VIEW_FILE).toString(Charsets.UTF_8)) as JsonObject
+        val root = Json.parseToJsonElement(utf8Strict(files.getValue(VIEW_FILE))) as JsonObject // valid UTF-8: LibraryFileParser read it above
         val keys = root.keys - setOf("format", "format_version", "id", "name", "description", "maintainer", "license", "min_app_version")
         val maintainerKeys = (root["maintainer"] as JsonObject).keys - setOf("name", "email", "url")
         val licenseKeys = (root["license"] as JsonObject).keys - setOf("id", "file", "summary")
@@ -395,7 +389,7 @@ object PackageImport {
         if (differs.isNotEmpty()) return Triple("VIEW-02", differs.joinToString(", "), VIEW_FILE)
 
         // LICENSE (PF-42 as of FDS draft 0.6): the text, or the summary, with trailing LFs removed and exactly one LF added; compared byte for byte.
-        val licence = ((info.licenseText ?: info.licenseSummary).trimEnd('\n') + "\n").toByteArray(Charsets.UTF_8)
+        val licence = ((info.licenseText ?: info.licenseSummary).trimEnd('\n') + "\n").utf8()
         if (!files.getValue(LICENSE).contentEquals(licence)) return Triple("VIEW-02", "does not hold the manifest's licence", LICENSE)
 
         // setlists/set-<n>.zbs (PF-43): the set's name, id set-<n>, and its songs in order, nothing else.
@@ -453,8 +447,8 @@ object PackageImport {
 
     /** Ordinal byte order of the UTF-8 encodings (FDS §4.1, `files`). */
     private fun compareBytes(a: String, b: String): Int {
-        val x = a.toByteArray(Charsets.UTF_8)
-        val y = b.toByteArray(Charsets.UTF_8)
+        val x = a.utf8()
+        val y = b.utf8()
         for (i in 0 until minOf(x.size, y.size)) {
             val c = (x[i].toInt() and 0xFF).compareTo(y[i].toInt() and 0xFF)
             if (c != 0) return c
@@ -462,7 +456,7 @@ object PackageImport {
         return x.size.compareTo(y.size)
     }
 
-    private fun sha256Hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+    private fun sha256Hex(b: ByteArray) = sha256(b).joinToString("") { hex2(it) }
 }
 
 /**

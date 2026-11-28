@@ -48,7 +48,7 @@ for t in "${targets[@]}"; do
     failed=$((failed + 1))
   fi
   # Move any finding from the module's folder to the inputs the replay reads (test plan 3.4).
-  dir="${module//:/\/}"
+  dir="${module//://}"   # not \/ : bash 3.2 (macOS) keeps that backslash
   src=$(find "$dir/src/fuzz/kotlin" -name "$class.kt" | head -1)
   dest="$dir/src/fuzz/resources/$(dirname "${src#"$dir/src/fuzz/kotlin/"}")/${class}Inputs/$method"
   for f in "$dir"/crash-*; do

@@ -1,0 +1,1596 @@
+diff --git a/android/build.gradle.kts b/android/build.gradle.kts
+index a21f329..17addda 100644
+--- a/android/build.gradle.kts
++++ b/android/build.gradle.kts
+@@ -13,6 +13,7 @@ plugins {
+     alias(libs.plugins.android.library) apply false
+     alias(libs.plugins.kotlin.android) apply false
+     alias(libs.plugins.kotlin.jvm) apply false
++    alias(libs.plugins.kotlin.multiplatform) apply false
+     alias(libs.plugins.kotlin.serialization) apply false
+     alias(libs.plugins.kotlin.compose) apply false
+     alias(libs.plugins.ksp) apply false
+diff --git a/android/core/model/build.gradle.kts b/android/core/model/build.gradle.kts
+index 14e1746..fc9a675 100644
+--- a/android/core/model/build.gradle.kts
++++ b/android/core/model/build.gradle.kts
+@@ -1,15 +1,20 @@
+ // SPDX-License-Identifier: Apache-2.0
+-// core/model: ids, song references, setlist entries, gathering and role states.
+-// May depend on the Kotlin standard library only (architecture section 4).
++// SPIKE: core/model as a multiplatform module (JVM for Android, iOS and macOS natively).
+ plugins {
+-    alias(libs.plugins.kotlin.jvm)
++    alias(libs.plugins.kotlin.multiplatform)
+ }
+ 
+ kotlin {
+     jvmToolchain(17)
+-}
+-
+-dependencies {
+-    testImplementation(libs.junit)
+-    testImplementation(libs.kotlin.test.junit)
++    jvm()
++    iosArm64()
++    iosSimulatorArm64()
++    macosArm64()
++    sourceSets {
++        commonMain { kotlin.srcDir("src/main/kotlin") }
++        commonTest {
++            kotlin.srcDir("src/test/kotlin")
++            dependencies { implementation(kotlin("test")) }
++        }
++    }
+ }
+diff --git a/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Gathering.kt b/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Gathering.kt
+index 97826d0..a3e72a7 100644
+--- a/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Gathering.kt
++++ b/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Gathering.kt
+@@ -16,6 +16,6 @@ class GatheringId(bytes: ByteArray) {
+     init { require(bytes.size == SIZE) { "gathering id must be $SIZE bytes" } }
+     override fun equals(other: Any?): Boolean = other is GatheringId && bytes.contentEquals(other.bytes)
+     override fun hashCode(): Int = bytes.contentHashCode()
+-    override fun toString(): String = "GatheringId(" + bytes.joinToString("") { "%02x".format(it) } + ")"
++    override fun toString(): String = "GatheringId(" + bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') } + ")"
+     companion object { const val SIZE = 5 }
+ }
+diff --git a/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Ids.kt b/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Ids.kt
+index d6916cd..58c93c7 100644
+--- a/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Ids.kt
++++ b/android/core/model/src/main/kotlin/nl/pe1mew/zangbundel/core/model/Ids.kt
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: Apache-2.0
+ package nl.pe1mew.zangbundel.core.model
+ 
++import kotlin.jvm.JvmInline
++
+ /** Library id: song-format section 3.2 syntax, at most 64 characters. */
+ @JvmInline
+ value class LibraryId(val value: String) {
+@@ -27,7 +29,7 @@ fun isValidId(value: String): Boolean = value.length in 1..64 && ID_PATTERN.matc
+ class ContentHash(bytes: ByteArray) {
+     val bytes: ByteArray = bytes.copyOf()
+     init { require(bytes.size == SIZE) { "content hash must be $SIZE bytes" } }
+-    fun toHex(): String = bytes.joinToString("") { "%02x".format(it) }
++    fun toHex(): String = bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
+     override fun equals(other: Any?): Boolean = other is ContentHash && bytes.contentEquals(other.bytes)
+     override fun hashCode(): Int = bytes.contentHashCode()
+     override fun toString(): String = "ContentHash(${toHex()})"
+diff --git a/android/core/songformat/build.gradle.kts b/android/core/songformat/build.gradle.kts
+index c427366..7ebf6c4 100644
+--- a/android/core/songformat/build.gradle.kts
++++ b/android/core/songformat/build.gradle.kts
+@@ -1,44 +1,73 @@
+ // SPDX-License-Identifier: Apache-2.0
+-// core/songformat: parser, canonical form, hash, line list, library file, report codes,
+-// setlists, archive and snapshot reader (song-format sections 4–13). No Android, network or storage.
++// SPIKE: core/songformat as a multiplatform module. Common code in src/main/kotlin, the JVM calls in
++// src/jvmMain, the Apple ones in src/appleMain. The JVM tests and the fuzz targets stay JVM.
+ plugins {
+-    alias(libs.plugins.kotlin.jvm)
++    alias(libs.plugins.kotlin.multiplatform)
+     alias(libs.plugins.kotlin.serialization)
+ }
+ 
+ kotlin {
+     jvmToolchain(17)
++    jvm {
++        val main = compilations.getByName("main")
++        compilations.create("fuzz") {
++            associateWith(main)
++            defaultSourceSet {
++                kotlin.srcDir("src/fuzz/kotlin")
++                resources.srcDir("src/fuzz/resources")
++                dependencies {
++                    implementation(libs.jazzer.junit)
++                    implementation(project(":core:testing"))
++                    runtimeOnly(libs.junit.jupiter.engine)
++                    runtimeOnly(libs.junit.platform.launcher)
++                }
++            }
++        }
++    }
++    iosArm64()
++    iosSimulatorArm64()
++    macosArm64()
++    applyDefaultHierarchyTemplate()
++    sourceSets {
++        commonMain {
++            kotlin.srcDir("src/main/kotlin")
++            dependencies {
++                api(project(":core:model"))
++                implementation(libs.kotlinx.serialization.json)
++            }
++        }
++        commonTest {
++            dependencies { implementation(kotlin("test")) }
++        }
++        jvmTest {
++            dependencies {
++                implementation(libs.junit)
++                implementation(libs.kotlin.test.junit)
++                implementation(project(":core:testing")) // conformance vectors (test plan 3.2)
++            }
++        }
++    }
+ }
+ 
+-dependencies {
+-    api(project(":core:model"))
+-    implementation(libs.kotlinx.serialization.json)
+-    testImplementation(libs.junit)
+-    testImplementation(libs.kotlin.test.junit)
+-    testImplementation(project(":core:testing")) // conformance vectors (test plan 3.2)
++// The native tests read the corpus from the file system.
++val corpusDir = rootProject.file("core/testing/src/main/resources/conformance").absolutePath
++tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
++    environment("ZB_CORPUS", corpusDir)
++    environment("SIMCTL_CHILD_ZB_CORPUS", corpusDir)
++    testLogging { showStandardStreams = true }
+ }
++tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true } }
+ 
+ // Fuzzing (test plan 3.4, architecture A-21, release check G-09): Jazzer targets in src/fuzz, on the JUnit 5
+ // platform in their own source set so the JUnit 4 tests stay as they are. Without JAZZER_FUZZ=1 every target
+ // runs its fixed and seed inputs (part of `check`); with JAZZER_FUZZ=1 Jazzer fuzzes one target per run,
+ // chosen with --tests, for the budget set in -Pfuzz.seconds (scripts/fuzz.sh).
+-val fuzz: SourceSet by sourceSets.creating {
+-    compileClasspath += sourceSets.main.get().output
+-    runtimeClasspath += sourceSets.main.get().output
+-}
+-configurations[fuzz.implementationConfigurationName].extendsFrom(configurations.implementation.get())
+-configurations[fuzz.runtimeOnlyConfigurationName].extendsFrom(configurations.runtimeOnly.get())
+-dependencies {
+-    "fuzzImplementation"(libs.jazzer.junit)
+-    "fuzzImplementation"(project(":core:testing"))
+-    "fuzzRuntimeOnly"(libs.junit.jupiter.engine)
+-    "fuzzRuntimeOnly"(libs.junit.platform.launcher)
+-}
++val fuzzCompilation = kotlin.jvm().compilations.getByName("fuzz")
+ val fuzzTest by tasks.registering(Test::class) {
+     description = "Runs the Jazzer targets; fuzzes when JAZZER_FUZZ=1."
+     group = "verification"
+-    testClassesDirs = fuzz.output.classesDirs
+-    classpath = fuzz.runtimeClasspath
++    testClassesDirs = fuzzCompilation.output.classesDirs
++    classpath = fuzzCompilation.output.allOutputs + fuzzCompilation.runtimeDependencyFiles + kotlin.jvm().compilations.getByName("main").output.allOutputs
+     useJUnitPlatform()
+     (project.findProperty("fuzz.seconds") as String?)?.let { systemProperty("jazzer.max_duration", it + "s") }
+     environment("JAZZER_FUZZ", System.getenv("JAZZER_FUZZ") ?: "")
+diff --git a/android/core/songformat/src/appleMain/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.apple.kt b/android/core/songformat/src/appleMain/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.apple.kt
+new file mode 100644
+index 0000000..328cf69
+--- /dev/null
++++ b/android/core/songformat/src/appleMain/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.apple.kt
+@@ -0,0 +1,84 @@
++// SPDX-License-Identifier: Apache-2.0
++@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
++
++package nl.pe1mew.zangbundel.core.songformat
++
++import kotlinx.cinterop.addressOf
++import kotlinx.cinterop.alloc
++import kotlinx.cinterop.convert
++import kotlinx.cinterop.memScoped
++import kotlinx.cinterop.ptr
++import kotlinx.cinterop.reinterpret
++import kotlinx.cinterop.usePinned
++import platform.CoreCrypto.CC_SHA256
++import platform.CoreCrypto.CC_SHA256_DIGEST_LENGTH
++import platform.Foundation.NSString
++import platform.Foundation.decomposedStringWithCanonicalMapping
++import platform.Foundation.precomposedStringWithCanonicalMapping
++import platform.zlib.Z_BUF_ERROR
++import platform.zlib.Z_NO_FLUSH
++import platform.zlib.Z_OK
++import platform.zlib.Z_STREAM_END
++import platform.zlib.inflate
++import platform.zlib.inflateEnd
++import platform.zlib.inflateInit2
++import platform.zlib.z_stream
++
++@Suppress("CAST_NEVER_SUCCEEDS")
++internal actual fun nfc(s: String): String = (s as NSString).precomposedStringWithCanonicalMapping
++
++@Suppress("CAST_NEVER_SUCCEEDS")
++internal actual fun nfd(s: String): String = (s as NSString).decomposedStringWithCanonicalMapping
++
++internal actual fun isNfc(s: String): Boolean = nfc(s) == s
++
++internal actual fun sha256(b: ByteArray): ByteArray {
++    val out = UByteArray(CC_SHA256_DIGEST_LENGTH)
++    out.usePinned { o ->
++        if (b.isEmpty()) CC_SHA256(null, 0u, o.addressOf(0))
++        else b.usePinned { i -> CC_SHA256(i.addressOf(0), b.size.convert(), o.addressOf(0)) }
++    }
++    return out.asByteArray()
++}
++
++internal actual fun crc32(b: ByteArray): Long {
++    if (b.isEmpty()) return 0
++    return b.usePinned { platform.zlib.crc32(0u, it.addressOf(0).reinterpret(), b.size.convert()).toLong() }
++}
++
++internal actual fun inflateRaw(data: ByteArray, out: ByteArray): Int = memScoped {
++    // One byte more than declared, so a stream that goes on shows itself.
++    val buffer = ByteArray(out.size + 1)
++    val input = if (data.isEmpty()) ByteArray(1) else data
++    val z = alloc<z_stream>()
++    z.zalloc = null; z.zfree = null; z.opaque = null
++    z.next_in = null; z.avail_in = 0u
++    if (inflateInit2(z.ptr, -15) != Z_OK) return@memScoped INFLATE_BAD
++    try {
++        input.usePinned { i ->
++            buffer.usePinned { o ->
++                z.next_in = i.addressOf(0).reinterpret()
++                z.avail_in = data.size.convert()
++                z.next_out = o.addressOf(0).reinterpret()
++                z.avail_out = buffer.size.convert()
++                while (true) {
++                    val before = z.total_out
++                    val r = inflate(z.ptr, Z_NO_FLUSH)
++                    val n = z.total_out.toInt()
++                    if (n > out.size) return@memScoped INFLATE_BEYOND
++                    if (r == Z_STREAM_END) {
++                        buffer.copyInto(out, 0, 0, n)
++                        return@memScoped n
++                    }
++                    if (r != Z_OK && r != Z_BUF_ERROR) return@memScoped if (r == platform.zlib.Z_NEED_DICT) INFLATE_TRUNCATED else INFLATE_BAD
++                    if (z.total_out == before && z.avail_in == 0u) return@memScoped INFLATE_TRUNCATED
++                    if (r == Z_BUF_ERROR && z.total_out == before) return@memScoped INFLATE_TRUNCATED
++                }
++                @Suppress("UNREACHABLE_CODE")
++                INFLATE_BAD
++            }
++        }
++    } finally {
++        inflateEnd(z.ptr)
++    }
++}
+diff --git a/android/core/songformat/src/appleTest/kotlin/nl/pe1mew/zangbundel/core/songformat/Corpus.apple.kt b/android/core/songformat/src/appleTest/kotlin/nl/pe1mew/zangbundel/core/songformat/Corpus.apple.kt
+new file mode 100644
+index 0000000..21dab9c
+--- /dev/null
++++ b/android/core/songformat/src/appleTest/kotlin/nl/pe1mew/zangbundel/core/songformat/Corpus.apple.kt
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: Apache-2.0
++@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.experimental.ExperimentalNativeApi::class)
++
++package nl.pe1mew.zangbundel.core.songformat
++
++import kotlinx.cinterop.addressOf
++import kotlinx.cinterop.toKString
++import kotlinx.cinterop.usePinned
++import platform.posix.SEEK_END
++import platform.posix.SEEK_SET
++import platform.posix.fclose
++import platform.posix.fopen
++import platform.posix.fread
++import platform.posix.fseek
++import platform.posix.ftell
++import platform.posix.getenv
++
++actual fun corpus(name: String): ByteArray {
++    val root = getenv("ZB_CORPUS")?.toKString() ?: getenv("SIMCTL_CHILD_ZB_CORPUS")?.toKString() ?: error("ZB_CORPUS is not set")
++    val f = fopen("$root/$name", "rb") ?: error("missing $root/$name")
++    try {
++        fseek(f, 0, SEEK_END)
++        val size = ftell(f).toInt()
++        fseek(f, 0, SEEK_SET)
++        val out = ByteArray(size)
++        if (size > 0) out.usePinned { fread(it.addressOf(0), 1u, size.toULong(), f) }
++        return out
++    } finally {
++        fclose(f)
++    }
++}
++actual val platformName: String = kotlin.native.Platform.osFamily.name + "/" + kotlin.native.Platform.cpuArchitecture.name
+diff --git a/android/core/songformat/src/commonTest/kotlin/nl/pe1mew/zangbundel/core/songformat/CorpusTest.kt b/android/core/songformat/src/commonTest/kotlin/nl/pe1mew/zangbundel/core/songformat/CorpusTest.kt
+new file mode 100644
+index 0000000..28cf30c
+--- /dev/null
++++ b/android/core/songformat/src/commonTest/kotlin/nl/pe1mew/zangbundel/core/songformat/CorpusTest.kt
+@@ -0,0 +1,127 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++import kotlinx.serialization.json.Json
++import kotlinx.serialization.json.JsonNull
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.boolean
++import kotlinx.serialization.json.jsonArray
++import kotlinx.serialization.json.jsonObject
++import kotlinx.serialization.json.jsonPrimitive
++import kotlin.test.Test
++import kotlin.test.assertEquals
++import kotlin.test.assertTrue
++
++/** Reads `conformance/<name>` of the corpus: the classpath on the JVM, the file system natively. */
++expect fun corpus(name: String): ByteArray
++expect val platformName: String
++
++/** SPIKE: the conformance corpus through common code, so it runs on the JVM and natively alike. */
++class CorpusTest {
++    private fun text(name: String) = corpus(name).decodeToString()
++    private fun json(name: String) = Json.parseToJsonElement(text(name)) as JsonObject
++    private fun names(dir: String) = text("$dir/index.txt").lines().filter { it.isNotBlank() }
++    private fun hex(b: ByteArray) = b.joinToString("") { hex2(it) }
++    private val failures = mutableListOf<String>()
++    private fun <T> same(what: String, want: T, got: T) { if (want != got) failures += "$what: expected $want, got $got" }
++    private fun done(dir: String, n: Int) {
++        println("CORPUS $platformName $dir: $n vectors, ${failures.size} differences")
++        failures.forEach { println("  DIFF $it") }
++        assertTrue(failures.isEmpty(), failures.joinToString("\n"))
++    }
++
++    @Test
++    fun songs() {
++        val names = names("songs")
++        for (name in names) {
++            val e = json("songs/$name.expected.json")
++            val r = SongParser.parse(corpus("songs/$name.cho"), "songs/$name.cho", "$name.cho")
++            same("$name codes", e.getValue("codes").jsonArray.map { it.jsonPrimitive.content }, r.report.map { it.code }.distinct().sorted())
++            val accepted = e.getValue("accepted").jsonPrimitive.boolean
++            same("$name accepted", accepted, r.song != null)
++            val song = r.song
++            if (accepted && song != null) {
++                same("$name canonical", e.getValue("canonical_sha256").jsonPrimitive.content, hex(sha256(song.canonical.encodeToByteArray())))
++                same("$name hash", e.getValue("hash").jsonPrimitive.content, song.hash.toHex())
++                same("$name lines", e.getValue("lines").jsonArray.map { it.jsonPrimitive.content }, song.lines)
++            }
++        }
++        done("songs", names.size)
++    }
++
++    @Test
++    fun libraries() {
++        val names = names("libraries")
++        for (name in names) {
++            val bytes = corpus("libraries/$name.json")
++            val e = json("libraries/$name.expected.json")
++            same("$name bytes", e.getValue("sha256").jsonPrimitive.content, hex(sha256(bytes)))
++            val r = LibraryFileParser.parse(bytes, e.getValue("app_version").jsonPrimitive.content)
++            same("$name codes", e.getValue("codes").jsonArray.map { it.jsonPrimitive.content }, r.report.map { it.code }.distinct().sorted())
++            same("$name accepted", e.getValue("accepted").jsonPrimitive.boolean, r.library != null)
++        }
++        done("libraries", names.size)
++    }
++
++    @Test
++    fun archives() {
++        val names = names("archives")
++        for (name in names) {
++            val bytes = corpus("archives/$name.zbl")
++            val e = json("archives/$name.expected.json")
++            same("$name bytes", e.getValue("sha256").jsonPrimitive.content, hex(sha256(bytes)))
++            val r = ArchiveImport.open(bytes, "1.0.0")
++            same("$name refused", e.getValue("refused").jsonPrimitive.boolean, r.refused)
++            same("$name codes", e.getValue("codes").jsonArray.map { it.jsonPrimitive.content }, r.report.map { it.code }.distinct().sorted())
++        }
++        done("archives", names.size)
++    }
++
++    @Test
++    fun setlists() {
++        val state: Map<String, List<SongMeta>> = json("setlists/library-state.json").mapValues { (_, songs) ->
++            songs.jsonArray.map { s ->
++                val o = s.jsonObject
++                SongMeta(id = o.getValue("id").jsonPrimitive.content, title = o.getValue("title").jsonPrimitive.content, language = "nl",
++                    sortTitle = o["sorttitle"]?.jsonPrimitive?.content)
++            }
++        }
++        fun describe(r: SetlistResolver.Resolution): String = when (r) {
++            is SetlistResolver.Resolution.Resolved -> "resolved ${r.library}/${r.song.id}"
++            is SetlistResolver.Resolution.Unresolved ->
++                "unresolved ${r.reason}" + if (r.reason == SetlistResolver.Reason.NO_SINGLE_TITLE_MATCH) " ${r.candidates.size}" else ""
++        }
++        val names = names("setlists")
++        for (name in names) {
++            val bytes = corpus("setlists/$name.zbs")
++            val e = json("setlists/$name.expected.json")
++            same("$name bytes", e.getValue("sha256").jsonPrimitive.content, hex(sha256(bytes)))
++            val library = e.getValue("library").takeIf { it != JsonNull }?.jsonPrimitive?.content
++            val r = SetlistParser.parse(bytes, "setlists/$name.zbs", "$name.zbs", library, library?.let { lib -> state[lib]?.map { it.id }?.toSet() })
++            same("$name codes", e.getValue("codes").jsonArray.map { it.jsonPrimitive.content }, r.report.map { it.code }.distinct().sorted())
++            same("$name accepted", e.getValue("accepted").jsonPrimitive.boolean, r.setlist != null)
++            val set = r.setlist
++            e["resolution"]?.let { res -> if (set != null) same("$name resolution", res.jsonArray.map { it.jsonPrimitive.content }, SetlistResolver.resolve(set, state).map(::describe)) }
++        }
++        done("setlists", names.size)
++    }
++
++    /**
++     * Packages with a verifier that says yes: there is no Ed25519 in common code yet, so the vectors that expect
++     * a signature refusal are skipped. Prints one line per vector, to compare the JVM with the native run.
++     */
++    @Test
++    fun packages() {
++        val names = names("packages")
++        var skipped = 0
++        for (name in names) {
++            val want = json("packages/$name.expected.json").getValue("app").jsonObject
++            val codes = want["codes"]?.jsonArray?.map { it.jsonPrimitive.content }?.sorted() ?: emptyList()
++            if (codes.any { it.startsWith("SIG-03") }) { skipped++; continue }
++            val r = LibraryOpen.open(corpus("packages/$name.zbl"), "1.0.0", SignatureVerifier { _, _, _ -> true })
++            val got = when { r.refused -> "refused"; r.pkg == null -> "accepted as snapshot"; else -> "accepted" }
++            println("PACKAGE $name | $got | ${r.report.map { it.code }.distinct().sorted()} | ${r.pkg?.author?.fingerprint} | ${r.files.keys.sorted().joinToString(",") { it + ":" + hex(sha256(r.files.getValue(it))).take(12) }}")
++        }
++        println("CORPUS $platformName packages: ${names.size} vectors, $skipped skipped (signature)")
++    }
++}
+diff --git a/android/core/songformat/src/commonTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ProbeTest.kt b/android/core/songformat/src/commonTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ProbeTest.kt
+new file mode 100644
+index 0000000..6cf4670
+--- /dev/null
++++ b/android/core/songformat/src/commonTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ProbeTest.kt
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++import kotlin.test.Test
++
++/** SPIKE: prints what each platform does at the edges the corpus may not reach; the two outputs are compared. */
++class ProbeTest {
++    private fun hex(b: ByteArray) = b.joinToString("") { hex2(it) }
++    private fun cp(s: String) = s.map { it.code.toString(16) }.joinToString(" ")
++    private fun p(what: String, v: Any?) = println("PROBE $what = $v")
++
++    @Test
++    fun probes() {
++        // UTF-8 encoding of lone surrogates (JSON escapes can produce them)
++        p("encode lone high surrogate", hex("a\uD800b".encodeToByteArray()))
++        p("encode lone low surrogate", hex("a\uDC00b".encodeToByteArray()))
++        // Strict decoding of malformed input
++        for ((n, b) in listOf(
++            "overlong" to byteArrayOf(0xC0.toByte(), 0x80.toByte()),
++            "surrogate" to byteArrayOf(0xED.toByte(), 0xA0.toByte(), 0x80.toByte()),
++            "truncated" to byteArrayOf(0xE2.toByte(), 0x82.toByte()),
++            "beyond U+10FFFF" to byteArrayOf(0xF4.toByte(), 0x90.toByte(), 0x80.toByte(), 0x80.toByte()),
++            "5-byte" to byteArrayOf(0xF8.toByte(), 0x88.toByte(), 0x80.toByte(), 0x80.toByte(), 0x80.toByte()),
++            "valid 4-byte" to byteArrayOf(0xF0.toByte(), 0x9F.toByte(), 0x94.toByte(), 0xA5.toByte()),
++        )) p("strict decode $n", try { cp(utf8Strict(b)) } catch (e: CharacterCodingException) { "refused" })
++        // Lenient decoding (used once, on the 1.1 view)
++        p("lenient decode E2 82 41", cp(byteArrayOf(0xE2.toByte(), 0x82.toByte(), 0x41).decodeToString()))
++        p("lenient decode F0 9F 94 41", cp(byteArrayOf(0xF0.toByte(), 0x9F.toByte(), 0x94.toByte(), 0x41).decodeToString()))
++        // Normalisation
++        for (s in listOf("é", "é", "Å", "ẛ̣", "ﬁ", "한", "한", "q̣̇", "̈́", "क़", "𝅗𝅥", "Ω", "a\uD800"))
++            p("nfc ${cp(s)}", cp(nfc(s)) + " | nfd " + cp(nfd(s)) + " | isNfc " + isNfc(s))
++        // Unicode 15 and 16 additions with canonical mappings, where OS tables may lag
++        for (s in listOf("𑼂𑼰", "𑞄𑞻", "𖵨", "𐗒̌"))
++            p("nfc recent ${cp(s)}", cp(nfc(s)) + " | nfd " + cp(nfd(s)))
++        // Case folding
++        for (s in listOf("ΟΔΟΣ", "İstanbul", "STRASSE ẞ", "ǅ", "Ⅷ", "Ⴀ", "𐐀", "K", "Å"))
++            p("lowercase $s", cp(s.lowercase()))
++        // Regular expressions
++        p("regex \\p{Mn}", "éä⃝".replace(Regex("\\p{Mn}+"), ""))
++        p("regex \\s", listOf(" ", "\t", " ", " ", "\u000b", "\u0085", " ").map { Regex("\\s").matches(it) })
++        p("regex ^\$ with newline", listOf(Regex("^[a-z]+$").matches("abc\n"), Regex("^[a-z]+$").containsMatchIn("abc\n"), Regex("^[0-9]{4}$").matches("１２３４")))
++        p("regex ignore case", listOf("con", "CON.txt", "ſ", "K").map { Regex("^(CON|K|S)(\\..*)?$", RegexOption.IGNORE_CASE).matches(it) })
++        p("regex [^/\\s]", Regex("^([^/\\s]+)/([^/\\s#]+)(?:\\s+#.*)?$").matchEntire("lib/song x # c")?.groupValues)
++        // Base64
++        for (s in listOf("AAAA", "AA==", "AA", "AA=", "AB==", "A", "AA\n==", "AA==AA==", "-_-_", "AAA=", "AAB="))
++            p("base64 '${s.replace("\n", "\\n")}'", try { hex(base64Decode(s)) } catch (e: IllegalArgumentException) { "refused" })
++        // Times
++        for (s in listOf("2026-11-28T10:00:00Z", "2026-11-28t10:00:00z", "2026-02-29T00:00:00Z", "2024-02-29T00:00:00Z", "2026-11-28T24:00:00Z",
++            "2026-11-28T10:00Z", "2026-11-28T10:00:00.Z", "2026-11-28T10:00:00.123456789Z", "2026-11-28T10:00:00+02:00", "2026-11-28T10:00:00+18:01",
++            "+12026-11-28T10:00:00Z", "2026-11-28T10:00:60Z", "2026-11-28 10:00:00Z", "2026-11-28T10:00:00"))
++            p("time $s", IsoTime.parse(s) != null)
++        // Hashing, CRC, inflate
++        p("sha256 empty", hex(sha256(ByteArray(0))))
++        p("sha256 abc", hex(sha256("abc".encodeToByteArray())))
++        p("crc32 empty/abc", "${crc32(ByteArray(0))} ${crc32("abc".encodeToByteArray())}")
++        val deflated = byteArrayOf(0x4b, 0x4c, 0x4a, 0x4e, 0x4c, 0x4a, 0x06, 0x00) // raw deflate of "abcabc"
++        for (size in listOf(6, 5, 7, 0)) { val out = ByteArray(size); p("inflate into $size", "${inflateRaw(deflated, out)} ${out.decodeToString()}") }
++        p("inflate truncated", inflateRaw(deflated.copyOf(4), ByteArray(6)))
++        p("inflate garbage", inflateRaw(byteArrayOf(0x07, 0x55, 0x33), ByteArray(6)))
++        p("inflate empty input", inflateRaw(ByteArray(0), ByteArray(0)))
++        p("codePoints", listOf("a🔥b", "\ud800", "\udc00\ud800").map { codePoints(it) })
++    }
++}
+diff --git a/android/core/songformat/src/jvmMain/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.jvm.kt b/android/core/songformat/src/jvmMain/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.jvm.kt
+new file mode 100644
+index 0000000..10060ad
+--- /dev/null
++++ b/android/core/songformat/src/jvmMain/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.jvm.kt
+@@ -0,0 +1,39 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++import java.security.MessageDigest
++import java.text.Normalizer
++import java.util.zip.CRC32
++import java.util.zip.DataFormatException
++import java.util.zip.Inflater
++
++internal actual fun nfc(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFC)
++internal actual fun nfd(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD)
++internal actual fun isNfc(s: String): Boolean = Normalizer.isNormalized(s, Normalizer.Form.NFC)
++internal actual fun sha256(b: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(b)
++internal actual fun crc32(b: ByteArray): Long = CRC32().apply { update(b) }.value
++
++// The loop is the one ZipReader had, unchanged.
++internal actual fun inflateRaw(data: ByteArray, out: ByteArray): Int {
++    val inflater = Inflater(true)
++    try {
++        inflater.setInput(data)
++        var n = 0
++        while (!inflater.finished()) {
++            if (n == out.size) {
++                val probe = ByteArray(1)
++                if (inflater.inflate(probe) > 0) return INFLATE_BEYOND
++                if (!inflater.finished()) return INFLATE_TRUNCATED
++                break
++            }
++            val got = inflater.inflate(out, n, out.size - n)
++            if (got == 0 && (inflater.needsInput() || inflater.needsDictionary())) return INFLATE_TRUNCATED
++            n += got
++        }
++        return n
++    } catch (e: DataFormatException) {
++        return INFLATE_BAD
++    } finally {
++        inflater.end()
++    }
++}
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/CanonicalTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/CanonicalTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/CanonicalTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/CanonicalTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceLibrariesTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceLibrariesTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceLibrariesTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceLibrariesTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceSongsTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceSongsTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceSongsTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ConformanceSongsTest.kt
+diff --git a/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/Corpus.jvm.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/Corpus.jvm.kt
+new file mode 100644
+index 0000000..f2f73b3
+--- /dev/null
++++ b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/Corpus.jvm.kt
+@@ -0,0 +1,6 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++actual fun corpus(name: String): ByteArray =
++    checkNotNull(object {}.javaClass.classLoader.getResourceAsStream("conformance/$name")) { "missing $name" }.use { it.readBytes() }
++actual val platformName: String = "jvm"
+diff --git a/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/DifferentialTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/DifferentialTest.kt
+new file mode 100644
+index 0000000..59e3cb7
+--- /dev/null
++++ b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/DifferentialTest.kt
+@@ -0,0 +1,60 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++import java.time.OffsetDateTime
++import java.time.format.DateTimeParseException
++import java.util.Base64
++import kotlin.random.Random
++import kotlin.test.Test
++import kotlin.test.assertEquals
++
++/** SPIKE: the common replacements against the Java calls they replace, on generated input. */
++class DifferentialTest {
++    private fun java(s: String): OffsetDateTime? = try { OffsetDateTime.parse(s) } catch (e: DateTimeParseException) { null }
++
++    @Test
++    fun `IsoTime accepts what OffsetDateTime accepts and orders alike`() {
++        val rnd = Random(20261128)
++        val seeds = listOf("2026-11-28T10:00:00Z", "2024-02-29T23:59:59.5+02:00", "1999-12-31T00:00Z", "2026-11-28T10:00:00-18:00", "+12026-01-01T00:00:00Z", "-0001-06-15T12:00:00+00:00:30")
++        val alphabet = "0123456789-+:.TZtz 9"
++        val accepted = mutableListOf<String>()
++        var differences = 0
++        repeat(400_000) {
++            val base = seeds[rnd.nextInt(seeds.size)].toCharArray().toMutableList()
++            repeat(rnd.nextInt(1, 4)) {
++                when (rnd.nextInt(3)) {
++                    0 -> if (base.isNotEmpty()) base[rnd.nextInt(base.size)] = alphabet[rnd.nextInt(alphabet.length)]
++                    1 -> if (base.isNotEmpty()) base.removeAt(rnd.nextInt(base.size))
++                    else -> base.add(rnd.nextInt(base.size + 1), alphabet[rnd.nextInt(alphabet.length)])
++                }
++            }
++            val s = base.joinToString("")
++            val j = java(s)
++            val k = IsoTime.parse(s)
++            if ((j != null) != (k != null)) { differences++; if (differences <= 20) println("TIME DIFF '$s': java ${j != null}, common ${k != null}") }
++            if (j != null && k != null && accepted.size < 3000) accepted += s
++        }
++        var order = 0
++        repeat(200_000) {
++            val a = accepted[rnd.nextInt(accepted.size)]; val b = accepted[rnd.nextInt(accepted.size)]
++            if (Integer.signum(java(a)!!.compareTo(java(b)!!)) != Integer.signum(IsoTime.parse(a)!!.compareTo(IsoTime.parse(b)!!))) { order++; if (order <= 10) println("ORDER DIFF '$a' '$b'") }
++        }
++        println("DIFFERENTIAL time: ${accepted.size} accepted samples, $differences acceptance differences, $order order differences")
++        assertEquals(0, differences + order)
++    }
++
++    @Test
++    fun `base64 decodes what java decodes`() {
++        val rnd = Random(7)
++        val alphabet = "ABCDwxyz0189+/=-_ \n"
++        var differences = 0
++        repeat(400_000) {
++            val s = (1..rnd.nextInt(0, 10)).map { alphabet[rnd.nextInt(alphabet.length)] }.joinToString("")
++            val j = try { Base64.getDecoder().decode(s) } catch (e: IllegalArgumentException) { null }
++            val k = try { base64Decode(s) } catch (e: IllegalArgumentException) { null }
++            if (!(j contentEquals k)) { differences++; if (differences <= 20) println("BASE64 DIFF '${s.replace("\n", "\\n")}': java ${j?.toList()}, common ${k?.toList()}") }
++        }
++        println("DIFFERENTIAL base64: $differences differences")
++        assertEquals(0, differences)
++    }
++}
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndexTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndexTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndexTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndexTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/SetlistTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/SetlistTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/SetlistTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/SetlistTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParserTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParserTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParserTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParserTest.kt
+diff --git a/android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabelTest.kt b/android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabelTest.kt
+similarity index 100%
+rename from android/core/songformat/src/test/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabelTest.kt
+rename to android/core/songformat/src/jvmTest/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabelTest.kt
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveImport.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveImport.kt
+index fc14089..5e25a8c 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveImport.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ArchiveImport.kt
+@@ -6,11 +6,6 @@ import kotlinx.serialization.json.JsonArray
+ import kotlinx.serialization.json.JsonObject
+ import kotlinx.serialization.json.JsonPrimitive
+ import kotlinx.serialization.json.longOrNull
+-import java.nio.ByteBuffer
+-import java.nio.charset.CharacterCodingException
+-import java.security.MessageDigest
+-import java.time.OffsetDateTime
+-import java.time.format.DateTimeParseException
+ 
+ /** The manifest `zangbundel-archive.json` of a release archive (song-format 12.4). */
+ data class ArchiveManifest(
+@@ -150,8 +145,8 @@ object ArchiveImport {
+         val out = LinkedHashMap<String, ByteArray>()
+         out[LibraryFileParser.PATH] = files.getValue(LibraryFileParser.PATH)
+         out[library.license.file] = files.getValue(library.license.file)
+-        checked.songs.forEach { out[it.path] = it.song.canonical.toByteArray(Charsets.UTF_8) }
+-        checked.setlists.forEach { out[it.path] = it.setlist.canonical.toByteArray(Charsets.UTF_8) }
++        checked.songs.forEach { out[it.path] = it.song.canonical.encodeToByteArray() }
++        checked.setlists.forEach { out[it.path] = it.setlist.canonical.encodeToByteArray() }
+         files.filterKeys { !it.startsWith(LibraryImport.SONGS) && !it.startsWith(LibraryImport.SETLISTS) && it !in out }.forEach { (k, v) -> out[k] = v }
+         return out
+     }
+@@ -169,7 +164,7 @@ object ArchiveImport {
+         }
+         for (song in manifest.songs) {
+             val bytes = files[song.path] ?: if (report.any { it.path == song.path && it.code == "S002" }) continue else return Triple("A012", "listed but missing", song.path)
+-            val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { null }
++            val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { null }
+             val canonical = text?.let { Canonical.canonicalise(it) }
+             if (canonical == null || canonical.changed) return Triple("A011", "not in canonical form", song.path)
+             if (Canonical.hash(canonical.text).toHex() != song.hash) return Triple("A012", "hash differs from the manifest", song.path)
+@@ -196,7 +191,7 @@ object ArchiveImport {
+ 
+     /** 12.4; null when it is not valid JSON or a MUST field is missing or of the wrong type (A007). */
+     fun parseManifest(bytes: ByteArray): ArchiveManifest? {
+-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { return null }
++        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { return null }
+         if (LibraryFileParser.depth(text) > LibraryFileParser.MAX_DEPTH) return null
+         val root = try { Json.parseToJsonElement(text) as? JsonObject } catch (e: Exception) { null } ?: return null
+         fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+@@ -234,10 +229,10 @@ object ArchiveImport {
+     }
+ 
+     private fun isUtcTime(s: String): Boolean =
+-        UTC.matches(s) && try { OffsetDateTime.parse(s); true } catch (e: DateTimeParseException) { false }
++        UTC.matches(s) && IsoTime.parse(s) != null
+ 
+-    private fun sha256Hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).toHex()
+-    private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
++    private fun sha256Hex(b: ByteArray) = sha256(b).toHex()
++    private fun ByteArray.toHex() = joinToString("") { hex2(it) }
+     private fun nl.pe1mew.zangbundel.core.model.ContentHash.toHex() = bytes.toHex()
+ 
+     const val MANIFEST = "zangbundel-archive.json"
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Canonical.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Canonical.kt
+index e903028..8082e6a 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Canonical.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Canonical.kt
+@@ -2,8 +2,6 @@
+ package nl.pe1mew.zangbundel.core.songformat
+ 
+ import nl.pe1mew.zangbundel.core.model.ContentHash
+-import java.security.MessageDigest
+-import java.text.Normalizer
+ 
+ /**
+  * Canonical form and content hash of a song file (song-format section 8).
+@@ -18,7 +16,7 @@ object Canonical {
+     /** Returns the canonical text; `changed` reports whether the input deviated (report code W001). */
+     fun canonicalise(text: String): Result {
+         var s = text.removePrefix("﻿")
+-        s = Normalizer.normalize(s, Normalizer.Form.NFC)
++        s = nfc(s)
+         s = s.replace("\r\n", "\n").replace('\r', '\n')
+         val lines = s.split('\n').map { it.trimEnd(' ', '\t') }.toMutableList()
+         while (lines.isNotEmpty() && lines.last().isEmpty()) lines.removeAt(lines.size - 1)
+@@ -27,7 +25,7 @@ object Canonical {
+     }
+ 
+     fun hash(canonicalText: String): ContentHash {
+-        val digest = MessageDigest.getInstance("SHA-256").digest(canonicalText.toByteArray(Charsets.UTF_8))
++        val digest = sha256(canonicalText.encodeToByteArray())
+         return ContentHash(digest.copyOf(ContentHash.SIZE))
+     }
+ 
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/IsoTime.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/IsoTime.kt
+new file mode 100644
+index 0000000..9b1a1c0
+--- /dev/null
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/IsoTime.kt
+@@ -0,0 +1,89 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++/**
++ * SPIKE: a date-time with offset, read as `java.time.OffsetDateTime.parse` reads it (ISO_OFFSET_DATE_TIME,
++ * strict): `yyyy-MM-ddTHH:mm[:ss[.fraction]]` and `Z` or `±HH:mm[:ss]`. Ordered by instant, then by local time.
++ */
++internal class IsoTime private constructor(private val epochSecond: Long, private val nano: Int, private val localSecond: Long) : Comparable<IsoTime> {
++    override fun compareTo(other: IsoTime): Int =
++        compareValuesBy(this, other, { it.epochSecond }, { it.nano }, { it.localSecond })
++
++    companion object {
++        fun parse(s: String): IsoTime? {
++            var i = 0
++            fun digits(min: Int, max: Int): Long? {
++                val start = i
++                while (i < s.length && i - start < max && s[i] in '0'..'9') i++
++                return if (i - start < min) null else if (i == start) 0 else s.substring(start, i).toLong()
++            }
++            fun lit(c: Char): Boolean = if (i < s.length && s[i].equals(c, ignoreCase = true)) { i++; true } else false
++
++            // Year: four digits, or a sign and four to nine ('+' only with more than four).
++            var sign = 1
++            var signed: Char? = null
++            if (i < s.length && (s[i] == '+' || s[i] == '-')) { signed = s[i]; if (s[i] == '-') sign = -1; i++ }
++            val yStart = i
++            val yearAbs = digits(4, if (signed == null) 4 else 9) ?: return null
++            if (signed == '+' && i - yStart == 4) return null
++            if (signed == '-' && yearAbs == 0L) return null
++            val year = sign * yearAbs
++            if (!lit('-')) return null
++            val month = digits(2, 2)?.toInt() ?: return null
++            if (!lit('-')) return null
++            val day = digits(2, 2)?.toInt() ?: return null
++            if (!lit('T')) return null
++            val hour = digits(2, 2)?.toInt() ?: return null
++            if (!lit(':')) return null
++            val minute = digits(2, 2)?.toInt() ?: return null
++            var second = 0
++            var nano = 0
++            if (lit(':')) {
++                second = digits(2, 2)?.toInt() ?: return null
++                if (i < s.length && s[i] == '.') {
++                    i++
++                    val fStart = i
++                    val f = digits(0, 9) ?: return null
++                    val n = i - fStart
++                    var v = f
++                    repeat(9 - n) { v *= 10 }
++                    nano = v.toInt()
++                }
++            }
++            if (month !in 1..12 || day < 1 || day > daysIn(year, month) || hour > 23 || minute > 59 || second > 59) return null
++            val offset: Int
++            if (lit('Z')) {
++                offset = 0
++            } else {
++                val neg = when { i < s.length && s[i] == '+' -> false; i < s.length && s[i] == '-' -> true; else -> return null }
++                i++
++                val oh = digits(2, 2)?.toInt() ?: return null
++                var om = 0
++                var os = 0
++                if (lit(':')) {
++                    om = digits(2, 2)?.toInt() ?: return null
++                    if (lit(':')) os = digits(2, 2)?.toInt() ?: return null
++                }
++                if (oh > 18 || om > 59 || os > 59 || (oh == 18 && (om > 0 || os > 0))) return null
++                offset = (oh * 3600 + om * 60 + os) * if (neg) -1 else 1
++            }
++            if (i != s.length) return null
++            val local = epochDay(year, month, day) * 86400 + hour * 3600 + minute * 60 + second
++            return IsoTime(local - offset, nano, local)
++        }
++
++        private fun leap(y: Long) = (y % 4 == 0L && y % 100 != 0L) || y % 400 == 0L
++        private fun daysIn(y: Long, m: Int) = when (m) { 2 -> if (leap(y)) 29 else 28; 4, 6, 9, 11 -> 30; else -> 31 }
++
++        /** Days since 1970-01-01 in the proleptic Gregorian calendar. */
++        private fun epochDay(year: Long, month: Int, day: Int): Long {
++            val y = if (month <= 2) year - 1 else year
++            val era = (if (y >= 0) y else y - 399) / 400
++            val yoe = y - era * 400
++            val mp = (month + 9) % 12
++            val doy = (153 * mp + 2) / 5 + day - 1
++            val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
++            return era * 146097 + doe - 719468
++        }
++    }
++}
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryFile.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryFile.kt
+index aee6751..257a216 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryFile.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/LibraryFile.kt
+@@ -51,7 +51,7 @@ object LibraryFileParser {
+             return Result(null, report)
+         }
+         if (bytes.size > Limits.LIBRARY_FILE_MAX_BYTES) return refuse("L002", "${bytes.size} bytes")
+-        val text = try { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString() } catch (e: java.nio.charset.CharacterCodingException) {
++        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) {
+             return refuse("L002", "not valid UTF-8")
+         }
+         if (depth(text) > MAX_DEPTH) return refuse("L002", "nested deeper than $MAX_DEPTH")
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageImport.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageImport.kt
+index 644d084..67e069e 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageImport.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/PackageImport.kt
+@@ -7,12 +7,6 @@ import kotlinx.serialization.json.JsonObject
+ import kotlinx.serialization.json.JsonPrimitive
+ import kotlinx.serialization.json.longOrNull
+ import nl.pe1mew.zangbundel.core.model.isValidId
+-import java.nio.ByteBuffer
+-import java.nio.charset.CharacterCodingException
+-import java.security.MessageDigest
+-import java.time.OffsetDateTime
+-import java.time.format.DateTimeParseException
+-import java.util.Base64
+ 
+ /** Checks an Ed25519 signature over [message]; the app passes libsodium's (architecture A-26), tests the JDK's. */
+ fun interface SignatureVerifier {
+@@ -178,8 +172,8 @@ object PackageImport {
+ 
+     /** SG-20: the first 8 bytes of SHA-256 over the raw 32-byte key, as `AB12-CD34-EF56-7890`. */
+     fun fingerprint(publicKey: ByteArray): String =
+-        MessageDigest.getInstance("SHA-256").digest(publicKey).copyOf(8)
+-            .joinToString("") { "%02X".format(it) }.chunked(4).joinToString("-")
++        sha256(publicKey).copyOf(8)
++            .joinToString("") { hex2(it).uppercase() }.chunked(4).joinToString("-")
+ 
+     // --- the manifest (FDS §4.1) ---
+ 
+@@ -192,7 +186,7 @@ object PackageImport {
+ 
+     /** FDS §4.1 with MAN-02, MAN-03, MAN-07, MAN-08, SET-02 and SG-05; unknown fields are ignored. */
+     fun parseManifest(bytes: ByteArray): Manifest {
+-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) {
++        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) {
+             return Manifest.Refused("MAN-02", "not valid UTF-8")
+         }
+         if (text.startsWith('﻿')) return Manifest.Refused("MAN-02", "starts with a byte order mark")
+@@ -209,7 +203,7 @@ object PackageImport {
+         fun bad(what: String, code: String = "MAN-02"): Nothing = throw Bad(code, what)
+         fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+         fun JsonObject.int(k: String): Long? = (this[k] as? JsonPrimitive)?.takeIf { !it.isString && '.' !in it.content && 'e' !in it.content.lowercase() }?.longOrNull
+-        fun String.characters() = codePointCount(0, length)
++        fun String.characters() = codePoints(this)
+         fun JsonObject.text(k: String, min: Int, max: Int, code: String = "MAN-02"): String {
+             val s = str(k) ?: bad("$k missing or not text", code)
+             if (s.characters() !in min..max) bad("$k must be $min to $max characters", code)
+@@ -223,7 +217,7 @@ object PackageImport {
+         }
+         fun JsonObject.time(k: String): String {
+             val s = str(k) ?: bad("$k missing")
+-            if (!UTC.matches(s) || try { OffsetDateTime.parse(s); false } catch (e: DateTimeParseException) { true }) bad("$k is not a UTC time")
++            if (!UTC.matches(s) || IsoTime.parse(s) == null) bad("$k is not a UTC time")
+             return s
+         }
+ 
+@@ -258,7 +252,7 @@ object PackageImport {
+             // brace, no leading or trailing space, NFC (proposal 2026-11-07-fds-0.8-readings, 3.1).
+             val name = o.text("name", 1, 60)
+             if (name.any { it == '{' || it == '}' || SongParser.isControl(it) || it == '\n' || it == '\r' } ||
+-                name != name.trim(' ') || !java.text.Normalizer.isNormalized(name, java.text.Normalizer.Form.NFC)) {
++                name != name.trim(' ') || !isNfc(name)) {
+                 bad("set name \"$name\" cannot be a setlist title")
+             }
+             PackageInfo.Set(name, songs)
+@@ -267,7 +261,7 @@ object PackageImport {
+ 
+         val author = (root["author"] as? JsonObject)?.let { a ->
+             val key = a.str("publicKey") ?: bad("author.publicKey missing")
+-            val raw = try { Base64.getDecoder().decode(key) } catch (e: IllegalArgumentException) { null }
++            val raw = try { base64Decode(key) } catch (e: IllegalArgumentException) { null }
+             if (key.length != 44 || raw == null || raw.size != 32) bad("author.publicKey is not a raw 32-byte Ed25519 key in base64 (SG-05)")
+             PackageInfo.Author(a.text("name", 1, 100), raw, fingerprint(raw))
+         } ?: if ("author" in root) bad("author is not an object") else null
+@@ -306,8 +300,8 @@ object PackageImport {
+             tag to labels.entries.associate { (language, v) ->
+                 if (!SongParser.LANGUAGE.matches(language)) bad("tags.$tag: \"$language\" is not a language code")
+                 val label = (v as? JsonPrimitive)?.takeIf { it.isString }?.content ?: bad("tags.$tag.$language is not text")
+-                if (label.codePointCount(0, label.length) !in 1..MAX_LABEL_CHARS || label.any { it.code < 0x20 || it in '\u007F'..'\u009F' } ||
+-                    !java.text.Normalizer.isNormalized(label, java.text.Normalizer.Form.NFC)) {
++                if (codePoints(label) !in 1..MAX_LABEL_CHARS || label.any { it.code < 0x20 || it in '\u007F'..'\u009F' } ||
++                    !isNfc(label)) {
+                     bad("tags.$tag.$language must be 1 to $MAX_LABEL_CHARS characters on one line, NFC, without control characters")
+                 }
+                 language to label
+@@ -328,12 +322,12 @@ object PackageImport {
+ 
+     /** `manifest.sig` (FDS §5.2): `{"algorithm": "Ed25519", "signature": "<base64 of 64 bytes>"}`; null when it is not that. */
+     private fun parseSignature(bytes: ByteArray): ByteArray? {
+-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { return null }
++        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { return null }
+         if (LibraryFileParser.depth(text) > 2) return null
+         val o = try { Json.parseToJsonElement(text) as? JsonObject } catch (e: Exception) { null } ?: return null
+         if ((o["algorithm"] as? JsonPrimitive)?.content != "Ed25519") return null
+         val sig = (o["signature"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+-        return try { Base64.getDecoder().decode(sig).takeIf { it.size == 64 } } catch (e: IllegalArgumentException) { null }
++        return try { base64Decode(sig).takeIf { it.size == 64 } } catch (e: IllegalArgumentException) { null }
+     }
+ 
+     // --- layout and view ---
+@@ -378,7 +372,7 @@ object PackageImport {
+         val library = parsed.library ?: return Triple("VIEW-03", parsed.report.joinToString { "${it.code} ${it.detail.orEmpty()}".trim() }, VIEW_FILE)
+ 
+         // VIEW-02: zangbundel.json (PF-41), field by field and no other fields.
+-        val root = Json.parseToJsonElement(files.getValue(VIEW_FILE).toString(Charsets.UTF_8)) as JsonObject
++        val root = Json.parseToJsonElement(files.getValue(VIEW_FILE).decodeToString()) as JsonObject
+         val keys = root.keys - setOf("format", "format_version", "id", "name", "description", "maintainer", "license", "min_app_version")
+         val maintainerKeys = (root["maintainer"] as JsonObject).keys - setOf("name", "email", "url")
+         val licenseKeys = (root["license"] as JsonObject).keys - setOf("id", "file", "summary")
+@@ -395,7 +389,7 @@ object PackageImport {
+         if (differs.isNotEmpty()) return Triple("VIEW-02", differs.joinToString(", "), VIEW_FILE)
+ 
+         // LICENSE (PF-42 as of FDS draft 0.6): the text, or the summary, with trailing LFs removed and exactly one LF added; compared byte for byte.
+-        val licence = ((info.licenseText ?: info.licenseSummary).trimEnd('\n') + "\n").toByteArray(Charsets.UTF_8)
++        val licence = ((info.licenseText ?: info.licenseSummary).trimEnd('\n') + "\n").encodeToByteArray()
+         if (!files.getValue(LICENSE).contentEquals(licence)) return Triple("VIEW-02", "does not hold the manifest's licence", LICENSE)
+ 
+         // setlists/set-<n>.zbs (PF-43): the set's name, id set-<n>, and its songs in order, nothing else.
+@@ -453,8 +447,8 @@ object PackageImport {
+ 
+     /** Ordinal byte order of the UTF-8 encodings (FDS §4.1, `files`). */
+     private fun compareBytes(a: String, b: String): Int {
+-        val x = a.toByteArray(Charsets.UTF_8)
+-        val y = b.toByteArray(Charsets.UTF_8)
++        val x = a.encodeToByteArray()
++        val y = b.encodeToByteArray()
+         for (i in 0 until minOf(x.size, y.size)) {
+             val c = (x[i].toInt() and 0xFF).compareTo(y[i].toInt() and 0xFF)
+             if (c != 0) return c
+@@ -462,7 +456,7 @@ object PackageImport {
+         return x.size.compareTo(y.size)
+     }
+ 
+-    private fun sha256Hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
++    private fun sha256Hex(b: ByteArray) = sha256(b).joinToString("") { hex2(it) }
+ }
+ 
+ /**
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.kt
+new file mode 100644
+index 0000000..70f7a08
+--- /dev/null
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Platform.kt
+@@ -0,0 +1,72 @@
++// SPDX-License-Identifier: Apache-2.0
++package nl.pe1mew.zangbundel.core.songformat
++
++// SPIKE: the platform seam of core/songformat. Everything the JVM used to give directly.
++
++internal expect fun nfc(s: String): String
++internal expect fun nfd(s: String): String
++internal expect fun isNfc(s: String): Boolean
++internal expect fun sha256(b: ByteArray): ByteArray
++internal expect fun crc32(b: ByteArray): Long
++
++internal const val INFLATE_BEYOND = -1
++internal const val INFLATE_TRUNCATED = -2
++internal const val INFLATE_BAD = -3
++
++/** Inflates a raw DEFLATE stream into [out]; the number of bytes written, or one of the INFLATE_ codes. */
++internal expect fun inflateRaw(data: ByteArray, out: ByteArray): Int
++
++/** Strict UTF-8: throws [CharacterCodingException] on any malformed sequence. */
++internal fun utf8Strict(bytes: ByteArray): String = bytes.decodeToString(throwOnInvalidSequence = true)
++
++internal fun hex2(b: Byte): String = (b.toInt() and 0xFF).toString(16).padStart(2, '0')
++
++/** As `String.codePointCount`: a surrogate pair counts once, a lone surrogate once. */
++internal fun codePoints(s: String): Int {
++    var n = 0
++    var i = 0
++    while (i < s.length) {
++        if (s[i].isHighSurrogate() && i + 1 < s.length && s[i + 1].isLowSurrogate()) i++
++        i++; n++
++    }
++    return n
++}
++
++private const val B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
++
++/**
++ * Standard base64 as `java.util.Base64.getDecoder()` reads it: padding may be left out but must be right when
++ * present, the unused bits of the last character are ignored, anything else throws [IllegalArgumentException].
++ * (The standard library's decoder refuses non-zero unused bits, which Java accepts.)
++ */
++internal fun base64Decode(s: String): ByteArray {
++    var end = s.length
++    var pad = 0
++    while (end > 0 && s[end - 1] == '=' && pad < 2) { end--; pad++ }
++    val rest = end % 4
++    require(rest != 1) { "base64 length" }
++    if (pad > 0) require(rest + pad == 4) { "base64 padding" }
++    val out = ByteArray(end / 4 * 3 + if (rest == 0) 0 else rest - 1)
++    var o = 0
++    var acc = 0
++    var bits = 0
++    for (i in 0 until end) {
++        val v = B64.indexOf(s[i])
++        require(v >= 0) { "base64 character" }
++        acc = (acc shl 6) or v
++        bits += 6
++        if (bits >= 8) { bits -= 8; out[o++] = (acc shr bits).toByte() }
++    }
++    return out
++}
++
++/** As `String.offsetByCodePoints(0, n)`: the index after the first [n] code points. */
++internal fun offsetOfCodePoint(s: String, n: Int): Int {
++    var i = 0
++    repeat(n) {
++        if (i >= s.length) throw IndexOutOfBoundsException()
++        if (s[i].isHighSurrogate() && i + 1 < s.length && s[i + 1].isLowSurrogate()) i++
++        i++
++    }
++    return i
++}
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndex.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndex.kt
+index 9050815..36843d6 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndex.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ReleaseIndex.kt
+@@ -6,15 +6,11 @@ import kotlinx.serialization.json.JsonArray
+ import kotlinx.serialization.json.JsonObject
+ import kotlinx.serialization.json.JsonPrimitive
+ import kotlinx.serialization.json.longOrNull
+-import java.nio.ByteBuffer
+-import java.nio.charset.CharacterCodingException
+-import java.time.OffsetDateTime
+-import java.time.format.DateTimeParseException
+ 
+ /** A library's release index `releases.json` (song-format 12.6). */
+ data class ReleaseIndex(val library: String, val releases: List<Release>) {
+     data class Release(val version: String, val revision: String, val created: String, val url: String, val size: Long, val sha256: String) {
+-        internal val createdAt: OffsetDateTime get() = OffsetDateTime.parse(created)
++        internal val createdAt: IsoTime get() = IsoTime.parse(created) ?: throw IllegalArgumentException(created)
+     }
+ 
+     /** The release to install: ordered by `created`, never by version string (12.6). */
+@@ -32,7 +28,7 @@ data class ReleaseIndex(val library: String, val releases: List<Release>) {
+          */
+         fun parse(bytes: ByteArray): ReleaseIndex? {
+             if (bytes.size > MAX_BYTES) return null
+-            val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { return null }
++            val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { return null }
+             if (LibraryFileParser.depth(text) > LibraryFileParser.MAX_DEPTH) return null
+             val root = try { Json.parseToJsonElement(text) as? JsonObject } catch (e: Exception) { null } ?: return null
+             fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+@@ -50,7 +46,7 @@ data class ReleaseIndex(val library: String, val releases: List<Release>) {
+             return ReleaseIndex(library, releases)
+         }
+ 
+-        private fun isTime(s: String) = try { OffsetDateTime.parse(s); true } catch (e: DateTimeParseException) { false }
++        private fun isTime(s: String) = IsoTime.parse(s) != null
+         private val REVISION = Regex("^([0-9a-f]{40}|[0-9a-f]{64})$")
+         private val SHA256 = Regex("^[0-9a-f]{64}$")
+     }
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Setlist.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Setlist.kt
+index 9e9f3eb..6c22741 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Setlist.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Setlist.kt
+@@ -2,10 +2,6 @@
+ package nl.pe1mew.zangbundel.core.songformat
+ 
+ import nl.pe1mew.zangbundel.core.model.isValidId
+-import java.nio.ByteBuffer
+-import java.nio.charset.CharacterCodingException
+-import java.text.Normalizer
+-import java.util.Locale
+ 
+ /** A setlist file `.zbs` (song-format section 13), entries in sung order. */
+ data class Setlist(
+@@ -40,7 +36,7 @@ object SetlistParser {
+         fun add(level: ReportLevel, code: String, line: Int? = null, detail: String? = null) { report += ReportEntry(level, code, path, line, detail) }
+         // Over the size of 13.1 nothing is read; 13.6 has no code of its own, so SL001 names the reason.
+         if (bytes.size > Limits.SONG_FILE_MAX_BYTES) { add(ReportLevel.SONG_ERROR, "SL001", detail = "${bytes.size} bytes"); return Result(null, report) }
+-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) {
++        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) {
+             add(ReportLevel.SONG_ERROR, "SL001", detail = "not valid UTF-8"); return Result(null, report)
+         }
+         if (text.any { SongParser.isControl(it) }) {   // C0 and C1, as in songs (5.1, v0.24)
+@@ -73,7 +69,7 @@ object SetlistParser {
+                             val v = value.orEmpty()
+                             // 5.3 (v0.24): split at the first run of spaces or tabs, as in songs.
+                             val split = v.indexOfFirst { it == ' ' || it == '\t' }
+-                            val metaName = (if (split < 0) v else v.substring(0, split)).lowercase(Locale.ROOT)
++                            val metaName = (if (split < 0) v else v.substring(0, split)).lowercase()
+                             val metaValue = if (split < 0) "" else v.substring(split).trim(' ', '\t')
+                             when (metaName) {
+                                 "id" -> if (id != null) add(ReportLevel.SONG_ERROR, "SL002", n, "a second id") else id = metaValue
+@@ -122,7 +118,7 @@ object SetlistParser {
+         val colon = inner.indexOf(':')
+         val name = (if (colon < 0) inner else inner.substring(0, colon)).trim(' ', '\t')
+         if (!Regex("[A-Za-z_]+").matches(name)) return null
+-        return name.lowercase(Locale.ROOT) to (if (colon < 0) null else inner.substring(colon + 1).trim(' ', '\t'))
++        return name.lowercase() to (if (colon < 0) null else inner.substring(colon + 1).trim(' ', '\t'))
+     }
+ 
+     const val EXTENSION = ".zbs"
+@@ -170,7 +166,7 @@ object SetlistResolver {
+ 
+     /** Case- and accent-insensitive form of a title (13.5): NFD without combining marks, lower case, single spaces. */
+     fun fold(title: String): String =
+-        Normalizer.normalize(title, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase(Locale.ROOT).trim().replace(Regex("\\s+"), " ")
++        nfd(title).replace(Regex("\\p{Mn}+"), "").lowercase().trim().replace(Regex("\\s+"), " ")
+ }
+ 
+ /** Writes a setlist as 13.5 asks for an export: canonical, titles as comments, `? <title>` for entries never resolved. */
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Song.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Song.kt
+index f157745..2d297b1 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Song.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/Song.kt
+@@ -57,8 +57,8 @@ data class SongMeta(
+         val parts = listOfNotNull(copyright?.let { if ('©' in it) it else "© $it" }, license ?: "licentie van bundel $libraryName") +
+             lyricists + composers + listOfNotNull(source)
+         val text = parts.joinToString(" · ")
+-        if (text.codePointCount(0, text.length) <= LICENCE_SUMMARY_MAX_CHARS) return text
+-        return text.substring(0, text.offsetByCodePoints(0, LICENCE_SUMMARY_MAX_CHARS))
++        if (codePoints(text) <= LICENCE_SUMMARY_MAX_CHARS) return text
++        return text.substring(0, offsetOfCodePoint(text, LICENCE_SUMMARY_MAX_CHARS))
+     }
+ 
+     companion object {
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParser.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParser.kt
+index 2b52548..682126d 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParser.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/SongParser.kt
+@@ -2,10 +2,6 @@
+ package nl.pe1mew.zangbundel.core.songformat
+ 
+ import nl.pe1mew.zangbundel.core.model.isValidId
+-import java.nio.ByteBuffer
+-import java.nio.charset.CharacterCodingException
+-import java.nio.charset.CodingErrorAction
+-import java.text.Normalizer
+ 
+ /**
+  * The ChordPro-profile parser (song-format sections 5 to 9 and 11; architecture A-10).
+@@ -39,12 +35,12 @@ object SongParser {
+             return Result(null, report)
+         }
+         text.indexOfFirst { isControl(it) }.takeIf { it >= 0 }?.let { at ->
+-            add(ReportLevel.SONG_ERROR, "S001", line = text.substring(0, at).count { it == '\n' } + 1, detail = "control character U+%04X".format(text[at].code))
++            add(ReportLevel.SONG_ERROR, "S001", line = text.substring(0, at).count { it == '\n' } + 1, detail = "control character U+" + text[at].code.toString(16).uppercase().padStart(4, '0'))
+             return Result(null, report)
+         }
+         val canonical = Canonical.canonicalise(text)
+         if (canonical.changed) add(ReportLevel.WARNING, "W001", detail = deviations(text).joinToString(", "))
+-        if (canonical.text.toByteArray(Charsets.UTF_8).size > Limits.SONG_FILE_RECOMMENDED_BYTES) add(ReportLevel.WARNING, "W008")
++        if (canonical.text.encodeToByteArray().size > Limits.SONG_FILE_RECOMMENDED_BYTES) add(ReportLevel.WARNING, "W008")
+ 
+         val body = Body(report, path)
+         canonical.text.removeSuffix("\n").split('\n').forEachIndexed { i, line -> body.line(i + 1, line) }
+@@ -393,10 +389,7 @@ object SongParser {
+     // ---- helpers ----
+ 
+     private fun decodeStrict(bytes: ByteArray): String? = try {
+-        Charsets.UTF_8.newDecoder()
+-            .onMalformedInput(CodingErrorAction.REPORT)
+-            .onUnmappableCharacter(CodingErrorAction.REPORT)
+-            .decode(ByteBuffer.wrap(bytes)).toString()
++        utf8Strict(bytes)
+     } catch (e: CharacterCodingException) {
+         null
+     }
+@@ -407,7 +400,7 @@ object SongParser {
+         "CRLF".takeIf { '\r' in text },
+         "trailing whitespace".takeIf { text.split('\n').any { it.removeSuffix("\r").let { l -> l.endsWith(" ") || l.endsWith("\t") } } },
+         "final newline".takeIf { !text.endsWith("\n") || text.endsWith("\n\n") || text.endsWith("\r\n\r\n") },
+-        "NFD".takeIf { !Normalizer.isNormalized(text, Normalizer.Form.NFC) },
++        "NFD".takeIf { !isNfc(text) },
+     )
+ 
+     /** True when the character at [i] follows an odd run of backslashes, so it is escaped (5.4). */
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabel.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabel.kt
+index 4cddc03..9eb83b5 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabel.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/TagLabel.kt
+@@ -1,7 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ package nl.pe1mew.zangbundel.core.songformat
+ 
+-import java.util.Locale
+ 
+ /** Which label a tag is shown by (song format 4.2 as of v0.28), for `zangbundel.json` and a package's manifest alike. */
+ object TagLabel {
+@@ -13,9 +12,9 @@ object TagLabel {
+      */
+     fun choose(byLanguage: Map<String, String>, appLanguage: String): String? {
+         if (byLanguage.isEmpty()) return null
+-        val sorted = byLanguage.entries.sortedBy { it.key.lowercase(Locale.ROOT) }
++        val sorted = byLanguage.entries.sortedBy { it.key.lowercase() }
+         fun find(code: String) = sorted.firstOrNull { it.key.equals(code, ignoreCase = true) }?.value
+-        val app = appLanguage.lowercase(Locale.ROOT)
++        val app = appLanguage.lowercase()
+         return find(app) ?: find(app.substringBefore('-')) ?: find("en") ?: sorted.first().value
+     }
+ }
+diff --git a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ZipReader.kt b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ZipReader.kt
+index 6fb11d9..91432c9 100644
+--- a/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ZipReader.kt
++++ b/android/core/songformat/src/main/kotlin/nl/pe1mew/zangbundel/core/songformat/ZipReader.kt
+@@ -1,12 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ package nl.pe1mew.zangbundel.core.songformat
+ 
+-import java.nio.ByteBuffer
+-import java.nio.charset.CharacterCodingException
+-import java.util.Locale
+-import java.util.zip.CRC32
+-import java.util.zip.DataFormatException
+-import java.util.zip.Inflater
+ 
+ /**
+  * A bounded ZIP reader for release archives and snapshots (song-format 12.2, 12.7 step 1, 12.9).
+@@ -40,7 +34,7 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
+         val extraLen = u16(p.toInt() + 28)
+         val start = p + LOCAL_HEADER + nameLen + extraLen
+         val localName = zip.copyOfRange(p.toInt() + LOCAL_HEADER, minOf(zip.size, p.toInt() + LOCAL_HEADER + nameLen))
+-        if (!localName.contentEquals(entry.name.toByteArray(Charsets.UTF_8))) throw Refused("A006", "${entry.name}: local name differs from the directory")
++        if (!localName.contentEquals(entry.name.encodeToByteArray())) throw Refused("A006", "${entry.name}: local name differs from the directory")
+         if (entry.compressedSize > zip.size - start) throw Refused("A001", "${entry.name}: data beyond the end")
+         val data = zip.copyOfRange(start.toInt(), (start + entry.compressedSize).toInt())
+         val out = when (entry.method) {
+@@ -48,36 +42,21 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
+             DEFLATED -> inflate(entry, data)
+             else -> throw Refused("A004", "${entry.name}: method ${entry.method}")
+         }
+-        val crc = CRC32().apply { update(out) }.value
++        val crc = crc32(out)
+         if (crc != entry.crc) throw Refused("A001", "${entry.name}: CRC mismatch")
+         return out
+     }
+ 
+     private fun inflate(entry: Entry, data: ByteArray): ByteArray {
+         val out = ByteArray(entry.size.toInt())
+-        val inflater = Inflater(true)
+-        try {
+-            inflater.setInput(data)
+-            var n = 0
+-            while (!inflater.finished()) {
+-                if (n == out.size) {
+-                    // Declared size reached but the stream goes on: a bomb that lied in the directory (12.9).
+-                    val probe = ByteArray(1)
+-                    if (inflater.inflate(probe) > 0) throw Refused("A003", "${entry.name}: inflates beyond its declared ${entry.size} bytes")
+-                    if (!inflater.finished()) throw Refused("A001", "${entry.name}: truncated deflate stream")
+-                    break
+-                }
+-                val got = inflater.inflate(out, n, out.size - n)
+-                if (got == 0 && (inflater.needsInput() || inflater.needsDictionary())) throw Refused("A001", "${entry.name}: truncated deflate stream")
+-                n += got
+-            }
+-            if (n != out.size) throw Refused("A001", "${entry.name}: inflates to $n of ${entry.size} bytes")
+-            return out
+-        } catch (e: DataFormatException) {
+-            throw Refused("A001", "${entry.name}: bad deflate data")
+-        } finally {
+-            inflater.end()
++        val n = inflateRaw(data, out)
++        when (n) {
++            INFLATE_BEYOND -> throw Refused("A003", "${entry.name}: inflates beyond its declared ${entry.size} bytes")
++            INFLATE_TRUNCATED -> throw Refused("A001", "${entry.name}: truncated deflate stream")
++            INFLATE_BAD -> throw Refused("A001", "${entry.name}: bad deflate data")
+         }
++        if (n != out.size) throw Refused("A001", "${entry.name}: inflates to $n of ${entry.size} bytes")
++        return out
+     }
+ 
+     private fun u16(at: Int): Int = (zip[at].toInt() and 0xFF) or ((zip[at + 1].toInt() and 0xFF) shl 8)
+@@ -161,7 +140,7 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
+                 val mode = (external ushr 16) and 0xFFFF
+                 val type = mode and 0xF000
+                 if ((host == 3 || host == 19) && mode != 0L && type != 0x8000L && type != 0x4000L) throw Refused("A005", "$name is a special entry")
+-                if (!seen.add(name.lowercase(Locale.ROOT))) throw Refused("A006", "$name occurs twice")
++                if (!seen.add(name.lowercase())) throw Refused("A006", "$name occurs twice")
+                 if (csize < 0 || usize < 0) throw Refused("A001", "$name: bad sizes")
+                 total += usize
+                 entries += Entry(name, method, crc, csize, usize, offset)
+@@ -178,7 +157,7 @@ internal class ZipReader private constructor(private val zip: ByteArray, val ent
+             val ascii = raw.all { it >= 0 }
+             if (!ascii && (flags and 0x0800) == 0) throw Refused("A006", "a name that is not marked UTF-8")
+             val name = try {
+-                Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString()
++                utf8Strict(raw)
+             } catch (e: CharacterCodingException) {
+                 throw Refused("A006", "a name that is not UTF-8")
+             }
+diff --git a/android/gradle/libs.versions.toml b/android/gradle/libs.versions.toml
+index 13f5c53..b45df56 100644
+--- a/android/gradle/libs.versions.toml
++++ b/android/gradle/libs.versions.toml
+@@ -77,6 +77,7 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
+ android-application = { id = "com.android.application", version.ref = "agp" }
+ android-library = { id = "com.android.library", version.ref = "agp" }
+ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
++kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+diff --git a/android/gradle/verification-metadata.xml b/android/gradle/verification-metadata.xml
+index 14a8520..46c5714 100644
+--- a/android/gradle/verification-metadata.xml
++++ b/android/gradle/verification-metadata.xml
+@@ -2012,6 +2012,14 @@
+             <sha256 value="0db4a66d386b52457d45db7c669a6cf090df1b313003182c3fe5a367432d8897" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="com.github.ben-manes.caffeine" name="caffeine" version="2.9.3">
++         <artifact name="caffeine-2.9.3.jar">
++            <sha256 value="1e0a7bbef1dd791653143f3f05d0e489934bf5481e58a87c9e619cd46b68729b" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="caffeine-2.9.3.module">
++            <sha256 value="27dfd34ad6656990d3c73176344b0991f2c82709fab30709b3ddea8fa3003070" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="com.google.android" name="annotations" version="4.1.1.4">
+          <artifact name="annotations-4.1.1.4.jar">
+             <sha256 value="ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15" origin="Generated by Gradle"/>
+@@ -3112,6 +3120,22 @@
+             <sha256 value="b7087907920fc8a81534686b2f1a2b331127af97f015abbdb3786a51f3fa1e52" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="io.opentelemetry" name="opentelemetry-api" version="1.41.0">
++         <artifact name="opentelemetry-api-1.41.0.jar">
++            <sha256 value="9336668f388de68a0a2c3e114154febd29db19a7644f27c4eba548f5de852258" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="opentelemetry-api-1.41.0.module">
++            <sha256 value="261468589c993b88f7ccad9338ffd8166b9df4cc34de308066932b2a5c9de956" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
++      <component group="io.opentelemetry" name="opentelemetry-context" version="1.41.0">
++         <artifact name="opentelemetry-context-1.41.0.jar">
++            <sha256 value="5e3432a4464a432abfdab73be7142e516d25a84aa8426fce1192ffb0532faa35" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="opentelemetry-context-1.41.0.module">
++            <sha256 value="174dcda3e840226138adb8ce9043576ddc43c286b612d3dbf64531f67bd8d987" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="io.perfmark" name="perfmark-api" version="0.26.0">
+          <artifact name="perfmark-api-0.26.0.jar">
+             <sha256 value="b7d23e93a34537ce332708269a0d1404788a5b5e1949e82f5535fce51b3ea95b" origin="Generated by Gradle"/>
+@@ -3783,6 +3807,14 @@
+             <sha256 value="55abfa46dacefa103160cc04e0c51e560aba0ca232003fdbcfb4ed8cdd399b45" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlin" name="kotlin-native-prebuilt" version="2.4.21">
++         <artifact name="kotlin-native-prebuilt-2.4.21-macos-aarch64.tar.gz">
++            <sha256 value="bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlin-native-prebuilt-2.4.21.pom">
++            <sha256 value="1f395a67dd60cee57c57fc4aece3b3355dbbdbc1d7a726a0e3b52773e600577f" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlin" name="kotlin-native-utils" version="2.4.21">
+          <artifact name="kotlin-native-utils-2.4.21.jar">
+             <sha256 value="e1858bf1fb5bbb1738c4fa0f9cfb502b911cabf313a5de4cae686d6c50d74814" origin="Generated by Gradle"/>
+@@ -3952,6 +3984,9 @@
+          </artifact>
+       </component>
+       <component group="org.jetbrains.kotlin" name="kotlin-stdlib" version="2.4.21">
++         <artifact name="kotlin-stdlib-2.4.21-all.jar">
++            <sha256 value="74d9d7cf112bbf3d14612bb9fb867456a0ae36398d330df8178f0de42a61f476" origin="Generated by Gradle"/>
++         </artifact>
+          <artifact name="kotlin-stdlib-2.4.21.jar">
+             <sha256 value="bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3" origin="Generated by Gradle"/>
+          </artifact>
+@@ -4013,6 +4048,9 @@
+          </artifact>
+       </component>
+       <component group="org.jetbrains.kotlin" name="kotlin-test" version="2.4.21">
++         <artifact name="kotlin-test-2.4.21-all.jar">
++            <sha256 value="51d2160793bdd145390829a5ba0dceb45f5e02924be4aac671c3912e4afc8c92" origin="Generated by Gradle"/>
++         </artifact>
+          <artifact name="kotlin-test-2.4.21.jar">
+             <sha256 value="4b43f419bf41a9ede07094652db97b5034984a8cdc642f3c5b2bfd4767f6e365" origin="Generated by Gradle"/>
+          </artifact>
+@@ -4060,6 +4098,14 @@
+             <sha256 value="a0f7f315c9f60b53458cc1e034a7c55e17619ce7db51db43efb7d3cdacbb5c6c" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlin" name="swift-export-embeddable" version="2.4.21">
++         <artifact name="swift-export-embeddable-2.4.21.jar">
++            <sha256 value="615e8a032f47baa15bc6126cbffe707c87069445b215ecce7c4830d13b079180" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="swift-export-embeddable-2.4.21.pom">
++            <sha256 value="fff76d3ee902682acfb840933aa77de68ab6bc906ef9bea6f41015e838d0285a" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlin.android" name="org.jetbrains.kotlin.android.gradle.plugin" version="2.4.21">
+          <artifact name="org.jetbrains.kotlin.android.gradle.plugin-2.4.21.pom">
+             <sha256 value="e6a57e63ec5c54b7f3613bc279727ad4bb08ac13d34591b64a45441b6fae6c6b" origin="Generated by Gradle"/>
+@@ -4070,6 +4116,11 @@
+             <sha256 value="8e08073d123182e69c07d24c6dca7b98cc53a37707a73a6af7be88e38218b42b" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlin.multiplatform" name="org.jetbrains.kotlin.multiplatform.gradle.plugin" version="2.4.21">
++         <artifact name="org.jetbrains.kotlin.multiplatform.gradle.plugin-2.4.21.pom">
++            <sha256 value="758fe8dc93a1d703fd97dd67c6d6371408087c17ca6796cc96011111f3df7168" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlin.plugin.compose" name="org.jetbrains.kotlin.plugin.compose.gradle.plugin" version="2.4.21">
+          <artifact name="org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.4.21.pom">
+             <sha256 value="ee66712b1006e971636f11554af63c56835caf315382ce23e54f59f5b8b9d4f9" origin="Generated by Gradle"/>
+@@ -4246,6 +4297,9 @@
+          <artifact name="kotlinx-serialization-core-1.12.0.module">
+             <sha256 value="0e74ba5add11f16d3e6d1310b060c5b761def1fff44bb323a64b4bfcc667447c" origin="Generated by Gradle"/>
+          </artifact>
++         <artifact name="kotlinx-serialization-core-metadata-1.12.0.jar">
++            <sha256 value="e4d4b24318e2dd6d6fff8bf2a92e93270237438d6ca97d13542cc1bfd1eb7a34" origin="Generated by Gradle"/>
++         </artifact>
+       </component>
+       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core" version="1.7.3">
+          <artifact name="kotlinx-serialization-core-1.7.3.module">
+@@ -4257,6 +4311,28 @@
+             <sha256 value="78bde8305494af1b38e3966b5257ac90834016493f8bad219b8886c7fbdb25d5" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-iosarm64" version="1.12.0">
++         <artifact name="kotlinx-serialization-core-iosArm64Main-1.12.0.klib">
++            <sha256 value="c053f07ad5159b9b6d5b89c508c29eaadaefdff41ca9be45d4cb847dd2e56f57" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-iosarm64-1.12.0-metadata.jar">
++            <sha256 value="c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-iosarm64-1.12.0.module">
++            <sha256 value="27dd783595f640515abca1b565a373a437b845b108e51dc9039005aed526bce2" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-iossimulatorarm64" version="1.12.0">
++         <artifact name="kotlinx-serialization-core-iosSimulatorArm64Main-1.12.0.klib">
++            <sha256 value="02423d4a4cd0a4ccea66ee1ed4ffdd23b93dd5ad4a373f6c749bb9edd95ef383" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-iossimulatorarm64-1.12.0-metadata.jar">
++            <sha256 value="c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-iossimulatorarm64-1.12.0.module">
++            <sha256 value="4e6351443875a931feba6daeda4dabc9d1d0340cca0cb3dff9c41f636f8d46a5" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.12.0">
+          <artifact name="kotlinx-serialization-core-jvm-1.12.0.jar">
+             <sha256 value="bcfddcac76159058ba0953af05938c17111d238cd41be7191874656454d62f1a" origin="Generated by Gradle"/>
+@@ -4265,6 +4341,14 @@
+             <sha256 value="ed766d51d7e3aa9052bab28f2698f4b878f9b96316b13b884f7be2b3bd62f774" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.7.3">
++         <artifact name="kotlinx-serialization-core-jvm-1.7.3.jar">
++            <sha256 value="f0adde45864144475385cf4aa7e0b7feb27f61fcf9472665ed98cc971b06b1eb" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-jvm-1.7.3.module">
++            <sha256 value="73bb4c02793f87c29ef64bea4ba0258076f4d4c963fcda633d1248ef24b4b4ef" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-jvm" version="1.8.1">
+          <artifact name="kotlinx-serialization-core-jvm-1.8.1.jar">
+             <sha256 value="3565b6d4d789bf70683c45566944287fc1d8dc75c23d98bd87d01059cc76f2b3" origin="Generated by Gradle"/>
+@@ -4273,16 +4357,52 @@
+             <sha256 value="fbe19d588ad7d5f646666682034ff44e0968d22071fe6ccf9f99e03c7a5efa57" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-core-macosarm64" version="1.12.0">
++         <artifact name="kotlinx-serialization-core-macosArm64Main-1.12.0.klib">
++            <sha256 value="a8e8252a1b4150c05b8653a628d1580c3edfbe64ef52bce1d5a0750dce727e76" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-macosarm64-1.12.0-metadata.jar">
++            <sha256 value="c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-core-macosarm64-1.12.0.module">
++            <sha256 value="ce3d094e7193a6ff0de7cd6bb7f51adb4687c48a7e9b0e6f801b29a3e80eb8af" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.12.0">
+          <artifact name="kotlinx-serialization-json-1.12.0.module">
+             <sha256 value="9f44392d0f224317960a943b83bcec0d8c438fc0164f6c0b21a847498bd06121" origin="Generated by Gradle"/>
+          </artifact>
++         <artifact name="kotlinx-serialization-json-metadata-1.12.0.jar">
++            <sha256 value="8ba4a911b74e9e73b1af1bdc8bb98432d8ce421f378db535616e2efac4c9dcae" origin="Generated by Gradle"/>
++         </artifact>
+       </component>
+       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json" version="1.8.1">
+          <artifact name="kotlinx-serialization-json-1.8.1.module">
+             <sha256 value="7f7df005433ddf604f52aabd6afb21eb96093197cb4bdd0793c484c9d3c4b675" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-iosarm64" version="1.12.0">
++         <artifact name="kotlinx-serialization-json-iosArm64Main-1.12.0.klib">
++            <sha256 value="fbcb18505620712e81109f08719731eac1d73772887e9552a32e8602225f6661" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-json-iosarm64-1.12.0-metadata.jar">
++            <sha256 value="c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-json-iosarm64-1.12.0.module">
++            <sha256 value="b8874ee29683654731f38e70752805b85e4561a8917f9cfcaca1c5248c8371fb" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-iossimulatorarm64" version="1.12.0">
++         <artifact name="kotlinx-serialization-json-iosSimulatorArm64Main-1.12.0.klib">
++            <sha256 value="ed9045c54fcc8637b89385b521a9038136e6434dac4cca4dbc21b0dd0aa7bf3c" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-json-iossimulatorarm64-1.12.0-metadata.jar">
++            <sha256 value="c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-json-iossimulatorarm64-1.12.0.module">
++            <sha256 value="2de9f8a1f0a6a6da88509b2f60678bde53740ed22dd0d03fb0650aacc8601cfa" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-jvm" version="1.12.0">
+          <artifact name="kotlinx-serialization-json-jvm-1.12.0.jar">
+             <sha256 value="879eb73e46cb63253ab0fa7cca4448f5c96bca1a16ff377abcb71ebab60e0631" origin="Generated by Gradle"/>
+@@ -4299,6 +4419,17 @@
+             <sha256 value="b991cb493400c1d960badfa86217158c637e5eca8881b20cd0125bb4ecfcf831" origin="Generated by Gradle"/>
+          </artifact>
+       </component>
++      <component group="org.jetbrains.kotlinx" name="kotlinx-serialization-json-macosarm64" version="1.12.0">
++         <artifact name="kotlinx-serialization-json-macosArm64Main-1.12.0.klib">
++            <sha256 value="9ea0f247d940fe73fdc64f9dc907f9c40c162c2972b900406d85330d9a279057" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-json-macosarm64-1.12.0-metadata.jar">
++            <sha256 value="c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3" origin="Generated by Gradle"/>
++         </artifact>
++         <artifact name="kotlinx-serialization-json-macosarm64-1.12.0.module">
++            <sha256 value="03a7f420e90126e8c50ac985c58a3413de2d51bdfb34275b547742487ed92dd0" origin="Generated by Gradle"/>
++         </artifact>
++      </component>
+       <component group="org.jspecify" name="jspecify" version="1.0.0">
+          <artifact name="jspecify-1.0.0.jar">
+             <sha256 value="1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab" origin="Generated by Gradle"/>

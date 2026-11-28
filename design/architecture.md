@@ -4,10 +4,10 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.29 (draft) |
-| Date | 2026-11-06 |
+| Document version | 0.30 (draft) |
+| Date | 2026-11-28 |
 | Author | Remko Welling |
-| Status | Decisions taken; open questions Q1–Q5 wait for the first builds and field tests |
+| Status | Decisions taken; open questions Q1, Q3, Q4 and Q6 wait for builds and field tests |
 | Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
@@ -41,6 +41,7 @@
 | 0.27 | 2026-11-04 | Depends on FRD v0.24 and song format v0.18. A-24 added: library packages read in `core/songformat`, their `libraryId` stored unchanged, the device memory in the database, and the Share and Open intent filters with strict dispatch in `MainActivity` (assessment SP-37). No new permission. |
 | 0.28 | 2026-11-06 | Depends on FRD v0.25. A-25 added: the app update check reads GitHub's latest release through `HttpsFetcher` on a tap, compares the version and opens the installing store (FR-GEN-09, guiDesign D-86, assessment SP-38). No new permission. |
 | 0.29 | 2026-11-06 | Depends on FRD v0.26 and song format v0.21. A-26 added: library packages carry a format 1.1 view, which the package reader checks against the manifest (VIEW-01 to VIEW-03); signatures with raw Ed25519 keys through an injected verifier; W013 for every unsigned library. A-26 supersedes A-24's refusal of UUID-form ids on the archive path. |
+| 0.30 | 2026-11-28 | A-27 added, superseding A-05 and closing Q5: the core becomes Kotlin Multiplatform with a SwiftUI app on top (the owner's decisions in `design/proposals/2026-11-28-ios-preparation.md` section 9). `core/model` and `core/songformat` are converted; section 4 and section 8 say so. Q6 added: CI and the F-Droid container with the plugin applied. Assessment SP-44. |
 
 ---
 
@@ -179,6 +180,18 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 *Why:* the owner wants older apps to keep working with new libraries, without the new integrity features, and new apps to read old libraries with only a small warning. The view is the one way an older app can read a package without an update. Checking it in new apps keeps it from becoming a way around the signature.
 
+**A-27 — The core becomes Kotlin Multiplatform; the iOS app is SwiftUI on top of it.** *Decided 2026-11-28 (owner), approving `design/proposals/2026-11-28-ios-preparation.md` section 9 after the spike of its section 8.* Supersedes A-05 (the choice it deferred is taken) and closes Q5; A-04 stays in force, with "Kotlin/JVM" read as "common Kotlin" for the modules converted.
+
+- **Shared core.** `core/model`, `core/songformat` and `core/protocol` are Kotlin Multiplatform modules with the targets `jvm` (what the Android modules consume, unchanged for them), `iosArm64`, `iosSimulatorArm64` and `macosArm64` (the last so the tests run natively on the Mac without a simulator). The iOS app's UI, BLE (CoreBluetooth), storage and crypto binding are native Swift. `core/model` and `core/songformat` are converted (2026-11-28); `core/protocol` follows, and until then it stays Kotlin/JVM and consumes the two as JVM libraries.
+- **The platform seam.** A converted module is common Kotlin. What the platform must supply sits behind a few `expect` functions in one file per module (`core/songformat`: `Platform.kt` with NFC, NFD, SHA-256, CRC-32 and raw inflate), given in `src/jvmMain` by the Java calls the module used before and in `src/appleMain` by Foundation, CommonCrypto and zlib. Ed25519 stays outside the module, passed in as a function (A-26).
+- **No behaviour change on Android, and no new library.** Everything else Java gave is written out in common code so that it reads the same bytes the same way everywhere: strict UTF-8 decoding, UTF-8 encoding (a surrogate without its pair becomes `?`, as Java does; the platforms' own encoders disagree on it), base64 as `java.util.Base64` reads it (the standard library's decoder refuses non-zero unused bits, which Java accepts), and the date-time of the release index as `OffsetDateTime.parse` reads it. `kotlinx-datetime` and `atomicfu` are not added; locks become the coroutine `Mutex` when `core/protocol` is converted.
+- **Layout.** A converted module keeps its paths: common code in `src/main/kotlin`, the JVM tests in `src/test/kotlin`, the fuzz targets in `src/fuzz` (a JVM compilation). New beside them: `src/jvmMain`, `src/appleMain`, `src/commonTest` (runs on every target) and `src/appleTest`.
+- **Tests that hold it.** `CorpusTest` runs the song, library, archive, setlist and package vectors through common code on every target; `PlatformEqualityTest` holds each platform to what the JVM gave at the edges the corpus does not reach (normalisation, case folding, the regular expressions used, UTF-8, hashing, inflating); `DifferentialTest` (JVM) holds the written-out code against the Java calls it replaced, on generated input. `check` runs the native tests on a Mac; on Linux and Windows the Apple targets are skipped and the JVM tests run as before (test plan 3.1, 3.2).
+- **Build.** The Kotlin Multiplatform Gradle plugin and the Kotlin/Native compiler (`kotlin-native-prebuilt`) are build tools, pinned to the Kotlin version and verified like every artefact; nothing of them ships in the Android app. The compiler is recorded for macOS (generated) and for Linux and Windows (computed from the Maven Central files, each checked against its SHA-1 sidecar).
+- **Two machines.** Android signing and releases stay on the Windows PC; iOS builds and signing are on the Mac; the shared core is edited on either, one machine per task, pushed before the other starts. The minimum iOS version is 17.
+
+*Why:* the parts that must be identical on every phone (the content hash songs are matched by, the line list positions point into, signed states) are the parts a shared core keeps identical, and the carousel is likely to change after the field tests, which a second implementation in Swift would have to follow each time. The spike showed the cost is small for the two modules tried: six platform functions, and the corpus gives the same results on the JVM, on macOS and in the iOS simulator. *Open:* whether CI and the F-Droid container build unchanged with the plugin applied is checked before this is released (Q6).
+
 ---
 
 ## 4. Module layout
@@ -189,8 +202,8 @@ android/
 ├── gradle/libs.versions.toml            ← every version, pinned (A-19)
 ├── gradle/verification-metadata.xml     ← SHA-256 of every artefact (NFR-SEC-05)
 ├── core/
-│   ├── model/        Kotlin/JVM  ids, song references, setlist entries, gathering and role states
-│   ├── songformat/   Kotlin/JVM  parser, canonical form, hash, line list, library file, report codes,
+│   ├── model/        Kotlin MP   ids, song references, setlist entries, gathering and role states
+│   ├── songformat/   Kotlin MP   parser, canonical form, hash, line list, library file, report codes,
 │   │                             setlists, archive and snapshot reader with bounds (song-format 4–13)
 │   ├── protocol/     Kotlin/JVM  CBOR codec, documents 1–8, frames, fragmentation and reassembly,
 │   │                             DEFLATE bound, carousel scheduler, leader and singer state machines,
@@ -216,7 +229,7 @@ Dependency rules, enforced by the module graph:
 | `platform/*` | the core modules, AndroidX, their one library each | `app`, each other (except `storage` used by `net` for staging) |
 | `app` | everything | — |
 
-`core/testing` is a test fixture for the other core modules and for `app`'s instrumented tests; it never ships.
+`core/testing` is a test fixture for the other core modules and for `app`'s instrumented tests; it never ships. "Kotlin MP" is Kotlin Multiplatform with a JVM target for Android and Apple targets for iOS (A-27); `core/protocol` becomes one next.
 
 ---
 
@@ -315,9 +328,10 @@ Every library the app may use. Licences are as published by each project and are
 | lazysodium-android, with JNA | Ed25519, X25519, sealed box (A-09) | MPL 2.0; JNA Apache 2.0 or LGPL 2.1 | no |
 | ZXing core | QR code generation (A-15) | Apache 2.0 | no |
 | *Transitive, brought in by the libraries above:* Guava `listenablefuture` (WorkManager, Room), okio (DataStore), kotlinx atomicfu (coroutines), JetBrains annotations, JSpecify (AndroidX); named here since check G-06 (2026-10-27) | — | Apache 2.0 | no |
+| *Build tools only (A-27):* the Kotlin Multiplatform Gradle plugin and the Kotlin/Native compiler `kotlin-native-prebuilt`, with what the plugin brings to the build classpath (`swift-export-embeddable`, caffeine, OpenTelemetry API); the iOS and macOS variants of kotlinx-serialization for the Apple targets | Compiling the core for iOS and running its tests natively; nothing of it is in the Android app | Apache 2.0 | no |
 | *Test only:* JUnit 4, kotlin-test, kotlinx-coroutines-test, lazysodium-java, Jazzer (`jazzer-junit`, with the JUnit 5 Jupiter engine and platform launcher it runs on, in the `fuzz` source sets only), Compose UI test, AndroidX test runner | Tests (A-21) | Apache 2.0, MPL 2.0 (lazysodium), EPL (JUnit 4 and 5) | no |
 
-Not used, on purpose: Google Play Services, Firebase, ML Kit, Play Core, Play Integrity (CLAUDE.md); Hilt and Dagger (A-17); OkHttp and Retrofit (A-14); Jackson and other CBOR libraries (A-08); JGit (A-11); any analytics, crash-reporting or advertising SDK (FR-NET-03, NFR-SEC-03). The platform itself supplies SHA-256 (`MessageDigest`), NFC normalisation (`java.text.Normalizer`), DEFLATE and ZIP (`java.util.zip`), collation (`java.text.Collator`) and the secure random source (`SecureRandom`).
+Not used, on purpose: Google Play Services, Firebase, ML Kit, Play Core, Play Integrity (CLAUDE.md); Hilt and Dagger (A-17); OkHttp and Retrofit (A-14); Jackson and other CBOR libraries (A-08); JGit (A-11); any analytics, crash-reporting or advertising SDK (FR-NET-03, NFR-SEC-03). The platform itself supplies SHA-256 (`MessageDigest`), NFC normalisation (`java.text.Normalizer`), DEFLATE and ZIP (`java.util.zip`), collation (`java.text.Collator`) and the secure random source (`SecureRandom`). In a multiplatform module these sit behind its platform seam, and on iOS Foundation, CommonCrypto and zlib supply them (A-27).
 
 ---
 
@@ -386,6 +400,7 @@ Inconsistencies found in other documents while writing v0.1. All five were fixed
 | Q2 | *Closed 2026-10-28:* `fdroid scanner` in F-Droid's build container found 0 problems with the build that takes the prebuilt libsodium and JNA from Maven Central (`design/test-results/2026-10-28-fdroid-container.md`); no source build is needed unless F-Droid's reviewers ask for one (FDROID-RUNBOOK Step 9). | A-09, FDROID-RUNBOOK |
 | Q3 | Do singers need the foreground service (A-06), or does the screen-on lyric view keep scanning reliable enough? Measure in the field tests. | A-06, NFR-PERF-02 |
 | Q4 | FTS4 search with the unicode61 tokenizer on 2,000 songs on a low-end phone: within 300 ms? | A-12, NFR-PERF-03 |
-| Q5 | *Deferred 2026-10-28 to the iOS phase:* Kotlin Multiplatform core or native Swift for iOS; decided at the start of the iOS phase. | A-05 |
+| Q5 | *Closed 2026-11-28:* a Kotlin Multiplatform core with a SwiftUI app (A-27). | A-05, A-27 |
+| Q6 | With the Kotlin Multiplatform plugin applied to `core/model` and `core/songformat`: do CI (Linux) and F-Droid's build container build and verify unchanged, and do they fetch the Kotlin/Native compiler when only Android tasks run? *CI answered 2026-11-28:* it passes; `check` fetches the compiler for Linux and compiles the Apple variants, `assembleRelease` runs no native task, and its APK equals the Mac's (`design/test-results/2026-11-28-multiplatform-core.md`). *Still open:* `scripts/fdroid-container-test.sh` before the next release, and whether F-Droid's builder downloads the compiler at configuration time even though `assembleRelease` does not use it. | A-27, FDROID-RUNBOOK |
 
 All decisions were taken by the owner on 2026-10-22. The ones that are costly to change once code exists are A-03 (toolkit), A-04 (module split), A-06 (engine in a service), A-08 (own CBOR codec), A-11 (no git client), A-13 (no backup) and A-18 (single APK); reopening one of them means a new decision that supersedes it (section 1.3).

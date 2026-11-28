@@ -6,11 +6,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.security.MessageDigest
-import java.time.OffsetDateTime
-import java.time.format.DateTimeParseException
 
 /** The manifest `zangbundel-archive.json` of a release archive (song-format 12.4). */
 data class ArchiveManifest(
@@ -150,8 +145,8 @@ object ArchiveImport {
         val out = LinkedHashMap<String, ByteArray>()
         out[LibraryFileParser.PATH] = files.getValue(LibraryFileParser.PATH)
         out[library.license.file] = files.getValue(library.license.file)
-        checked.songs.forEach { out[it.path] = it.song.canonical.toByteArray(Charsets.UTF_8) }
-        checked.setlists.forEach { out[it.path] = it.setlist.canonical.toByteArray(Charsets.UTF_8) }
+        checked.songs.forEach { out[it.path] = it.song.canonical.utf8() }
+        checked.setlists.forEach { out[it.path] = it.setlist.canonical.utf8() }
         files.filterKeys { !it.startsWith(LibraryImport.SONGS) && !it.startsWith(LibraryImport.SETLISTS) && it !in out }.forEach { (k, v) -> out[k] = v }
         return out
     }
@@ -169,7 +164,7 @@ object ArchiveImport {
         }
         for (song in manifest.songs) {
             val bytes = files[song.path] ?: if (report.any { it.path == song.path && it.code == "S002" }) continue else return Triple("A012", "listed but missing", song.path)
-            val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { null }
+            val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { null }
             val canonical = text?.let { Canonical.canonicalise(it) }
             if (canonical == null || canonical.changed) return Triple("A011", "not in canonical form", song.path)
             if (Canonical.hash(canonical.text).toHex() != song.hash) return Triple("A012", "hash differs from the manifest", song.path)
@@ -196,7 +191,7 @@ object ArchiveImport {
 
     /** 12.4; null when it is not valid JSON or a MUST field is missing or of the wrong type (A007). */
     fun parseManifest(bytes: ByteArray): ArchiveManifest? {
-        val text = try { Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString() } catch (e: CharacterCodingException) { return null }
+        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) { return null }
         if (LibraryFileParser.depth(text) > LibraryFileParser.MAX_DEPTH) return null
         val root = try { Json.parseToJsonElement(text) as? JsonObject } catch (e: Exception) { null } ?: return null
         fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -234,10 +229,10 @@ object ArchiveImport {
     }
 
     private fun isUtcTime(s: String): Boolean =
-        UTC.matches(s) && try { OffsetDateTime.parse(s); true } catch (e: DateTimeParseException) { false }
+        UTC.matches(s) && IsoTime.parse(s) != null
 
-    private fun sha256Hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).toHex()
-    private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
+    private fun sha256Hex(b: ByteArray) = sha256(b).toHex()
+    private fun ByteArray.toHex() = joinToString("") { hex2(it) }
     private fun nl.pe1mew.zangbundel.core.model.ContentHash.toHex() = bytes.toHex()
 
     const val MANIFEST = "zangbundel-archive.json"

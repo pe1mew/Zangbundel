@@ -70,6 +70,7 @@ What F-Droid requires (sources at the end), and where Zangbundel stands. "Design
 - The in-app QR scanner, if it is ever built (FRD FR-GATH-23, MAY), uses a free library such as ZXing, never ML Kit.
 - Native libraries (the libsodium binding ships `.so` files) are acceptable from Maven Central when freely licensed; F-Droid's `fdroid scanner` reports prebuilt binaries, so run it before submitting (Step 8) and expect a reviewer question.
 - Do not add a proprietary Gradle plugin (for example the Google Services or Crashlytics plugins).
+- Binary test data in the source tree makes `fdroid build` stop before Gradle (*Found binary at …*, *Can't build due to 1 error while scanning*). Keep test data out of the build or list it under `scandelete` in the Builds entry (`docs/fdroid/`): the fuzz inputs in `android/core/songformat/src/fuzz/resources` are there since 2026-11-28, because the `libraryOpen` finding of 0.5.1 is a ZIP file. A new folder of binary test files outside it gets its own `scandelete` line, and Step 8's container test shows whether one is missing. The conformance corpus `.zbl` files are not reported.
 
 ### Step 3 — Signing decision (before the first Google Play upload)
 
@@ -242,6 +243,7 @@ Fix the YAML or the app until all of them pass. `checkupdates` reports *No match
 | Symptom | Cause | Fix |
 |---|---|---|
 | Merge request closed: "not yet ready, see Policy Quality point 6" | Less than 3 months of active development (the repository began 2026-10-18) | Resubmit from 2027-01-18 (Step 9). |
+| `fdroid build` stops before Gradle: *Found binary at android/…*, *Can't build due to 1 error while scanning* | A binary file in the source tree that is not on the `scandelete` list, such as a fuzz input (2026-11-28, `design/test-results/2026-11-28-fdroid-0.5.2.md`) | Add its folder to `scandelete` in the Builds entry when it is test data only (Step 2); otherwise remove it from the repository. |
 | Reviewer: "no Fastlane" | Overlooked: the texts and graphics are in `fastlane/metadata/android/` at the repository root, where fdroidserver looks | Link `fastlane/metadata/android/` at the release tag in the merge request. |
 | Pipeline: `fdroid rewritemeta` shows every line changed, and `fdroid build` fails after *1 build succeeded* | The metadata file has CRLF line endings; the build job's last step greps `^    versionCode: …$` | Upload the LF file, or switch CRLF to LF in the Web IDE and commit to the same branch. |
 | Reviewer: "licence is not free" | An old tag or file still carries the Commons Clause | Releases start after 2026-10-20; point to `license.md`'s history paragraph. |

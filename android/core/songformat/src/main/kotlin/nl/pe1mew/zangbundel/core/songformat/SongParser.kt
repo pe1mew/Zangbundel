@@ -2,10 +2,6 @@
 package nl.pe1mew.zangbundel.core.songformat
 
 import nl.pe1mew.zangbundel.core.model.isValidId
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.CodingErrorAction
-import java.text.Normalizer
 
 /**
  * The ChordPro-profile parser (song-format sections 5 to 9 and 11; architecture A-10).
@@ -39,12 +35,12 @@ object SongParser {
             return Result(null, report)
         }
         text.indexOfFirst { isControl(it) }.takeIf { it >= 0 }?.let { at ->
-            add(ReportLevel.SONG_ERROR, "S001", line = text.substring(0, at).count { it == '\n' } + 1, detail = "control character U+%04X".format(text[at].code))
+            add(ReportLevel.SONG_ERROR, "S001", line = text.substring(0, at).count { it == '\n' } + 1, detail = "control character U+" + text[at].code.toString(16).uppercase().padStart(4, '0'))
             return Result(null, report)
         }
         val canonical = Canonical.canonicalise(text)
         if (canonical.changed) add(ReportLevel.WARNING, "W001", detail = deviations(text).joinToString(", "))
-        if (canonical.text.toByteArray(Charsets.UTF_8).size > Limits.SONG_FILE_RECOMMENDED_BYTES) add(ReportLevel.WARNING, "W008")
+        if (canonical.text.utf8().size > Limits.SONG_FILE_RECOMMENDED_BYTES) add(ReportLevel.WARNING, "W008")
 
         val body = Body(report, path)
         canonical.text.removeSuffix("\n").split('\n').forEachIndexed { i, line -> body.line(i + 1, line) }
@@ -393,10 +389,7 @@ object SongParser {
     // ---- helpers ----
 
     private fun decodeStrict(bytes: ByteArray): String? = try {
-        Charsets.UTF_8.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT)
-            .decode(ByteBuffer.wrap(bytes)).toString()
+        utf8Strict(bytes)
     } catch (e: CharacterCodingException) {
         null
     }
@@ -407,7 +400,7 @@ object SongParser {
         "CRLF".takeIf { '\r' in text },
         "trailing whitespace".takeIf { text.split('\n').any { it.removeSuffix("\r").let { l -> l.endsWith(" ") || l.endsWith("\t") } } },
         "final newline".takeIf { !text.endsWith("\n") || text.endsWith("\n\n") || text.endsWith("\r\n\r\n") },
-        "NFD".takeIf { !Normalizer.isNormalized(text, Normalizer.Form.NFC) },
+        "NFD".takeIf { !isNfc(text) },
     )
 
     /** True when the character at [i] follows an odd run of backslashes, so it is escaped (5.4). */

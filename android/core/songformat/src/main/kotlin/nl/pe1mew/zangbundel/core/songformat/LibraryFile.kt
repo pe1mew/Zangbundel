@@ -51,7 +51,7 @@ object LibraryFileParser {
             return Result(null, report)
         }
         if (bytes.size > Limits.LIBRARY_FILE_MAX_BYTES) return refuse("L002", "${bytes.size} bytes")
-        val text = try { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString() } catch (e: java.nio.charset.CharacterCodingException) {
+        val text = try { utf8Strict(bytes) } catch (e: CharacterCodingException) {
             return refuse("L002", "not valid UTF-8")
         }
         if (depth(text) > MAX_DEPTH) return refuse("L002", "nested deeper than $MAX_DEPTH")
