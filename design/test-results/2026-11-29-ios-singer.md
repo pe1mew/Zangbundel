@@ -1,6 +1,6 @@
 # iOS singer: first run against an Android leader – 2026-11-29
 
-Architecture A-30 and A-31 (v0.35), assessment SP-46 and SP-48 (v0.42). The working tree of `main` at `cf55995` plus the singer, before it is committed. Built in a copy of the tree on the Mac (Apple M1, macOS 27.2.1, Xcode 27.2, Kotlin 2.4.21), because the release-budget fuzz run was using the checkout. Phones: the owner's iPhone XR (iOS 18.7.7) with the debug build, started from the Mac with `-singer auto`; a Samsung S9 (SM-G960F, Android 10) with Zangbundel 0.5.2 from Google Play, driven over adb. On one desk, a hand's width apart. One run. CI ran afterwards (the row *CI on Linux*). Nothing here ran on Windows or in the F-Droid container.
+Architecture A-30 and A-31 (v0.35), assessment SP-46 and SP-48 (v0.42). The working tree of `main` at `cf55995` plus the singer, before it is committed. Built in a copy of the tree on the Mac (Apple M1, macOS 27.2.1, Xcode 27.2, Kotlin 2.4.21), because the release-budget fuzz run was using the checkout. Phones: the owner's iPhone XR (iOS 18.7.7) with the debug build, started from the Mac with `-singer auto`; a Samsung S9 (SM-G960F, Android 10) with Zangbundel 0.5.2 from Google Play, driven over adb. On one desk, a hand's width apart. One run. CI ran afterwards (the row *CI on Linux*), and the Windows PC and the F-Droid container after that (their rows, recorded on Windows).
 
 | Check | How | Result |
 |---|---|---|
