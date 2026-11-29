@@ -5,11 +5,11 @@
 | Document | Song file format and library repository layout |
 | Project | Zangbundel – campfire songbook app |
 | Format version | 1.1 (draft; 1.0 plus setlists, section 13) |
-| Document version | 0.29 (draft) |
-| Date | 2026-11-15 |
+| Document version | 0.30 (draft) |
+| Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.52 |
+| Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.53 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -42,6 +42,7 @@
 | 0.27 | 2026-11-07 | 12.11 *Tag labels*, made exact as the app and the library manager already read it: a label's length is counted in Unicode code points, not UTF-16 units, and the control characters it may not hold are those of 5.1 together with tab and LF (C0, DEL and C1). Written by the library session. No format change. |
 | 0.28 | 2026-11-07 | 4.2: which tag label is shown, decided by the owner: the app's language, then its main language, then English, then the label whose language code sorts first, then the tag id. It holds for `zangbundel.json` and for a package's manifest (12.11). The app before this version came close but differed: it skipped the exact language tag (it matched the primary subtag only), compared codes case-sensitively, and took the remaining label in file order; it now follows 4.2. The library manager's FDS (APP-27) points here. Written by the library session. No format change. |
 | 0.29 | 2026-11-15 | A hard bound on the canonical line list, against chorus repeats that double a song, from the app's proposal `design/proposals/2026-11-12-chorus-repeat-bound.md` (assessment SP-41). The owner approved the app side on 2026-11-12; the library session agreed the number and the code. 5.5: at most 32 768 lines, checked before each repeat is copied, or the song is refused with the new S013. 7.2: a `{chorus}` inside a chorus definition is part of that chorus, as the app has always read it. 11.3: S013. 7.2 also writes down a reading settled on 2026-11-07 (`design/proposals/2026-11-07-fds-0.8-readings.md`, reading 6): `{chorus: label}` with several choruses of that label repeats the most recent. The line list of every song within the bound is unchanged. Conformance vector `chorus-repeat-bound`. Written by the library session. No format change. |
+| 0.30 | 2026-11-29 | Depends on BLE protocol v0.53 (10.10: the end's 60 s stop when the device starts or joins another gathering); no format change. |
 
 ---
 

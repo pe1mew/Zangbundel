@@ -51,6 +51,10 @@ class SingerSession(private val onChange: () -> Unit) {
     private class Heard(val beacon: Beacon, val rssi: Int, val at: Long)
     private val heard = LinkedHashMap<String, Heard>()
     private var engine: SingerEngine? = null
+    /** The songs received in this campfire, by content hash, oldest first; gone when the campfire is left or ends. */
+    private val received = LinkedHashMap<String, Song>()
+    /** The hash of the song the leader's state names as current, or null when none is. */
+    private var current: String? = null
     private var singing: Job? = null
 
     /** `unknown`, `on`, `off`, `not_allowed` or `not_supported`. */
@@ -120,8 +124,7 @@ class SingerSession(private val onChange: () -> Unit) {
         val gid: GatheringId = target.beacon.gid
         joined = campfire(id, target.beacon, target.rssi)
         status = "connecting"
-        title = ""
-        lyrics = emptyList()
+        forget()
         delivered = 0
         repairs = 0
         onChange()
@@ -140,31 +143,68 @@ class SingerSession(private val onChange: () -> Unit) {
             is SingerEngine.Event.Ended -> {
                 // What the campfire sent goes when it ends (FR-DATA-01); the gathering memory is not built yet.
                 status = "ended"
-                title = ""
-                lyrics = emptyList()
+                forget()
             }
             is SingerEngine.Event.Delivered -> {
                 delivered++
-                if (event.doc == DocumentType.SONG) show(event)
+                when (event.doc) {
+                    DocumentType.STATE -> moved()
+                    DocumentType.SONG -> show(event)
+                }
             }
-            is SingerEngine.Event.HintedSong -> page(event.song)
+            is SingerEngine.Event.EarlierSong -> keep(event.song)
+            is SingerEngine.Event.HintedSong -> keep(event.song)?.let { current = it; turnTo(it) }
+            is SingerEngine.Event.HintWithdrawn -> moved()
             is SingerEngine.Event.Repaired -> if (event.ok) repairs++
             else -> return
         }
         onChange()
     }
 
-    private fun show(event: SingerEngine.Event.Delivered) {
-        val document = try { SongDocument.decode(event.document()) } catch (e: Exception) { return }
-        page(document)
+    /**
+     * A new state from the leader: the current song moves. A song is sent once and the leader may come back to
+     * it, so the page is turned to the copy kept here; one not received yet shows its title and waits.
+     */
+    private fun moved() {
+        val body = engine?.state?.body ?: return
+        val now = body.cur?.hash?.toHex()
+        current = now
+        if (now == null) return // cleared by the leader: the page stays as it is (guiDesign D-65)
+        if (!turnTo(now)) {
+            title = body.title ?: ""
+            lyrics = emptyList()
+        }
     }
 
-    /** The file must hash to what the signed state named before a line of it is shown (FR-BLE-04). */
-    private fun page(document: SongDocument) {
-        if (!document.fileMatchesHash(crypto)) return
-        val song = SongParser.parse(document.file).song ?: return
+    private fun show(event: SingerEngine.Event.Delivered) {
+        val document = try { SongDocument.decode(event.document()) } catch (e: Exception) { return }
+        val key = keep(document) ?: return
+        if (current == null || current == key) turnTo(key)
+    }
+
+    /** Keeps a song when its file hashes to what the signed state named (FR-BLE-04); returns its key. */
+    private fun keep(document: SongDocument): String? {
+        if (!document.fileMatchesHash(crypto)) return null
+        val key = document.ref.hash.toHex()
+        if (key !in received) {
+            received[key] = SongParser.parse(document.file).song ?: return null
+            while (received.size > MAX_SONGS) received.remove(received.keys.first())
+        }
+        return key
+    }
+
+    private fun turnTo(key: String): Boolean {
+        val song = received[key] ?: return false
         title = song.meta.title
         lyrics = items(song)
+        return true
+    }
+
+    private fun forget() {
+        received.clear()
+        current = null
+        title = ""
+        lyrics = emptyList()
     }
 
     private fun items(song: Song): List<LyricItem> = buildList {
@@ -190,8 +230,7 @@ class SingerSession(private val onChange: () -> Unit) {
         singing = null
         joined = null
         status = ""
-        title = ""
-        lyrics = emptyList()
+        forget()
         onChange()
         scope.launch {
             try { e.leave() } catch (x: Exception) { }
@@ -209,5 +248,7 @@ class SingerSession(private val onChange: () -> Unit) {
         const val PRUNE_EVERY_MS = 2_000L
         const val FORGET_AFTER_MS = 10_000L
         const val MAX_CAMPFIRES = 32
+        /** A long evening's songs; more than this and the oldest is fetched again if the leader returns to it. */
+        const val MAX_SONGS = 64
     }
 }

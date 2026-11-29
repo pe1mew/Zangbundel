@@ -5,8 +5,8 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.52 (draft) |
-| Date | 2026-11-06 |
+| Document version | 0.53 (draft) |
+| Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Draft for review |
 | Depends on | `design/functional-requirements.md` v0.26 |
@@ -65,6 +65,7 @@
 | 0.50 | 2026-11-04 | Depends on FRD v0.24 (FR-LIB-08, FR-LIB-09: library packages, whose `libraryId` is the library id). Section 5, song reference: `lib` may be a package's UUID (36 characters); a package's `rev` is its version in decimal. 9.4: the 405-byte figure assumes a 64-character library id; with a UUID the largest body is 377 bytes. Computed in `design/proposals/2026-11-04-library-package-id-and-file-type.md` (approved by the owner 2026-11-04). No wire change; protocol 1.0 unchanged. |
 | 0.51 | 2026-11-06 | Depends on FRD v0.25 (FR-GEN-09: the app update check on About; FR-NET-01, FR-NET-03 amended for it); no change: nothing of it goes over the air. |
 | 0.52 | 2026-11-06 | Depends on FRD v0.26 (FR-LIB-05, FR-LIB-08, FR-LIB-09: library packages carry a format 1.1 view; the UUID form is no longer reserved). No change: a package and its view share one library id, so the song reference of section 5 is unchanged. |
+| 0.53 | 2026-11-29 | 10.10 step 2: the 60 s after the end stop at once when the same device starts or joins another gathering. Written with the fix of a defect found that day on a Samsung S9, where the ended gathering's stop took the next gathering's advertising sets and GATT server (`design/test-results/2026-11-29-ios-singer.md`); the fix is in the source, not in a release. Put to the owner with it. |
 
 ---
 
@@ -801,7 +802,7 @@ Connections now occur for registration, requests, delegate commands and repair. 
 ### 10.10 End a gathering (leader)
 
 1. Set `status` = 1 and the `ENDED` flag, `seq` + 1, sign; broadcast the final state in a burst; notify `stay` connections.
-2. Keep the beacon and the state in the carousel for 60 s, then stop all advertising sets and the GATT server, and delete the key pair and singer table.
+2. Keep the beacon and the state in the carousel for 60 s, then stop all advertising sets and the GATT server, and delete the key pair and singer table. When the same device starts or joins another gathering inside those 60 s, the ended gathering stops them at once, before the new one takes the radio: one device runs one gathering's advertising and one GATT server. Its singers that had not yet heard the end then learn of it from the 5-minute timeout (10.11).
 3. Reject all writes with `0x88` during the 60 s.
 
 ### 10.11 Ended, on the singer
