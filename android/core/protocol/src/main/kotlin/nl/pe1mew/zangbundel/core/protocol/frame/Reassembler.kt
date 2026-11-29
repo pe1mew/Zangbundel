@@ -4,7 +4,6 @@ package nl.pe1mew.zangbundel.core.protocol.frame
 import nl.pe1mew.zangbundel.core.protocol.ProtocolConstants
 import nl.pe1mew.zangbundel.core.protocol.fec.ReedSolomon
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
-import java.util.BitSet
 
 /**
  * A singer's reassembly of broadcast documents (ble-protocol 7.5) for one gathering and one carrier.
@@ -43,7 +42,7 @@ class Reassembler(
     }
 
     private class Group(val doc: Int, val dv: Int, val k: Int, val frameSize: Int, val len: Int) {
-        val seen = BitSet(minOf(k + ReedSolomon.repairCount(k), ReedSolomon.MAX_FRAMES))
+        val seen = Bits(minOf(k + ReedSolomon.repairCount(k), ReedSolomon.MAX_FRAMES))
         val frames = HashMap<Int, ByteArray>()
         var complete = false
     }

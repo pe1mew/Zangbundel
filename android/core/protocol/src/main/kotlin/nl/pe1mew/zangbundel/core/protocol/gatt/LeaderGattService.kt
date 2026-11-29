@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.gatt
 
+import nl.pe1mew.zangbundel.core.protocol.withLock
+import nl.pe1mew.zangbundel.core.protocol.Lock
+import nl.pe1mew.zangbundel.core.model.toHexString2
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -68,7 +72,7 @@ class LeaderGattService(
         var failed = false
     }
 
-    private val lock = Any()
+    private val lock = Lock()
     private var info: ByteArray = ByteArray(0)
     private var state: ByteArray = ByteArray(0)
     private var seq: Int = 0
@@ -80,7 +84,7 @@ class LeaderGattService(
     private var busy = false
 
     /** Registered singers (FR-GATH-12): the singer table, less those that left or fell silent (10.9). */
-    val singerCount: Int get() = synchronized(lock) { singers.size }
+    val singerCount: Int get() = lock.withLock { singers.size }
 
     /** Transfers served since start, for diagnostics. */
     @Volatile var transfersServed: Int = 0
@@ -92,13 +96,13 @@ class LeaderGattService(
     private val completed = HashMap<Pair<Int, Int>, Int>()
 
     /** Transfers of one document version served to the end: how often singers fetched it over GATT (7.6, 10.4). */
-    fun transfersOf(doc: Int, dv: Int): Int = synchronized(lock) { completed[doc to dv] ?: 0 }
+    fun transfersOf(doc: Int, dv: Int): Int = lock.withLock { completed[doc to dv] ?: 0 }
 
     /** When each connection last completed a transfer, for [helpedWithin]. */
     private val helped = ArrayDeque<Pair<Long, Transport.ClientHandle>>()
 
     /** Connections that completed at least one transfer in the last [windowMs]: singers the leader helped (guiDesign D-56). */
-    fun helpedWithin(windowMs: Long): Int = synchronized(lock) {
+    fun helpedWithin(windowMs: Long): Int = lock.withLock {
         val since = clock() - windowMs
         while (helped.isNotEmpty() && helped.first().first < since) helped.removeFirst()
         helped.map { it.second }.distinct().size
@@ -108,10 +112,10 @@ class LeaderGattService(
         private set
     @Volatile var refusedConnections: Int = 0
         private set
-    val maxConnections: Int get() = synchronized(lock) { slots.maxConn }
+    val maxConnections: Int get() = lock.withLock { slots.maxConn }
 
     /** The current Info value (9.2) and signed state record (9.4), and the documents the carousel now sends. */
-    fun publish(info: ByteArray, state: ByteArray, seq: Int, documents: List<Served>) = synchronized(lock) {
+    fun publish(info: ByteArray, state: ByteArray, seq: Int, documents: List<Served>) = lock.withLock {
         this.info = info.copyOf()
         this.state = state.copyOf()
         this.seq = seq
@@ -124,22 +128,22 @@ class LeaderGattService(
     }
 
     /** The singer table, for the resume record (10.1 step 2). */
-    fun registered(): List<Registered> = synchronized(lock) {
+    fun registered(): List<Registered> = lock.withLock {
         singers.map { (sid, s) -> Registered(sid.chunked(2).map { it.toInt(16).toByte() }.toByteArray(), s.tok, s.xk) }
     }
 
     /** 10.9, resuming: the singers registered before the app died keep their tokens and are counted again. */
-    fun restore(table: List<Registered>) = synchronized(lock) {
+    fun restore(table: List<Registered>) = lock.withLock {
         for (r in table) singers[r.sid.toHex()] = Singer(r.tok.copyOf(), r.xk.copyOf(), clock())
     }
 
     /** 10.10 step 3: from now on every write is refused with `0x88`. */
-    fun end() = synchronized(lock) { ended = true }
+    fun end() = lock.withLock { ended = true }
 
     // ---- Transport.ServerHandler ----
 
     override fun onConnected(client: Transport.ClientHandle) {
-        val slot = synchronized(lock) {
+        val slot = lock.withLock {
             val slot = slots.accept()
             clients[client] = Client(slot)
             if (slot == null) refusedConnections++ else peakConnections = maxOf(peakConnections, slots.open)
@@ -151,7 +155,7 @@ class LeaderGattService(
     }
 
     override fun onDisconnected(client: Transport.ClientHandle) {
-        synchronized(lock) {
+        lock.withLock {
             val c = clients.remove(client) ?: return
             c.transfer?.cancel()
             c.slot?.let { slots.release(it, successful = !c.failed) }
@@ -160,10 +164,10 @@ class LeaderGattService(
     }
 
     override suspend fun onWrite(client: Transport.ClientHandle, characteristic: Int, value: ByteArray): Int {
-        val c = synchronized(lock) { clients[client] } ?: return ProtocolConstants.ERR_BUSY
+        val c = lock.withLock { clients[client] } ?: return ProtocolConstants.ERR_BUSY
         if (c.slot == null) return ProtocolConstants.ERR_BUSY
         return try {
-            if (synchronized(lock) { ended }) throw ProtocolError(ProtocolConstants.ERR_ENDED, "the gathering has ended")
+            if (lock.withLock { ended }) throw ProtocolError(ProtocolConstants.ERR_ENDED, "the gathering has ended")
             when (characteristic) {
                 ProtocolConstants.CHAR_JOIN -> join(c, value)
                 ProtocolConstants.CHAR_TRANSFER -> transfer(client, c, value)
@@ -178,7 +182,7 @@ class LeaderGattService(
         }
     }
 
-    override suspend fun onRead(client: Transport.ClientHandle, characteristic: Int): ByteArray = synchronized(lock) {
+    override suspend fun onRead(client: Transport.ClientHandle, characteristic: Int): ByteArray = lock.withLock {
         when (characteristic) {
             ProtocolConstants.CHAR_INFO -> info.copyOf()
             ProtocolConstants.CHAR_STATE -> state.copyOf()
@@ -192,7 +196,7 @@ class LeaderGattService(
     /** 9.3: open the sealed Join, answer by a sealed response the singer reads on this connection. */
     private fun join(c: Client, value: ByteArray): Int {
         val request = Sealed.openJoin(value, ek, gid, crypto)
-        val response = synchronized(lock) {
+        val response = lock.withLock {
             val key = request.sid.toHex()
             val known = singers[key]
             when {
@@ -213,7 +217,7 @@ class LeaderGattService(
             }
         }
         val sealed = Sealed.joinResponse(response, request.xk, crypto)
-        synchronized(lock) { c.joinAnswer = sealed }
+        lock.withLock { c.joinAnswer = sealed }
         return 0
     }
 
@@ -224,7 +228,7 @@ class LeaderGattService(
     private fun transfer(client: Transport.ClientHandle, c: Client, value: ByteArray): Int {
         val request = Sealed.openTransfer(value, ek, gid, crypto)
         if (request.doc == DocumentType.REQUESTS) throw ProtocolError(ProtocolConstants.ERR_UNKNOWN_DOCUMENT, "document 8 is not served yet")
-        val notifications = synchronized(lock) {
+        val notifications = lock.withLock {
             if (c.transfer?.isActive == true) throw ProtocolError(ProtocolConstants.ERR_BUSY, "one transfer at a time")
             val versions = documents[request.doc] ?: throw ProtocolError(ProtocolConstants.ERR_UNKNOWN_DOCUMENT, "no such document")
             val served = (if (request.dv == null) versions.lastOrNull() else versions.lastOrNull { it.dv == request.dv })
@@ -237,20 +241,20 @@ class LeaderGattService(
             bytesServed += ranges.sumOf { it.len }
             TransferStream.notifications(header, served.bytes, client.mtu)
         }
-        val key = request.doc to (request.dv ?: synchronized(lock) { documents[request.doc]?.lastOrNull()?.dv } ?: -1)
+        val key = request.doc to (request.dv ?: lock.withLock { documents[request.doc]?.lastOrNull()?.dv } ?: -1)
         val job = scope.launch {
             try {
                 for (n in notifications) client.notify(ProtocolConstants.CHAR_DATA, n)
                 transfersServed++
-                synchronized(lock) {
+                lock.withLock {
                     completed[key] = (completed[key] ?: 0) + 1
                     helped.addLast(clock() to client)
                 }
             } catch (e: Transport.GattException) {
-                synchronized(lock) { c.failed = true }
+                lock.withLock { c.failed = true }
             }
         }
-        synchronized(lock) { c.transfer = job }
+        lock.withLock { c.transfer = job }
         return 0
     }
 
@@ -264,12 +268,12 @@ class LeaderGattService(
         val command = Sealed.openControl(value, ek, gid, crypto)
         val key = seen(command.tok) ?: return ProtocolConstants.ERR_BAD_TOKEN
         if (command.op != ControlCommand.LEAVE) return ProtocolConstants.ERR_NOT_DELEGATE
-        synchronized(lock) { singers.remove(key) }     // 10.9: removed from the count at once
+        lock.withLock { singers.remove(key) }     // 10.9: removed from the count at once
         return 0
     }
 
     /** The table key of the singer holding [tok], marking it seen; null for an unknown token. */
-    private fun seen(tok: ByteArray): String? = synchronized(lock) {
+    private fun seen(tok: ByteArray): String? = lock.withLock {
         val entry = singers.entries.firstOrNull { it.value.tok.contentEquals(tok) } ?: return null
         entry.value.lastSeen = clock()
         entry.key
@@ -280,7 +284,7 @@ class LeaderGattService(
         if (now != busy) { busy = now; onBusyChanged(now) }
     }
 
-    private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
+    private fun ByteArray.toHex() = toHexString2()
 
     companion object {
         /** The singer table's default limit (9.3: result 2 refers to it, not to connection slots). */

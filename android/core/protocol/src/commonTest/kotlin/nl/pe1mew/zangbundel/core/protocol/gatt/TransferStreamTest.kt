@@ -22,7 +22,7 @@ class TransferStreamTest {
     }
 
     @Test
-    fun `the requested ranges arrive in chunks of MTU minus 6, at the smallest and a typical MTU`() {
+    fun `the requested ranges arrive in chunks of MTU minus 6 - at the smallest and a typical MTU`() {
         val ranges = listOf(ByteRange(16, 16), ByteRange(480, 33), ByteRange(1984, 16))
         for (mtu in listOf(23, 185, 517)) {
             val ns = TransferStream.notifications(header(ranges), stream, mtu)
@@ -49,7 +49,7 @@ class TransferStreamTest {
     }
 
     @Test
-    fun `chunks out of order, extra bytes or a wrong count fail it`() {
+    fun `chunks out of order - extra bytes or a wrong count fail it`() {
         val ns = TransferStream.notifications(header(listOf(ByteRange(0, 500))), stream, 23)
         val swapped = ns.toMutableList().also { val t = it[1]; it[1] = it[2]; it[2] = t }
         val extra = ns.toMutableList().also { it.add(it.size - 1, byteArrayOf(TransferStream.DATA, 0, 99, 1)) }

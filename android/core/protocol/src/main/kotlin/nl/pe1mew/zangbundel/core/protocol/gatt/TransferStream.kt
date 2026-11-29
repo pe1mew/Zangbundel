@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.gatt
 
+import nl.pe1mew.zangbundel.core.model.ByteSink
 import nl.pe1mew.zangbundel.core.protocol.payload.ByteRange
 import nl.pe1mew.zangbundel.core.protocol.payload.PayloadException
 import nl.pe1mew.zangbundel.core.protocol.payload.TransferHeader
@@ -64,7 +65,7 @@ object TransferStream {
         var failure: String? = null
             private set
         private var expected = 0
-        private val headerBytes = java.io.ByteArrayOutputStream()
+        private val headerBytes = ByteSink()
         private var next = 0
         private var buffer = ByteArray(0)
         private var filled = 0

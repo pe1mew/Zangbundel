@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.cbor
 
-import java.io.ByteArrayOutputStream
-import java.nio.ByteBuffer
-import java.nio.charset.CharacterCodingException
-import java.nio.charset.CodingErrorAction
+import nl.pe1mew.zangbundel.core.model.utf8Strict
+import nl.pe1mew.zangbundel.core.model.utf8
+import nl.pe1mew.zangbundel.core.model.ByteSink
+
 
 /**
  * The protocol's own bounded CBOR codec (architecture A-08, RFC 8949).
@@ -20,7 +20,7 @@ object Cbor {
     /** Deepest nesting of arrays and maps the decoder accepts. */
     const val MAX_DEPTH = 8
 
-    fun encode(value: CborValue): ByteArray = ByteArrayOutputStream().also { write(it, value) }.toByteArray()
+    fun encode(value: CborValue): ByteArray = ByteSink().also { write(it, value) }.toByteArray()
 
     /**
      * Decodes one data item that must take up all of [bytes].
@@ -40,7 +40,7 @@ object Cbor {
 
     // ---- encoder ----
 
-    private fun write(out: ByteArrayOutputStream, value: CborValue) {
+    private fun write(out: ByteSink, value: CborValue) {
         when (value) {
             is CborInt ->
                 if (value.value >= 0) head(out, MAJOR_UNSIGNED, value.value.toULong())
@@ -50,7 +50,7 @@ object Cbor {
                 out.write(value.raw())
             }
             is CborText -> {
-                val utf8 = value.value.toByteArray(Charsets.UTF_8)
+                val utf8 = value.value.utf8()
                 head(out, MAJOR_TEXT, utf8.size.toULong())
                 out.write(utf8)
             }
@@ -68,7 +68,7 @@ object Cbor {
     }
 
     /** Initial byte plus the shortest argument (preferred serialization). */
-    private fun head(out: ByteArrayOutputStream, major: Int, argument: ULong) {
+    private fun head(out: ByteSink, major: Int, argument: ULong) {
         val m = major shl 5
         when {
             argument < 24u -> out.write(m or argument.toInt())
@@ -79,7 +79,7 @@ object Cbor {
         }
     }
 
-    private fun bigEndian(out: ByteArrayOutputStream, v: ULong, n: Int) {
+    private fun bigEndian(out: ByteSink, v: ULong, n: Int) {
         for (i in n - 1 downTo 0) out.write(((v shr (8 * i)) and 0xFFu).toInt())
     }
 
@@ -178,11 +178,7 @@ object Cbor {
         }
 
         private fun utf8(bytes: ByteArray): String = try {
-            Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-                .toString()
+            utf8Strict(bytes)
         } catch (e: CharacterCodingException) {
             throw CborException("text is not valid UTF-8")
         }

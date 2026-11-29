@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.fec
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -29,7 +30,7 @@ class ReedSolomonTest {
     }
 
     @Test
-    fun `any k frames decode, for every k and random subsets`() {
+    fun `any k frames decode - for every k and random subsets`() {
         val random = Random(20261025)
         for (k in listOf(1, 2, 5, 15, 64, 125, 200, 255)) {
             val source = frames(k, 16, k)
@@ -66,6 +67,6 @@ class ReedSolomonTest {
         val source = listOf(byteArrayOf(1, 2, 3), byteArrayOf(4, 5, 6))
         // Computed independently in Python from the same definition: inv(2) = 0x8E, inv(3) = 0xF4.
         val repair = ReedSolomon.encode(source, 2)
-        assertEquals(listOf("79028d", "f67902"), repair.map { r -> r.joinToString("") { "%02x".format(it) } })
+        assertEquals(listOf("79028d", "f67902"), repair.map { r -> r.toHexString2() })
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.engine
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -252,7 +253,7 @@ class LeaderSession(
         val seen = HashSet<String>()
         return songsAhead.indices.map { songsAhead[(at + 1 + it) % songsAhead.size] }
             .filterNotNull()
-            .filter { seen.add(it.entry.dh.joinToString("") { b -> "%02x".format(b) }) }
+            .filter { seen.add(it.entry.dh.toHexString2()) }
             .map { Carousel.Document(DocumentType.AHEAD, it.entry.dv, it.bytes) }
     }
 

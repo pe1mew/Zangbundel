@@ -84,7 +84,7 @@ class LeaderMachineTest {
     }
 
     @Test
-    fun `ending broadcasts the final state, refuses writes and stops after 60 s`() {
+    fun `ending broadcasts the final state - refuses writes and stops after 60 s`() {
         val m = running()
         val fx = m.handle(Event.EndRequested(10_000))
         assertTrue(assertIs<Effect.SignAndBurst>(fx[0]).ended)
@@ -97,7 +97,7 @@ class LeaderMachineTest {
     }
 
     @Test
-    fun `a resumed gathering ignores its own beacons, continues ts and bursts with seq + 1`() {
+    fun `a resumed gathering ignores its own beacons - continues ts and bursts with seq + 1`() {
         val m = LeaderMachine()
         m.handle(Event.ResumeRequested(1_000_000, canScan = true, gid = mine, seq = 500, ts = 90_000))
         m.handle(Event.BeaconSeen(1_001_000, mine, "Ons vuur", ended = false, relay = false))
@@ -110,7 +110,7 @@ class LeaderMachineTest {
     }
 
     @Test
-    fun `six slots, the seventh refused, busy one below the maximum`() {
+    fun `six slots - the seventh refused - busy one below the maximum`() {
         val p = SlotPolicy()
         val ids = (1..5).map { p.accept()!! }
         assertTrue(p.busy)                                                            // 5 open, max 6
@@ -148,7 +148,7 @@ class LeaderMachineTest {
     }
 
     @Test
-    fun `stay goes to delegates first, others only up to half the slots`() {
+    fun `stay goes to delegates first - others only up to half the slots`() {
         val p = SlotPolicy()
         repeat(3) { p.accept() }
         assertTrue(p.grantStay(isDelegate = false))                                   // 3 <= 6 / 2

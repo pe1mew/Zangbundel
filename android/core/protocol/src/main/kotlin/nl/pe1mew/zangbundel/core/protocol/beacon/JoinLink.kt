@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.beacon
 
+import nl.pe1mew.zangbundel.core.model.base64UrlEncode
+import nl.pe1mew.zangbundel.core.model.base64UrlDecode
 import nl.pe1mew.zangbundel.core.model.GatheringId
 import nl.pe1mew.zangbundel.core.protocol.Crypto
 import nl.pe1mew.zangbundel.core.protocol.ProtocolConstants
@@ -12,7 +14,6 @@ import nl.pe1mew.zangbundel.core.protocol.cbor.CborMap
 import nl.pe1mew.zangbundel.core.protocol.cbor.CborText
 import nl.pe1mew.zangbundel.core.protocol.payload.gatheringIdOf
 import nl.pe1mew.zangbundel.core.protocol.payload.truncateChars
-import java.util.Base64
 
 /**
  * The join QR code (ble-protocol 6.5): `{1: ver, 2: gid, 3: pk, 4: code?, 5: name?}` as base64url
@@ -41,7 +42,7 @@ class JoinLink(val gid: GatheringId, pk: ByteArray, code: String? = null, name: 
         ),
     )
 
-    private fun encoded(): String = Base64.getUrlEncoder().withoutPadding().encodeToString(payload())
+    private fun encoded(): String = base64UrlEncode(payload())
 
     /**
      * The URL the QR code shows (6.5, canonical form with the trailing slash). A test build passes its
@@ -75,7 +76,7 @@ class JoinLink(val gid: GatheringId, pk: ByteArray, code: String? = null, name: 
                 else -> return null
             }
             if (!ENCODED.matches(encoded)) return null
-            val bytes = try { Base64.getUrlDecoder().decode(encoded) } catch (e: IllegalArgumentException) { return null }
+            val bytes = try { base64UrlDecode(encoded) } catch (e: IllegalArgumentException) { return null }
             val m = try { Cbor.decodeMap(bytes, MAX_PAYLOAD_BYTES) } catch (e: CborException) { return null }
             if ((m[1] as? CborInt)?.value != ProtocolConstants.PROTOCOL_MAJOR.toLong()) return null
             val gid = (m[2] as? CborBytes)?.value?.takeIf { it.size == GatheringId.SIZE }?.let { GatheringId(it) } ?: return null

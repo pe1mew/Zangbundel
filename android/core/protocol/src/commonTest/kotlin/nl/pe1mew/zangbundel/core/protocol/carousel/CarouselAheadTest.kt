@@ -39,7 +39,7 @@ class CarouselAheadTest {
     private fun Carousel.drainBursts() { for (lane in lanes) take(lane, burstRemaining(lane)) }
 
     @Test
-    fun `the large sets alternate the current song, the setlist and one song ahead`() {
+    fun `the large sets alternate the current song - the setlist and one song ahead`() {
         val c = Carousel(gid16, 3, extended = false)
         c.publish(documents(song = true), ahead)
         c.drainBursts()
@@ -82,7 +82,7 @@ class CarouselAheadTest {
     }
 
     @Test
-    fun `the setlist lists the songs ahead by position, empty for a song not broadcast`() {
+    fun `the setlist lists the songs ahead by position - empty for a song not broadcast`() {
         val dh = bytes(8, 7)
         val setlist = SetlistDocument(emptyList(), listOf(dh, ByteArray(0)))
         val back = SetlistDocument.decode(setlist.encode())
@@ -93,7 +93,7 @@ class CarouselAheadTest {
     }
 
     @Test
-    fun `the state carries the current position and the positions sung (v0_35)`() {
+    fun `the state carries the current position and the positions sung v0_35`() {
         val bitmap = nl.pe1mew.zangbundel.core.protocol.payload.StateBody.sungBitmap(setOf(1, 3, 9))!!
         assertEquals(2, bitmap.size)
         val body = nl.pe1mew.zangbundel.core.protocol.payload.StateBody(

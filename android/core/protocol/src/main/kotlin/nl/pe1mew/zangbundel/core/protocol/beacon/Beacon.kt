@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.beacon
 
+import nl.pe1mew.zangbundel.core.model.utf8Strict
+import nl.pe1mew.zangbundel.core.model.utf8
+import nl.pe1mew.zangbundel.core.model.hex
+import nl.pe1mew.zangbundel.core.model.ByteSink
 import nl.pe1mew.zangbundel.core.model.GatheringId
 import nl.pe1mew.zangbundel.core.protocol.ProtocolConstants
-import java.nio.ByteBuffer
-import java.nio.charset.CodingErrorAction
 
 /**
  * The discovery beacon of ble-protocol 6.1: 12 field bytes plus the (truncated) gathering name. [cdv]
@@ -41,7 +43,7 @@ class Beacon(
         return b
     }
 
-    override fun toString(): String = "Beacon(ver=$ver $gid seq=$seq flags=0x%02x pos=$pos cdv=0x%04x \"$name\")".format(flags, cdv)
+    override fun toString(): String = "Beacon(ver=$ver $gid seq=$seq flags=0x${hex(flags, 2)} pos=$pos cdv=0x${hex(cdv, 4)} \"$name\")"
 
     companion object {
         const val FIELD_BYTES = 12
@@ -90,7 +92,7 @@ object BeaconCodec {
 
     /** Encoding B (iOS leader): the local name; at most 29 bytes (6.3). */
     fun encodeB(beacon: Beacon): String {
-        val name = String(truncateUtf8(beacon.name, NAME_BYTES_B), Charsets.UTF_8)
+        val name = truncateUtf8(beacon.name, NAME_BYTES_B).decodeToString()
         return PREFIX_B + Base32.encode(beacon.fields()) + " " + name
     }
 
@@ -103,7 +105,7 @@ object BeaconCodec {
             rest.startsWith(" ") -> rest.substring(1)
             else -> return null
         }
-        if (name.toByteArray(Charsets.UTF_8).size > NAME_BYTES_B) return null
+        if (name.utf8().size > NAME_BYTES_B) return null
         val ver = fields[0].toInt() and 0xFF
         if (ver == 0 || ver >= NOT_A_VERSION) return null
         return Beacon.fromFields(fields, name)
@@ -111,24 +113,22 @@ object BeaconCodec {
 
     /** The UTF-8 bytes of [text], cut at a character boundary to at most [maxBytes] (6.1). */
     fun truncateUtf8(text: String, maxBytes: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
+        val out = ByteSink()
         var i = 0
         while (i < text.length) {
-            val cp = text.codePointAt(i)
-            val bytes = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8)
+            // One code point: a surrogate pair, or one char (a lone surrogate encodes as `?`, as Java's did).
+            val chars = if (text[i].isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate()) 2 else 1
+            val bytes = text.substring(i, i + chars).utf8()
             if (out.size() + bytes.size > maxBytes) break
             out.write(bytes)
-            i += Character.charCount(cp)
+            i += chars
         }
         return out.toByteArray()
     }
 
     private fun utf8(bytes: ByteArray): String? = try {
-        Charsets.UTF_8.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT)
-            .decode(ByteBuffer.wrap(bytes)).toString()
-    } catch (e: java.nio.charset.CharacterCodingException) {
+        utf8Strict(bytes)
+    } catch (e: CharacterCodingException) {
         null
     }
 
@@ -159,7 +159,7 @@ internal object Base32 {
     }
 
     fun decode(text: String): ByteArray? {
-        val out = java.io.ByteArrayOutputStream()
+        val out = ByteSink()
         var buffer = 0
         var bits = 0
         for (c in text) {

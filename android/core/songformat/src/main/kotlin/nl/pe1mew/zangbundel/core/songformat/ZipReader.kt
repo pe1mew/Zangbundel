@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.songformat
 
+import nl.pe1mew.zangbundel.core.model.utf8Strict
+import nl.pe1mew.zangbundel.core.model.utf8
+
 
 /**
  * A bounded ZIP reader for release archives and snapshots (song-format 12.2, 12.7 step 1, 12.9).

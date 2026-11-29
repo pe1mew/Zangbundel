@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.payload
 
+import nl.pe1mew.zangbundel.core.model.offsetOfCodePoint
+import nl.pe1mew.zangbundel.core.model.codePoints
 import nl.pe1mew.zangbundel.core.model.ContentHash
 import nl.pe1mew.zangbundel.core.model.GatheringId
 import nl.pe1mew.zangbundel.core.model.LibraryId
@@ -35,8 +37,8 @@ object PayloadLimits {
 
 /** Text lengths are in characters; implementations truncate at character boundaries (9.1). */
 fun truncateChars(text: String, maxChars: Int): String {
-    if (text.codePointCount(0, text.length) <= maxChars) return text
-    return text.substring(0, text.offsetByCodePoints(0, maxChars))
+    if (codePoints(text) <= maxChars) return text
+    return text.substring(0, offsetOfCodePoint(text, maxChars))
 }
 
 /** Runs a decoder and turns every refusal into a [PayloadException]. */

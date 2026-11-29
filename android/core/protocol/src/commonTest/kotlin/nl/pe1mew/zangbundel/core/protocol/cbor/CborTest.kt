@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.cbor
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,7 +12,7 @@ import kotlin.test.fail
 class CborTest {
 
     private fun hex(s: String): ByteArray = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-    private fun ByteArray.hex(): String = joinToString("") { "%02x".format(it) }
+    private fun ByteArray.hex(): String = toHexString2()
     private fun decode(h: String, max: Int = 1024): CborValue = Cbor.decode(hex(h), max)
     private fun rejects(h: String, max: Int = 1024): String =
         assertFailsWith<CborException> { decode(h, max) }.message ?: ""
