@@ -4,7 +4,7 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.35 (draft) |
+| Document version | 0.36 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
@@ -47,6 +47,7 @@
 | 0.33 | 2026-11-29 | A-29 proposed and built as the working assumption: the iOS app in `ios/`, linking the core as `ZangbundelCore.framework` from the new module `core/framework`; a development shell that runs the conformance corpus on the device. Section 4 shows both. Assessment v0.37 (SP-45). |
 | 0.34 | 2026-11-29 | A-29 decided by the owner as proposed ("Accept A-29"), after the shell passed the corpus in the simulator, on the iPhone XR and on CI. No change to its content. |
 | 0.35 | 2026-11-29 | A-30 and A-31 added, the owner's decisions of the same day: on an iPhone the transport is Kotlin in the new module `platform/apple`, crypto is libsodium through a binding from Maven Central, and an iPhone may lead in phase 1. The singer's half is built and runs on the iPhone XR against an Android leader. Section 4 and section 8 say so. Assessment v0.42 (SP-48). |
+| 0.36 | 2026-11-29 | A-31: the binding accepted by the owner ("Accept the binding"). No change to its content. |
 
 ---
 
@@ -228,7 +229,7 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 *Why:* the `Transport` interface is suspending functions and flows, which are native in Kotlin and awkward across the border to Swift; and with the transport in Kotlin the engine and the transport are one program that can be tested together. *Not covered by a test:* the transport itself, which needs a radio; it is exercised by the device runs in `design/test-results/`.
 
-**A-31 — libsodium on the iPhone too, through a multiplatform binding from Maven Central.** *Decided 2026-11-29 (owner), decision 4 of the same proposal: libsodium, not CryptoKit with code of our own. The choice of binding below is the working assumption and is put to the owner.* Extends A-09.
+**A-31 — libsodium on the iPhone too, through a multiplatform binding from Maven Central.** *Decided 2026-11-29 (owner), decision 4 of the same proposal: libsodium, not CryptoKit with code of our own; and the binding below, accepted the same day: "Accept the binding".* Extends A-09.
 
 - **The binding.** `com.ionspin.kotlin:multiplatform-crypto-libsodium-bindings` 0.9.6, Apache 2.0, from Maven Central, pinned and verified like every artefact (A-19, NFR-SEC-05). It carries libsodium (ISC licence) as a prebuilt static library inside its Kotlin/Native artefacts, as lazysodium carries it for Android (Q2). It has no dependencies of its own. Used by `platform/apple` only.
 - **`AppleCrypto`** implements the core's `Crypto` with it: Ed25519, sealed boxes, random bytes. SHA-256 is CommonCrypto's, as in `core/songformat`.
