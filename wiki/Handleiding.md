@@ -101,6 +101,8 @@ Staat een lied van de setlist niet in je bibliotheken, dan staat het als *niet g
 
 Zet de **batterijbespaarstand uit** en neem een **powerbank** mee: een kampvuur duurt uren, en de bespaarstand kan het uitzenden stoppen. Het startscherm herinnert je daaraan.
 
+**De Bluetooth-naam van je telefoon.** Elke telefoon geeft zijn eigen Bluetooth-naam (bijvoorbeeld *Galaxy S9*) aan een telefoon waarmee hij via Bluetooth verbonden is. Dat doet de telefoon zelf, bij elke app die zo'n verbinding maakt; Zangbundel leest en gebruikt die naam niet. Tijdens een kampvuur verbinden de telefoons van zangers met die van de leider, dus die naam is in de buurt te lezen. Staat je eigen naam erin en wil je dat niet? Verander hem dan in de instellingen van je telefoon, bij Bluetooth.
+
 ### Starten
 
 1. Tik op het startscherm op **Kampvuur leiden**. De app luistert eerst 5 seconden (*Even luisteren…*) of er al een kampvuur in de buurt is. Is dat zo, dan zegt de app *Er brandt al een kampvuur*: zing daar mee, of ga buiten bereik.
