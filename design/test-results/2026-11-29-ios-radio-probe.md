@@ -41,12 +41,34 @@ A side finding for the protocol: an Android singer that joins a leader without t
 
 **What is needed to finish these:** a Bluetooth scanner app on an Android phone (to connect to the iPhone and read its Device Name), or the Android debug build extended to do the same.
 
+## Third session, the same day: with a scanner on the S9
+
+The owner installed nRF Connect on the S9. The iPhone, still named `TestXR`, advertised the ruler pattern with the probe's GATT service; nRF Connect on the S9 scanned, connected and read.
+
+| Question | Result |
+|---|---|
+| 6, now from the raw advertisement: how much of the local name arrives? | **26 of 29 bytes.** nRF Connect shows a legacy advertisement holding Flags, a Tx Power Level (12 dBm, added by iOS), the complete 128-bit service UUID, and a *Shortened Local Name* `ABCDEFGHIJKLMNOPQRSTUVWXYZ`: 26 characters, the last three cut. This confirms the `Tes` of the first session: 22 bytes of prefix and fields, one space, three name bytes. |
+| 7. What does the iPhone's Device Name return to a connected Android phone? | **`iPhone`, not `TestXR`.** Read from Generic Access, characteristic 0x2A00, over an unbonded connection. iOS 18.7.7 gives a generic name, not the name its user set. Not tested: older iOS versions, and a bonded connection. |
+| Can a leader's phone read the name of a singer's phone? | **Yes, for an Android singer.** When the S9 read one characteristic of the probe's service, as a singer reads Info, the iPhone looked the S9 up over the same connection with an ordinary CoreBluetooth call and got its name: 9 characters, equal to the S9's factory name. No pairing, no question to either user. |
+| What else does an iPhone show a connected phone? | Beside the probe's service: Generic Access, Generic Attribute, Device Information, Battery, Current Time, and Apple's Continuity, Nearby, Notification Center and Media services. They are iOS's own and not the app's; what they give without pairing was not read. |
+
+The connection dropped by itself once, about half a minute after the first read, and came back on *Connect*.
+
+**The names, summed up.**
+
+| Phone | Role | What the other phone can read |
+|---|---|---|
+| Android (S9, Android 10) | leading | its Bluetooth name (first session) |
+| Android (S9, Android 10) | connecting, as a singer does | its Bluetooth name (third session) |
+| iPhone XR (iOS 18.7.7) | advertising and connected to | `iPhone`, whatever the user named it |
+| iPhone XR | connecting, as a singer does | not shown in the S9's logs; not read with a tool |
+
 ## What this means for the proposal
 
 - **An iPhone singer on the legacy carrier looks feasible**, and better than expected at close range. The pass criterion for the proposed requirement can be set after a run at distance.
 - **Encoding B (ble-protocol 6.3) needs a change before an iPhone can lead:** the gathering name it carries must be 3 bytes at most, or the name moves elsewhere. The two words still identify the campfire.
 - **ble-protocol 15.2** is wrong on two points for this phone: the MTU, and extended scanning.
-- **The Device Name is a real channel on Android** (SP-47) and still unknown on iOS (SP-46, point 2).
+- **The Device Name is a real channel on Android, in both roles** (SP-47). On the iPhone tested it is generic (SP-46, point 2).
 
 ## Not done
 
