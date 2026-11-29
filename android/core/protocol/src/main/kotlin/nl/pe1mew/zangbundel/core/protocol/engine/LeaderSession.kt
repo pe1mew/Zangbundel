@@ -4,11 +4,13 @@ package nl.pe1mew.zangbundel.core.protocol.engine
 import nl.pe1mew.zangbundel.core.model.toHexString2
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import nl.pe1mew.zangbundel.core.model.GatheringId
 import nl.pe1mew.zangbundel.core.model.SongRef
 import nl.pe1mew.zangbundel.core.protocol.Crypto
@@ -162,7 +164,8 @@ class LeaderSession(
 
     /**
      * 10.10: the final state with `status` 1 and `ENDED`, broadcast for [lingerMs] while every write is
-     * refused, then all advertising and the GATT server stop. The keys go with this object.
+     * refused, then all advertising and the GATT server stop. Cancelled while it lingers, it stops them at once
+     * and then lets the cancellation through. The keys go with this object.
      */
     suspend fun end(lingerMs: Long = END_LINGER_MS) {
         mutex.withLock {
@@ -172,8 +175,14 @@ class LeaderSession(
             service.end()
             publish(last)
         }
-        delay(lingerMs)
-        stop()
+        // The radio is let go of when the linger is over, and at once when the caller is cancelled in it: a new
+        // gathering on this phone shares the transport, and a stop that came later would take its sets and its
+        // server away (found 2026-11-29, EndLingerTest).
+        try {
+            delay(lingerMs)
+        } finally {
+            withContext(NonCancellable) { stop() }
+        }
     }
 
     suspend fun stop() {

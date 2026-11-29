@@ -40,4 +40,18 @@ The owner used the phones by hand: the S9 leading, the iPhone XR, a Samsung S23 
 
 Until it is fixed: after *Afsluiten*, wait a full minute before starting the next campfire, or close the app in between.
 
-This is the Android app that testers have. It needs a fix on the Android side and a test that starts a campfire inside the linger of the last one.
+This is the Android app that testers have.
+
+**Fixed in the source the same day, by the owner's word ("Yes, fix it here"); not in a release, and not tried on a phone.**
+
+- `LeaderSession.end` stops the radio when its linger is over, and at once when it is cancelled in the linger; before, a cancelled end left the advertising sets and the server running.
+- The app keeps the tail of an ended campfire in one place (`EndTail`), and leading, resuming and joining each finish it first, waiting until the radio and the service are let go. So an ended campfire's end is sent for a minute, or until this phone starts or joins the next one; ble-protocol 10.10 says so from v0.53.
+- What it costs: a singer of the old campfire who had not heard the end when the next one starts learns of it from the 5-minute timeout instead. The home screen listens 5 s before a campfire can be started (FR-GATH-16), so the end has been on the air at least that long.
+
+| Check | How | Result |
+|---|---|---|
+| The defect, in a test | `EndLingerTest` in `core/protocol`, run before the fix: one simulated phone leads, ends, and leads again ten seconds later | **Failed as on the S9**: the cancelled end did not stop the radio (`[start]` where `[start, stopAdvertising, stopServer]` was expected). |
+| The fix | The same three tests after it, and `EndTailTest` in the app (four tests) | **Pass**, 7 of 7: an end cut short lets go at once; the next campfire keeps its radio past the old minute and a singer registers with it; left alone the end still lingers its minute and stops once. |
+| Everything else | `./gradlew check assembleRelease` in a copy of the tree, dependency verification on | **Pass**, 3 m 47 s. The unsigned release APK is 5 891 682 bytes, SHA-256 `a35d1f6a76d08559d0ae51cd4dce87c67460d04a05b5c195331465c119d74bdf`: it differs from 0.5.2's, as the app's code changed. |
+
+Not done: a run on a phone (it needs a debug build on the S9 or a new release), the other machines, CI. The release-budget fuzz run was going in the checkout while this was copied in: its targets from that moment on compile `core/protocol` with this change, which is in the leader's engine and not in the code the targets fuzz.

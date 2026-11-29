@@ -208,6 +208,8 @@ class Gathering(
     private var leader: LeaderSession? = null
     /** The leader's listening for other gatherings; [end] stops it at once, not after the radio's 60 s linger. */
     private var othersJob: Job? = null
+    /** The minute an ended campfire still sends its end; cut short by whatever starts next ([EndTail]). */
+    private val endTail = EndTail(scope)
     private var singer: SingerEngine? = null
     /** The setlist's songs as pushed and sent ahead, by line; null for a line that cannot be broadcast. */
     private val prepared = HashMap<Long, Prepared?>()
@@ -283,6 +285,7 @@ class Gathering(
     /** Starts a gathering with a prepared setlist, or none (D-25); the page starts empty until the first *Nu* (D-55). */
     suspend fun lead(name: String, setlistUid: Long?, protection: Protection = Protection.Open) = mutex.withLock {
         check(_mode.value == Mode.Idle) { "one gathering at a time (FR-GEN-02)" }
+        endTail.finish()
         stopScanning(stopRadio = false)
         val t = checkNotNull(transport()) { "no Bluetooth" }
         runCatching { t.stopScan() }
@@ -568,6 +571,7 @@ class Gathering(
     suspend fun resume() = mutex.withLock {
         val r = checkNotNull(pendingResume) { "nothing to resume" }
         check(_mode.value == Mode.Idle) { "one gathering at a time (FR-GEN-02)" }
+        endTail.finish()
         stopScanning(stopRadio = false)
         val t = checkNotNull(transport()) { "no Bluetooth" }
         runCatching { t.stopScan() }
@@ -694,7 +698,7 @@ class Gathering(
 
     /**
      * *Afsluiten* (10.10): singers see the end at once; the radio lingers 60 s in the background, then
-     * stops. The leader gets the summary of D-69, set before the mode changes so the app can show it.
+     * stops, or sooner when a campfire is started or joined in that minute ([EndTail]). The leader gets the summary of D-69, set before the mode changes so the app can show it.
      */
     fun end() {
         val l = leader ?: return
@@ -721,13 +725,9 @@ class Gathering(
                 }
             }
         }
-        scope.launch {
-            try {
-                l.end()
-            } finally {
-                s?.cancel()
-                GatheringService.stop(context)
-            }
+        endTail.start(linger = { l.end() }) {
+            s?.cancel()
+            GatheringService.stop(context)
         }
     }
 
@@ -766,6 +766,8 @@ class Gathering(
         startedWall = wallClock()
         _mode.value = Mode.Singing(name, Connection.CONNECTING, emptyList(), null, fingerprint = Fingerprint.keyOf(gid), viaQr = viaQr, joiningSince = clock())
         s.launch {
+            // A campfire this phone led and ended less than a minute ago still holds the radio and the service.
+            endTail.finish()
             // The discovery scan stops before the engine starts its own; a stop that came later would silence the singer.
             runCatching { t.stopScan() }
             val local = songbook.entries().filter { it.hash.isNotEmpty() }.associateBy { it.hash }
