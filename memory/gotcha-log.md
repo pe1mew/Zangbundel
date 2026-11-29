@@ -320,7 +320,7 @@
 ### A second campfire shows no songs on any phone (2026-11-29)
 **Problem:** the S9 led, songs arrived; after ending and starting again, no singer received anything (XR, S23, Huawei), and `dumpsys bluetooth_manager` showed one Zangbundel advertiser instead of four.
 **Cause:** `Gathering.end` returns to Idle at once while the old `LeaderSession` lingers 60 s (`END_LINGER_MS`) and then calls `transport.stopAdvertising()`, `stopServer()` and `GatheringService.stop`; a campfire started inside that minute shares the transport and loses its sets, server and service.
-**Fix:** in the source since 2026-11-29 (`EndTail`, `LeaderSession.end` stops when cancelled; `EndLingerTest`, `EndTailTest`), not in 0.5.2. Workaround for 0.5.2: wait a minute after *Afsluiten* or close the app. When testing with adb, count the advertisers before blaming the singer: `adb shell dumpsys bluetooth_manager | grep -c 'AdvertiserInfo.*zangbundel'` should be 4 on the S9.
+**Fix:** in the source since 2026-11-29 (`EndTail`, `LeaderSession.end` stops when cancelled; `EndLingerTest`, `EndTailTest`; seen holding on the S9 with a debug build), not in 0.5.2. Workaround for 0.5.2: wait a minute after *Afsluiten* or close the app. When testing with adb, count the advertisers before blaming the singer: `adb shell dumpsys bluetooth_manager | grep -c 'AdvertiserInfo.*zangbundel'` should be 4 on the S9.
 
 ## Promoted
 
