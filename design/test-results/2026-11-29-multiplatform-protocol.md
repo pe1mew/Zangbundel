@@ -1,6 +1,6 @@
 # Multiplatform core: `core/protocol` – 2026-11-29
 
-Architecture A-28 (v0.31), assessment SP-44 (v0.36), test plan 3.1 (v0.25). The working tree of `main` at `13e5496` plus the conversion, before it is committed. On the Mac: Apple M1, macOS 27.2.1, Xcode 27.2, Temurin JDK 17.0.21.1, Kotlin 2.4.21, build-tools 36.0.0. Only the row *The Windows PC* ran there; nothing here ran on CI, in the F-Droid container or on a real iPhone.
+Architecture A-28 (v0.31), assessment SP-44 (v0.36), test plan 3.1 (v0.25). The working tree of `main` at `13e5496` plus the conversion, before it is committed. On the Mac: Apple M1, macOS 27.2.1, Xcode 27.2, Temurin JDK 17.0.21.1, Kotlin 2.4.21, build-tools 36.0.0. Only the row *The Windows PC* ran there; CI ran afterwards (the row *CI on Linux*); nothing here ran in the F-Droid container or on a real iPhone.
 
 | Check | How | Result |
 |---|---|---|
@@ -18,6 +18,7 @@ Architecture A-28 (v0.31), assessment SP-44 (v0.36), test plan 3.1 (v0.25). The 
 | What changed in the APK | `unzip -lv` of this APK and of CI's for `main` at `13e5496` (run 46195175727, `436191ed…`), compared entry by entry | Three entries differ: `classes.dex` (4 302 140 to 4 303 240 bytes), the baseline profile (26 and 6 bytes more), and one service file R8 names differently. The file is 16 384 bytes larger, one alignment step. No entry added or removed. |
 | Dependency verification | Regenerated with `--refresh-dependencies` and the three `compileKotlinIosArm64` tasks | 132 lines added, none removed: the Apple variants of kotlinx-coroutines (core and test) and of atomicfu, which coroutines brings, and `kotlin-stdlib-common`. The four entries added by hand are kept. |
 | The Windows PC | `cd android && ./gradlew check` on the branch `multiplatform-protocol` at `c635dc0`, working tree clean, run by the owner | **Pass** (2026-11-29, as pasted by the owner): `BUILD SUCCESSFUL in 2m 40s`, 389 actionable tasks, 118 executed, 271 up to date. Again with `./gradlew check --rerun-tasks`, every task run and none taken from earlier results: `BUILD SUCCESSFUL in 1m 49s`, 389 of 389 executed. Dependency verification on, so what Windows fetched for this change was accepted. `~/.konan` on the PC holds `kotlin-native-prebuilt-windows-x86_64-2.4.21`, there since 2026-11-28 20:35: Windows does fetch the archive whose checksum was added by hand. The Apple targets are compiled on Windows too (`compileKotlinIosSimulatorArm64` and `compileKotlinMacosArm64` of `core/songformat` and `core/protocol`, seen in the owner's `--rerun-tasks` run); linking and running the native tests need the Mac. The release APK was not built here. Compiler warnings, no errors: in `core/songformat` an extension `toHex()` shadowed by a member of `ContentHash` (`ArchiveImport.kt:239:61`) and an unnecessary `!!` (`Setlist.kt:106:31`); in `core/protocol` the Beta notice for `expect`/`actual` classes (`Platform.kt:15:10`, `Platform.jvm.kt:4:10`, `Platform.apple.kt:6:10`), an unnecessary safe call (`SingerEngine.kt:215:90`) and an unnecessary `!!` (`SingerEngine.kt:399:84`, and `StateTest.kt:166:61` in the tests); in `platform/ble` an unnecessary safe call (`AndroidTransport.kt:196:35`); in the app an unnecessary `!!` (`Gathering.kt:879:44`, `engine!!.leave()` in `Gathering.leave`, older than this change). With `--rerun-tasks` the app and platform modules add warnings in code this change does not touch: the deprecated Compose `TabRow` and `tabIndicatorOffset` (`LeaderSheet.kt`, `RoundButtons.kt`), redundant calls (`LibraryRepository.kt:149`, `JoinQr.kt:102`, `SingerScreen.kt:353`) and a nullable `ClassLoader?` in three tests (`LibraryInstallerTest.kt` in `platform/storage`, `LibraryRepositoryTest.kt` and `PackageDecisionTest.kt` in the app). |
+| CI on Linux | Pull request 9 of `pe1mew/Zangbundel`, commit `c635dc0`, run 46241764482 (`ubuntu-latest`) | **Pass**, 9 minutes. `check` compiled the iOS simulator and macOS variants of `core/protocol` as well. **CI's unsigned release APK is identical to the Mac's:** 5 908 066 bytes, SHA-256 `74e110b0…8f00a2d1`. |
 
 **Found on the way.**
 
@@ -28,7 +29,7 @@ Architecture A-28 (v0.31), assessment SP-44 (v0.36), test plan 3.1 (v0.25). The 
 
 **Open.**
 
-- CI on Linux for this change (run 46241764482 was running on 2026-11-29 08:23); the F-Droid container (architecture Q6). `./gradlew check` on the Windows PC passed (above).
+- The F-Droid container (architecture Q6). CI on Linux and `./gradlew check` on the Windows PC passed (above); the release APK was not built on Windows.
 - The release-budget fuzz run of the sixteen targets (G-09) before the next release.
 - The engine, GATT service, payload and beacon tests run on the JVM only, because `core/testing` is a JVM module: the protocol engines have not run natively.
 - The lock under contention on iOS, and anything at all on the iPhone XR.
