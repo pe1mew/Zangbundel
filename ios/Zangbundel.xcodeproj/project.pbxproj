@@ -216,6 +216,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Development build: the radio probe uses Bluetooth to listen for a Zangbundel test campfire and to send a test signal. Nothing is located, collected or kept.";
 				PRODUCT_BUNDLE_IDENTIFIER = nl.pe1mew.zangbundel.app.debug;
 			};
 			name = Debug;

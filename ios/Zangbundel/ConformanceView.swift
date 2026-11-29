@@ -48,6 +48,9 @@ struct ConformanceView: View {
                 }
             }
             .navigationTitle("Zangbundel core")
+#if DEBUG
+            .toolbar { NavigationLink("Radio probe") { RadioProbeView() } }
+#endif
         }
         .task { await run() }
     }

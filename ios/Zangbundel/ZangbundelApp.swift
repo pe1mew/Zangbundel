@@ -7,7 +7,16 @@ import SwiftUI
 struct ZangbundelApp: App {
     var body: some Scene {
         WindowGroup {
+#if DEBUG
+            // `-probe listen|send|ruler` starts the radio probe at once, so a run can be driven from the Mac.
+            if let i = CommandLine.arguments.firstIndex(of: "-probe"), i + 1 < CommandLine.arguments.count {
+                NavigationStack { RadioProbeView(script: CommandLine.arguments[i + 1]) }
+            } else {
+                ConformanceView()
+            }
+#else
             ConformanceView()
+#endif
         }
     }
 }

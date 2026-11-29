@@ -101,6 +101,8 @@ A song of the setlist that is not in your libraries is listed as *not found*; it
 
 Switch **battery saver off** and bring a **power bank**: a campfire lasts hours, and battery saver can stop the broadcast. The start screen reminds you.
 
+**Your phone's Bluetooth name.** Every phone gives its own Bluetooth name (for example *Galaxy S9*) to a phone it is connected to over Bluetooth. The phone does that itself, in any app that makes such a connection; Zangbundel does not read or use the name. During a campfire the singers' phones connect to the leader's, so that name can be read nearby. Is your own name in it and would you rather not show it? Change it in your phone's settings, under Bluetooth.
+
 ### Starting
 
 1. On the home screen tap **Lead a campfire**. The app first listens for 5 seconds for a campfire nearby. If there is one, the app says *A campfire is already running*: sing along there, or move out of range.
