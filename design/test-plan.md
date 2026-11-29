@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.25 (draft) |
+| Document version | 0.26 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.31, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.33, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -37,6 +37,7 @@
 | 0.23 | 2026-11-15 | 3.2, `packages/`: the folder holds 60 of the library manager's shared test libraries, with `song-chorus-repeat-bound` (manager `42a7bd3`, SNG-19); the count of 56 was from 2026-11-06. |
 | 0.24 | 2026-11-28 | Depends on architecture v0.30 (A-27, the multiplatform core). 3.1: `src/commonTest` runs on every target, natively on a Mac; `PlatformEqualityTest` and `DifferentialTest`. 3.2: `CorpusTest` runs the corpus through common code on every target. |
 | 0.25 | 2026-11-29 | Depends on architecture v0.31 (A-28). 3.1: twelve test classes of `core/protocol` run on every target from `src/commonTest`; the rule for test names there. |
+| 0.26 | 2026-11-29 | Depends on architecture v0.33 (A-29). 3.2: the corpus check is one source folder that also runs in the iOS app, on the simulator and on a phone. |
 
 ---
 
@@ -121,6 +122,8 @@ Every core module has unit tests next to it (`core/*/src/test`). A multiplatform
 Vector contents are written for the spec or generated. **Never lyrics from a real song** (CLAUDE.md hard constraint): song vectors use public-domain text or text written for the test.
 
 The library repository (`github.com/pe1mew/Zangbundel-bibliotheek`) runs the `songs/`, `setlists/` and `archives/` vectors against `validate.py` at a pinned commit of this repository, so the two implementations cannot drift apart unnoticed (architecture A-22).
+
+The check of the `songs/`, `libraries/`, `archives/`, `setlists/` and `packages/` vectors through common code is `CorpusCheck` (`android/core/songformat/src/corpusCheck`). It is compiled into the tests of `core/songformat`, where `check` runs it on the JVM and, on a Mac, on macOS and in the iOS simulator, and into `ZangbundelCore.framework`, where the iOS app's development shell runs it on the device it is started on and prints one line per folder (architecture A-29). A real iPhone passes when the shell shows every vector passing with the same counts as the JVM.
 
 A disagreement is a bug in one of them or in the spec, and is fixed before either side releases.
 

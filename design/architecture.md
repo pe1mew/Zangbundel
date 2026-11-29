@@ -4,7 +4,7 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.32 (draft) |
+| Document version | 0.33 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
@@ -44,6 +44,7 @@
 | 0.30 | 2026-11-28 | A-27 added, superseding A-05 and closing Q5: the core becomes Kotlin Multiplatform with a SwiftUI app on top (the owner's decisions in `design/proposals/2026-11-28-ios-preparation.md` section 9). `core/model` and `core/songformat` are converted; section 4 and section 8 say so. Q6 added: CI and the F-Droid container with the plugin applied. Assessment SP-44. |
 | 0.31 | 2026-11-29 | A-28 added, extending A-27: `core/protocol` is converted; a lock of our own (`expect class Lock`) instead of the coroutine `Mutex`, confirmed by the owner; the shared helpers in `core/model`'s `Portable.kt`; twelve protocol test classes run on every platform. Section 4 and section 8 say so. Assessment v0.36 (SP-44). |
 | 0.32 | 2026-11-29 | Q6 closed: with all three core modules converted, CI on Linux, `./gradlew check` on the Windows PC and F-Droid's build container build and verify unchanged, the container fetches no Kotlin/Native compiler, and its APK equals CI's and the Mac's (`design/test-results/2026-11-29-multiplatform-protocol.md`). No decision changes. |
+| 0.33 | 2026-11-29 | A-29 proposed and built as the working assumption: the iOS app in `ios/`, linking the core as `ZangbundelCore.framework` from the new module `core/framework`; a development shell that runs the conformance corpus on the device. Section 4 shows both. Assessment v0.37 (SP-45). |
 
 ---
 
@@ -204,6 +205,16 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 *Why:* the same as A-27; the lock is the one place where following the earlier decision to the letter would have changed how the Android app runs. *Open:* `core/testing` and with it the engine and simulation tests are not multiplatform, so the protocol engines have not run natively against a transport; that comes with the iOS BLE work.
 
+**A-29 — The iOS app lives in `ios/` and links the core as one framework, built by Gradle from `core/framework`.** *Proposed 2026-11-29, built as the working assumption after the owner asked for the iOS shell; the owner decides.* Extends A-27 and A-04.
+
+- **`ios/`.** An Xcode project beside `android/`: `ios/Zangbundel.xcodeproj` with one target, the SwiftUI app, its sources in `ios/Zangbundel/` (a folder Xcode follows, so a new file needs no project change). Swift, minimum iOS 17 (A-27), iPhone only, no third-party package. What is personal to a machine (the signing team of the Apple ID in Xcode) is in `ios/Local.xcconfig`, which git ignores; nothing of signing is in the repository.
+- **One framework.** `android/core/framework` is a Kotlin Multiplatform module with the Apple targets `iosArm64` and `iosSimulatorArm64` only. It produces `ZangbundelCore.framework`, static, exporting `core/model`, `core/songformat` and `core/protocol`. It holds no logic of the core. A build phase of the Xcode target runs `./gradlew :core:framework:embedAndSignAppleFrameworkForXcode`, so Xcode always links the core as the repository has it. Nothing of this module is in the Android app: no Android module depends on it, and the release APK is byte for byte what it was.
+- **Bundle identifier.** Debug builds are `nl.pe1mew.zangbundel.app.debug`, as the Android debug build is, so that running on a phone with a free Apple ID does not claim the identifier the App Store will use. Release is set to `nl.pe1mew.zangbundel.app`; that one becomes permanent with the first upload and is the owner's to confirm in the iOS runbook before then.
+- **The shell runs the corpus.** The first app is a development shell: one screen that runs the conformance corpus (test plan 3.2) through the shared core on the device and shows vectors and differences per folder. The check itself (`CorpusCheck`, in `core/songformat/src/corpusCheck`) is one source folder compiled twice: into the tests of `core/songformat`, where it runs on the JVM, macOS and the iOS simulator as before, and into `core/framework`, so the phone runs the same code. The development build carries the corpus in its bundle; a release build must not, and the corpus is removed from the bundle when the first real screen replaces the shell.
+- **Not yet.** No Bluetooth, storage, network, crypto binding or permission; each comes with its own decision and assessment entry (assessment SP-45).
+
+*Why:* one framework and one build command keep the Swift side free of Gradle knowledge, and a static framework needs no embedding step. Sharing the corpus check as a source folder avoids a second copy that could drift, without putting test code in the Android app. *Cost of changing later:* small; the module and the project are packaging.
+
 ---
 
 ## 4. Module layout
@@ -220,7 +231,9 @@ android/
 │   ├── protocol/     Kotlin MP   CBOR codec, documents 1–8, frames, fragmentation and reassembly,
 │   │                             DEFLATE bound, carousel scheduler, leader and singer state machines,
 │   │                             sealed-payload framing, Transport and Crypto interfaces (ble-protocol)
-│   └── testing/      Kotlin/JVM  simulated transport, fake clock, conformance corpus runner (test only)
+│   ├── testing/      Kotlin/JVM  simulated transport, fake clock, conformance corpus runner (test only)
+│   └── framework/    Kotlin MP   Apple targets only: packages the three modules above as
+│                                 ZangbundelCore.framework for the iOS app (A-29); not in the Android app
 ├── platform/
 │   ├── ble/          Android     Transport over BluetoothLeAdvertiser, scanner, GATT server and client
 │   ├── crypto/       Android     Crypto over lazysodium-android
@@ -229,6 +242,10 @@ android/
 │   └── net/          Android     HTTPS fetch, release index, conditional GET, download caps, WorkManager job
 └── app/              Android     Application and AppContainer, MainActivity, Compose screens and navigation,
                                   ViewModels, GatheringService, QR rendering, share sheet, resources and locales
+ios/
+├── Zangbundel.xcodeproj                 ← one target; a build phase has Gradle build the framework (A-29)
+├── Config.xcconfig                      ← shared build settings; includes the git-ignored Local.xcconfig
+└── Zangbundel/       Swift       the SwiftUI app; so far a shell that runs the conformance corpus
 ```
 
 Dependency rules, enforced by the module graph:
@@ -238,6 +255,7 @@ Dependency rules, enforced by the module graph:
 | `core/model` | Kotlin stdlib (it also holds `Portable.kt`, the helpers of A-28) | anything else |
 | `core/songformat` | `core/model`, kotlinx-serialization-json | Android, network, storage |
 | `core/protocol` | `core/model`, `core/songformat` (hash, line list), kotlinx-coroutines | Android, network, storage, any crypto library (only the `Crypto` interface) |
+| `core/framework` | the three modules above, kotlinx-serialization-json (for the corpus check) | Android; and nothing may depend on it |
 | `platform/*` | the core modules, AndroidX, their one library each | `app`, each other (except `storage` used by `net` for staging) |
 | `app` | everything | — |
 

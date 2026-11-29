@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
+// Build settings of the iOS app that are the same on every machine. What is personal (the signing team of
+// the Apple ID in Xcode) goes in Local.xcconfig beside this file, which git ignores.
+#include? "Local.xcconfig"

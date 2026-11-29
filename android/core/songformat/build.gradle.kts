@@ -40,6 +40,7 @@ kotlin {
             }
         }
         commonTest {
+            kotlin.srcDir("src/corpusCheck/kotlin") // the corpus check, compiled into core/framework too (A-29)
             dependencies { implementation(kotlin("test")) }
         }
         jvmTest {
