@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- The iOS shell in F-Droid's build container (2026-11-29, on the Windows PC): the container test passes on the branch `ios-shell`, as the owner reported, so the scanner accepts the tree with `ios/` in it; the APK's hash and the commit were not recorded.
 - The iOS shell on the Windows PC (2026-11-29): `./gradlew check` passes on the branch `ios-shell`, as the owner reported; recorded in the test record with what is not known (the commit, the task counts).
 - Architecture v0.34: A-29 (the iOS app in `ios/`, one static framework from `core/framework`, the `.debug` bundle identifier, the corpus check as a shared source folder) decided by the owner as proposed, 2026-11-29.
 - The iOS shell on CI (2026-11-29, pull request 10): the Linux build passes with the Apple-only module `core/framework`, needs no new checksum, and its unsigned release APK is identical to the Mac's (`74e110b0…`). Recorded in `design/test-results/2026-11-29-ios-shell.md`.
