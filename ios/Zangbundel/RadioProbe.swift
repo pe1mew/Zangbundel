@@ -142,7 +142,7 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
     }
 
     private func report() {
-        print("probe listen: \(seconds) s, extended scan \(extendedScan), \(advertisements) advertisements, \(beacons) beacons, "
+        print("probe listen: Bluetooth \(bluetooth), \(seconds) s, extended scan \(extendedScan), \(advertisements) advertisements, \(beacons) beacons, "
               + "\(legacyFrames) legacy frames, \(extendedFrames) extended frames, \(distinctFrames) distinct, "
               + "largest payload \(largestPayload) bytes, \(otherTestPayloads) other test payloads")
     }
@@ -205,6 +205,31 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
         subscribers += 1
     }
 
+    // MARK: Driven from the Mac
+
+    /// `listen`: 60 s of listening with a line every 10 s, one connection at 30 s if a leader was heard.
+    /// `send` and `ruler`: advertise until the app is stopped; `send` changes the name once after 30 s.
+    func run(_ script: String) {
+        switch script {
+        case "listen":
+            startListening()
+            for t in stride(from: 10, through: 60, by: 10) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(t)) { [weak self] in
+                    guard let self else { return }
+                    if t == 30 { self.connectOnce() }
+                    if t == 60 { self.stopListening(); print("probe done") } else { self.report() }
+                }
+            }
+        case "send", "ruler":
+            startSending(ruler: script == "ruler")
+            if script == "send" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in self?.changeName(); print("probe send: name changed") }
+            }
+        default:
+            print("probe: unknown script \(script)")
+        }
+    }
+
     // MARK: Helpers
 
     private static func kotlin(_ data: Data) -> KotlinByteArray {
@@ -227,6 +252,8 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
 
 struct RadioProbeView: View {
     @StateObject private var probe = RadioProbe()
+    /// Started from the Mac with `-probe <script>`: `listen`, `send` or `ruler`. Nil when opened by hand.
+    var script: String? = nil
 
     private func rate(_ count: Int) -> String {
         probe.seconds > 0 ? String(format: "%d (%.1f per s)", count, Double(count) / Double(probe.seconds)) : "\(count)"
@@ -267,7 +294,7 @@ struct RadioProbeView: View {
             }
         }
         .navigationTitle("Radio probe")
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true; if let script { probe.run(script) } }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; probe.stopListening(); probe.stopSending() }
     }
 }

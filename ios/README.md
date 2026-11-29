@@ -35,7 +35,7 @@ On an iPhone, with a free Apple ID in Xcode (Settings → Accounts):
 
 ## The radio probe
 
-Debug builds have a *Radio probe* screen behind the button at the top of the first screen (assessment SP-46, `design/proposals/2026-11-29-ios-specification.md` section 3). It asks for Bluetooth the first time. *Listening* counts what the iPhone hears of a leader nearby; *Sending* makes the iPhone advertise as a leader would, under the test name `Testvuur`, for an Android phone to observe. Release builds have neither the screen nor the Bluetooth question.
+Debug builds have a *Radio probe* screen behind the button at the top of the first screen (assessment SP-46, `design/proposals/2026-11-29-ios-specification.md` section 3). It asks for Bluetooth the first time. *Listening* counts what the iPhone hears of a leader nearby; *Sending* makes the iPhone advertise as a leader would, under the test name `Testvuur`, for an Android phone to observe. Release builds have neither the screen nor the Bluetooth question. From the Mac, `xcrun devicectl device process launch --console --device <device> nl.pe1mew.zangbundel.app.debug -- -probe listen` runs 60 s of listening and prints the counts; `-probe send` and `-probe ruler` advertise until the app is stopped.
 
 While a long Gradle job runs in this checkout (the fuzz run), build the iOS app from a copy of the tree, because Xcode's first build phase runs Gradle too.
 
