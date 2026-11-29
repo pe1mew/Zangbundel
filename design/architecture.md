@@ -4,10 +4,10 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.31 (draft) |
+| Document version | 0.32 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
-| Status | Decisions taken; open questions Q1, Q3, Q4 and Q6 wait for builds and field tests |
+| Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
 | Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
@@ -43,6 +43,7 @@
 | 0.29 | 2026-11-06 | Depends on FRD v0.26 and song format v0.21. A-26 added: library packages carry a format 1.1 view, which the package reader checks against the manifest (VIEW-01 to VIEW-03); signatures with raw Ed25519 keys through an injected verifier; W013 for every unsigned library. A-26 supersedes A-24's refusal of UUID-form ids on the archive path. |
 | 0.30 | 2026-11-28 | A-27 added, superseding A-05 and closing Q5: the core becomes Kotlin Multiplatform with a SwiftUI app on top (the owner's decisions in `design/proposals/2026-11-28-ios-preparation.md` section 9). `core/model` and `core/songformat` are converted; section 4 and section 8 say so. Q6 added: CI and the F-Droid container with the plugin applied. Assessment SP-44. |
 | 0.31 | 2026-11-29 | A-28 added, extending A-27: `core/protocol` is converted; a lock of our own (`expect class Lock`) instead of the coroutine `Mutex`, confirmed by the owner; the shared helpers in `core/model`'s `Portable.kt`; twelve protocol test classes run on every platform. Section 4 and section 8 say so. Assessment v0.36 (SP-44). |
+| 0.32 | 2026-11-29 | Q6 closed: with all three core modules converted, CI on Linux, `./gradlew check` on the Windows PC and F-Droid's build container build and verify unchanged, the container fetches no Kotlin/Native compiler, and its APK equals CI's and the Mac's (`design/test-results/2026-11-29-multiplatform-protocol.md`). No decision changes. |
 
 ---
 
@@ -412,6 +413,6 @@ Inconsistencies found in other documents while writing v0.1. All five were fixed
 | Q3 | Do singers need the foreground service (A-06), or does the screen-on lyric view keep scanning reliable enough? Measure in the field tests. | A-06, NFR-PERF-02 |
 | Q4 | FTS4 search with the unicode61 tokenizer on 2,000 songs on a low-end phone: within 300 ms? | A-12, NFR-PERF-03 |
 | Q5 | *Closed 2026-11-28:* a Kotlin Multiplatform core with a SwiftUI app (A-27). | A-05, A-27 |
-| Q6 | With the Kotlin Multiplatform plugin applied to `core/model` and `core/songformat`: do CI (Linux) and F-Droid's build container build and verify unchanged, and do they fetch the Kotlin/Native compiler when only Android tasks run? *CI answered 2026-11-28:* it passes; `check` fetches the compiler for Linux and compiles the Apple variants, `assembleRelease` runs no native task, and its APK equals the Mac's (`design/test-results/2026-11-28-multiplatform-core.md`). *Still open:* `scripts/fdroid-container-test.sh` before the next release, and whether F-Droid's builder downloads the compiler at configuration time even though `assembleRelease` does not use it. | A-27, FDROID-RUNBOOK |
+| Q6 | *Closed 2026-11-29:* with the Kotlin Multiplatform plugin applied to `core/model`, `core/songformat` and `core/protocol`, CI (Linux) and F-Droid's build container build and verify unchanged. CI's `check` fetches the compiler for Linux and compiles the Apple variants; `assembleRelease` runs no native task. F-Droid's container (`scripts/fdroid-container-test.sh` at `c635dc0`, on the Windows PC) builds, `fdroid scanner` finds 0 problems, and its log shows no Kotlin/Native compiler being fetched, at configuration time or later. The unsigned release APK is the same from the container, CI and the Mac (`74e110b0…8f00a2d1`). Records: `design/test-results/2026-11-28-multiplatform-core.md`, `design/test-results/2026-11-29-multiplatform-protocol.md`. | A-27, A-28, FDROID-RUNBOOK |
 
 All decisions were taken by the owner on 2026-10-22. The ones that are costly to change once code exists are A-03 (toolkit), A-04 (module split), A-06 (engine in a service), A-08 (own CBOR codec), A-11 (no git client), A-13 (no backup) and A-18 (single APK); reopening one of them means a new decision that supersedes it (section 1.3).
