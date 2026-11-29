@@ -29,3 +29,15 @@ Architecture A-30 and A-31 (v0.35), assessment SP-46 and SP-48 (v0.42). The work
 
 - `SingerEngine` looks only at manufacturer data for beacons (encoding A). An iPhone that leads sends encoding B in its local name, which the engine does not read; that is why Zangbundel 0.5.2 on Android showed the probe's test leader but never connected to it (`2026-11-29-ios-radio-probe.md`). To be built with the iOS leader.
 - The Xcode build runs Gradle with dependency verification on, so a new dependency without its checksums stops the iOS build, as it should.
+
+## The owner's first hands-on run, the same afternoon
+
+The owner used the phones by hand: the S9 leading, the iPhone XR, a Samsung S23 and the Huawei as singers. Reported: the XR joined and showed the first song and the second; the first song, selected again on the S9, did not come back on the XR. After that a campfire led by the S9 showed songs on no phone at all, "works once, not any more". Looked at over adb while it was happening; two separate causes.
+
+**1. The iPhone did not turn back to a song it already had (iOS, fixed, not yet seen working).** A song is sent once; when the leader returns to it, the singer engine delivers the new state but not the song again. The Android app keeps the songs it received and turns its page on every state; `SingerSession` showed a song only when one arrived. It now keeps the campfire's songs by content hash (at most 64, gone when the campfire is left or ends), follows the state's current song, and shows the title and waits when it does not have the song yet. Built and installed on the XR; the owner has not repeated the run.
+
+**2. A campfire started within a minute of ending the last one loses its radio (Android app 0.5.2, not fixed).** Seen on the S9: a campfire ran from 14:14:00 with four advertisers (the beacon and three data sets); at 14:17:23 all four stopped and the gathering notification was removed; from 14:17:24 one advertiser ran, alone, while the screen showed a campfire leading with a song being sung, 0 singers, and no foreground service. The cause is in the code: *Afsluiten* puts the app back on the home screen at once and lets the old session linger for 60 s, sending the end, before it calls `transport.stopAdvertising()` and `transport.stopServer()` and stops `GatheringService` (`Gathering.end`, `LeaderSession.end`, `END_LINGER_MS`). A new campfire started inside those 60 s shares the transport, so the old session's stop takes away the new one's advertising sets, its GATT server and the service. The new session's next beacon update starts the beacon again and nothing else: no song is broadcast, nobody can register, and Android may stop the app in the background. Every singer is affected, whatever the phone. The automated runs earlier in the day did not meet it because they waited longer between campfires.
+
+Until it is fixed: after *Afsluiten*, wait a full minute before starting the next campfire, or close the app in between.
+
+This is the Android app that testers have. It needs a fix on the Android side and a test that starts a campfire inside the linger of the last one.
