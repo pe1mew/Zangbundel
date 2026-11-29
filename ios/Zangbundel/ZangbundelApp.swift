@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// The iOS app, so far a development shell (architecture A-29): it links the shared core and runs the
-/// conformance corpus through it on this device. No Bluetooth, no network, no storage, no permission.
+/// The iOS app (architecture A-29, A-30): a singer can find campfires nearby, join an open one and read the
+/// song the leader sends. Debug builds also have the conformance corpus and the radio probe behind *Test*.
 @main
 struct ZangbundelApp: App {
     var body: some Scene {
@@ -12,10 +12,10 @@ struct ZangbundelApp: App {
             if let i = CommandLine.arguments.firstIndex(of: "-probe"), i + 1 < CommandLine.arguments.count {
                 NavigationStack { RadioProbeView(script: CommandLine.arguments[i + 1]) }
             } else {
-                ConformanceView()
+                SingerHomeView()
             }
 #else
-            ConformanceView()
+            SingerHomeView()
 #endif
         }
     }
