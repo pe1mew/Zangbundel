@@ -29,10 +29,12 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
     @Published var sentName = ""
     @Published var reads = 0
     @Published var subscribers = 0
+    @Published var visitor = "no phone has connected"   // what a connected phone's own name reads as
 
     private var central: CBCentralManager?
     private var peripheralManager: CBPeripheralManager?
     private var leader: CBPeripheral?
+    private var visitorPeripheral: CBPeripheral?
     private var seen = Set<String>()
     private var timer: Timer?
     private var wantScan = false
@@ -123,6 +125,7 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        if peripheral === visitorPeripheral { noteVisitor(peripheral); return }
         connection = "connected, looking for the service…"
         peripheral.discoverServices([serviceUUID])
     }
@@ -176,9 +179,12 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
         guard let peripheralManager, let name = pendingName, peripheralManager.state == .poweredOn else { return }
         peripheralManager.stopAdvertising()
         peripheralManager.removeAllServices()
-        let characteristic = CBMutableCharacteristic(type: probeUUID, properties: [.read, .notify], value: nil, permissions: [.readable])
+        // The probe's own characteristic, and the readable ones a singer asks for first, so that a Zangbundel
+        // singer that tries to join makes a request and the probe learns which phone is connected. They answer
+        // with nothing, which a singer must treat as malformed.
+        let types = [probeUUID] + [constants.CHAR_INFO, constants.CHAR_STATE].map { CBUUID(string: constants.uuidOf(attribute: $0)) }
         let service = CBMutableService(type: serviceUUID, primary: true)
-        service.characteristics = [characteristic]
+        service.characteristics = types.map { CBMutableCharacteristic(type: $0, properties: [.read, .notify], value: nil, permissions: [.readable]) }
         peripheralManager.add(service)
         peripheralManager.startAdvertising([CBAdvertisementDataLocalNameKey: name, CBAdvertisementDataServiceUUIDsKey: [serviceUUID]])
         sentName = name
@@ -197,8 +203,30 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
         reads += 1
-        request.value = Data("probe".utf8)
+        request.value = request.characteristic.uuid == probeUUID ? Data("probe".utf8) : Data()
         peripheral.respond(to: request, withResult: .success)
+        lookAtVisitor(request.central)
+    }
+
+    /// Can a leader's phone read the name of a singer's phone? The phone that connected to us is looked up as a
+    /// peripheral over the same link, and iOS then knows the name that phone gives itself. Only shown and counted.
+    private func lookAtVisitor(_ visitor: CBCentral) {
+        guard visitorPeripheral == nil else { return }
+        if central == nil { central = CBCentralManager(delegate: self, queue: .main) }
+        guard let central, central.state == .poweredOn,
+              let found = central.retrievePeripherals(withIdentifiers: [visitor.identifier]).first else {
+            self.visitor = "a phone connected; it could not be looked up yet"
+            return
+        }
+        visitorPeripheral = found
+        self.visitor = "a phone connected; asking for its name…"
+        central.connect(found)
+    }
+
+    private func noteVisitor(_ peripheral: CBPeripheral) {
+        let name = peripheral.name
+        visitor = "the connected phone names itself: \(name.map { "\"\($0)\"" } ?? "nothing")"
+        print("probe visitor: device name \(name == nil ? "absent" : "present, \(name!.count) characters, factory name of the S9: \(name == "Galaxy S9")")")
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
@@ -221,9 +249,14 @@ final class RadioProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
                 }
             }
         case "send", "ruler":
+            if central == nil { central = CBCentralManager(delegate: self, queue: .main) }
             startSending(ruler: script == "ruler")
             if script == "send" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in self?.changeName(); print("probe send: name changed") }
+            }
+            Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+                guard let self else { return }
+                print("probe send: \(self.reads) reads, \(self.subscribers) subscriptions; \(self.visitor.hasPrefix("the connected") ? "visitor name read" : self.visitor)")
             }
         default:
             print("probe: unknown script \(script)")
@@ -291,6 +324,7 @@ struct RadioProbeView: View {
                     .font(.footnote.monospaced())
                 LabeledContent("Reads by a connected phone", value: "\(probe.reads)")
                 LabeledContent("Subscriptions", value: "\(probe.subscribers)")
+                Text(probe.visitor).font(.footnote).foregroundStyle(.secondary)
             }
         }
         .navigationTitle("Radio probe")

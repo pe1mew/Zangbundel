@@ -27,6 +27,20 @@ The iPhone advertised the Zangbundel service and a local name in encoding B, 29 
 
 After the probe stopped, the S9's home screen was back to *Zoeken naar kampvuren…* within twelve seconds.
 
+## Second session, the same day: the phones' own names
+
+For the owner's choice on SP-47 ("do F then A": measure, then decide). The iPhone was renamed `TestXR` by the owner for this, so that its real name can be told from a generic one. The probe was extended: as a leader it looks up a phone that connects to it and reads that phone's name.
+
+| Question | Result |
+|---|---|
+| Does an Android leader's phone learn the name of an iPhone that connects as a singer would? | **Not shown, and not excluded.** The iPhone connected once to the S9's campfire (MTU 515, service found, the S9's name read as before). Afterwards neither the S9's log (`logcat`) nor `dumpsys bluetooth_manager` contained `TestXR`. That Android did not log the name does not show that a tool on the leader's phone could not read it. |
+| Can an iPhone leader read the name of an Android phone that connects? | **Not measured.** With the iPhone advertising as the test leader, Zangbundel 0.5.2 on the S9 listed the campfire and, when tapped, went to the singer page (*verbinden…*, *Wachten op het eerste lied…*), but opened no connection to the iPhone in 45 s: the iPhone saw no read and no subscription, and Android's log shows no connection attempt. So no phone was connected whose name could be looked up. |
+| What does an iPhone serve as its own name? | **Not measured**, for the same reason: nothing at hand on the Android side connects to the iPhone. |
+
+A side finding for the protocol: an Android singer that joins a leader without the broadcast flags (an iOS leader in degraded mode, ble-protocol 7.8) did not connect to it in this run. Whether that is the app waiting for something the probe does not send, or degraded-mode joining not working in 0.5.2, was not investigated.
+
+**What is needed to finish these:** a Bluetooth scanner app on an Android phone (to connect to the iPhone and read its Device Name), or the Android debug build extended to do the same.
+
 ## What this means for the proposal
 
 - **An iPhone singer on the legacy carrier looks feasible**, and better than expected at close range. The pass criterion for the proposed requirement can be set after a run at distance.
