@@ -4,7 +4,7 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.34 (draft) |
+| Document version | 0.36 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
@@ -46,6 +46,8 @@
 | 0.32 | 2026-11-29 | Q6 closed: with all three core modules converted, CI on Linux, `./gradlew check` on the Windows PC and F-Droid's build container build and verify unchanged, the container fetches no Kotlin/Native compiler, and its APK equals CI's and the Mac's (`design/test-results/2026-11-29-multiplatform-protocol.md`). No decision changes. |
 | 0.33 | 2026-11-29 | A-29 proposed and built as the working assumption: the iOS app in `ios/`, linking the core as `ZangbundelCore.framework` from the new module `core/framework`; a development shell that runs the conformance corpus on the device. Section 4 shows both. Assessment v0.37 (SP-45). |
 | 0.34 | 2026-11-29 | A-29 decided by the owner as proposed ("Accept A-29"), after the shell passed the corpus in the simulator, on the iPhone XR and on CI. No change to its content. |
+| 0.35 | 2026-11-29 | A-30 and A-31 added, the owner's decisions of the same day: on an iPhone the transport is Kotlin in the new module `platform/apple`, crypto is libsodium through a binding from Maven Central, and an iPhone may lead in phase 1. The singer's half is built and runs on the iPhone XR against an Android leader. Section 4 and section 8 say so. Assessment v0.42 (SP-48). |
+| 0.36 | 2026-11-29 | A-31: the binding accepted by the owner ("Accept the binding"). No change to its content. |
 
 ---
 
@@ -216,6 +218,25 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 *Why:* one framework and one build command keep the Swift side free of Gradle knowledge, and a static framework needs no embedding step. Sharing the corpus check as a source folder avoids a second copy that could drift, without putting test code in the Android app. *Cost of changing later:* small; the module and the project are packaging.
 
+**A-30 — On an iPhone the transport is written in Kotlin, in `platform/apple`, and runs on the main thread.** *Decided 2026-11-29 (owner): "iphone may lead in phase 1, Kotlin transport and libsodium, start the iOS singer", decision 3 of `design/proposals/2026-11-29-ios-specification.md`.* Extends A-07 and A-29.
+
+- **`platform/apple`.** A Kotlin Multiplatform module with the Apple targets (`iosArm64`, `iosSimulatorArm64`, and `macosArm64` so its tests run on the Mac). It holds `AppleTransport`, the protocol's `Transport` over CoreBluetooth called from Kotlin directly, and `AppleCrypto` (A-31). Nothing of it is in the Android app.
+- **Built so far: the singer's half.** Scanning in the foreground with duplicates allowed, which is what delivers a leader's broadcast (measured: `design/test-results/2026-11-29-ios-radio-probe.md`), and a GATT client for registration and repair. Advertising and the GATT server throw until the leader is built. Every scan mode is the same scan; an iPhone has no extended scanning, so it collects the legacy carrier.
+- **One thread.** CoreBluetooth calls back on the main queue and the engine's scope uses the main dispatcher, so the transport's tables need no lock. Decoding and the erasure code run there too; to be moved off the main thread if a measurement shows the screen stalling.
+- **Bounds on what comes from the air (assessment SP-46, point 4).** Advertisements without the Zangbundel service or the protocol's manufacturer data are dropped unread; manufacturer data longer than an extended frame is refused; at most 32 connectable devices are remembered; a characteristic value over 512 bytes is refused; a connection whose notifications pile up past 4 096 is closed.
+- **The app's side of a campfire is Kotlin too.** `SingerSession` in `core/framework` runs the shared `SingerEngine` on that transport and gives Swift plain properties and one change callback, so no flow or suspending function crosses into Swift. SwiftUI draws; it holds no protocol logic.
+- **An iPhone may lead in phase 1** (the owner, the same message; decision 2 of the proposal). That needs the leader's half here and a change to encoding B, of which only 3 name bytes arrive (ble-protocol 6.3; the measurement above). Neither is built.
+
+*Why:* the `Transport` interface is suspending functions and flows, which are native in Kotlin and awkward across the border to Swift; and with the transport in Kotlin the engine and the transport are one program that can be tested together. *Not covered by a test:* the transport itself, which needs a radio; it is exercised by the device runs in `design/test-results/`.
+
+**A-31 — libsodium on the iPhone too, through a multiplatform binding from Maven Central.** *Decided 2026-11-29 (owner), decision 4 of the same proposal: libsodium, not CryptoKit with code of our own; and the binding below, accepted the same day: "Accept the binding".* Extends A-09.
+
+- **The binding.** `com.ionspin.kotlin:multiplatform-crypto-libsodium-bindings` 0.9.6, Apache 2.0, from Maven Central, pinned and verified like every artefact (A-19, NFR-SEC-05). It carries libsodium (ISC licence) as a prebuilt static library inside its Kotlin/Native artefacts, as lazysodium carries it for Android (Q2). It has no dependencies of its own. Used by `platform/apple` only.
+- **`AppleCrypto`** implements the core's `Crypto` with it: Ed25519, sealed boxes, random bytes. SHA-256 is CommonCrypto's, as in `core/songformat`.
+- **Held to the Android side by tests** that run on macOS and in the iOS simulator: RFC 8032's test signature, and a signature, a sealed box and a hash made by lazysodium on the JVM, each of which must verify or open here; changed or wrong-sized input is refused without an exception reaching the caller.
+
+*Why:* the same C library on both platforms means a signature or a sealed box is judged the same on both, also where it is malformed; CryptoKit has no sealed box, so that would have been cryptography written by hand. A binding from Maven Central keeps the dependency rule as it is, where a Swift package would have needed a second way of pinning. *Cost of changing later:* small; the binding is behind one class.
+
 ---
 
 ## 4. Module layout
@@ -234,13 +255,16 @@ android/
 │   │                             sealed-payload framing, Transport and Crypto interfaces (ble-protocol)
 │   ├── testing/      Kotlin/JVM  simulated transport, fake clock, conformance corpus runner (test only)
 │   └── framework/    Kotlin MP   Apple targets only: packages the three modules above as
-│                                 ZangbundelCore.framework for the iOS app (A-29); not in the Android app
+│                                 ZangbundelCore.framework for the iOS app (A-29), with the app's
+│                                 side of a campfire (SingerSession, A-30); not in the Android app
 ├── platform/
 │   ├── ble/          Android     Transport over BluetoothLeAdvertiser, scanner, GATT server and client
 │   ├── crypto/       Android     Crypto over lazysodium-android
 │   ├── storage/      Android     Room database and DAOs, canonical file store, staging and swap,
 │   │                             ephemeral gathering store, DataStore settings, startup sweep
-│   └── net/          Android     HTTPS fetch, release index, conditional GET, download caps, WorkManager job
+│   ├── net/          Android     HTTPS fetch, release index, conditional GET, download caps, WorkManager job
+│   └── apple/        Kotlin MP   Apple targets only: Transport over CoreBluetooth, Crypto over libsodium
+│                                 (A-30, A-31); not in the Android app
 └── app/              Android     Application and AppContainer, MainActivity, Compose screens and navigation,
                                   ViewModels, GatheringService, QR rendering, share sheet, resources and locales
 ios/
@@ -256,7 +280,8 @@ Dependency rules, enforced by the module graph:
 | `core/model` | Kotlin stdlib (it also holds `Portable.kt`, the helpers of A-28) | anything else |
 | `core/songformat` | `core/model`, kotlinx-serialization-json | Android, network, storage |
 | `core/protocol` | `core/model`, `core/songformat` (hash, line list), kotlinx-coroutines | Android, network, storage, any crypto library (only the `Crypto` interface) |
-| `core/framework` | the three modules above, kotlinx-serialization-json (for the corpus check) | Android; and nothing may depend on it |
+| `core/framework` | the three modules above, `platform/apple`, kotlinx-coroutines, kotlinx-serialization-json (for the corpus check) | Android; and nothing may depend on it |
+| `platform/apple` | `core/protocol` (and through it the other two), kotlinx-coroutines, the libsodium binding | Android; only `core/framework` may depend on it |
 | `platform/*` | the core modules, AndroidX, their one library each | `app`, each other (except `storage` used by `net` for staging) |
 | `app` | everything | — |
 
@@ -358,6 +383,7 @@ Every library the app may use. Licences are as published by each project and are
 | AndroidX WorkManager | Opt-in Wi-Fi update check only (A-14) | Apache 2.0 | no (schedules our own job) |
 | lazysodium-android, with JNA | Ed25519, X25519, sealed box (A-09) | MPL 2.0; JNA Apache 2.0 or LGPL 2.1 | no |
 | ZXing core | QR code generation (A-15) | Apache 2.0 | no |
+| `multiplatform-crypto-libsodium-bindings` (ionspin), carrying libsodium; **iOS only**, in `platform/apple` | Ed25519, X25519, sealed box on Apple platforms (A-31) | Apache 2.0; libsodium ISC | no |
 | *Transitive, brought in by the libraries above:* Guava `listenablefuture` (WorkManager, Room), okio (DataStore), kotlinx atomicfu (coroutines), JetBrains annotations, JSpecify (AndroidX); named here since check G-06 (2026-10-27) | — | Apache 2.0 | no |
 | *Build tools only (A-27):* the Kotlin Multiplatform Gradle plugin and the Kotlin/Native compiler `kotlin-native-prebuilt`, with what the plugin brings to the build classpath (`swift-export-embeddable`, caffeine, OpenTelemetry API); the iOS and macOS variants of kotlinx-serialization, kotlinx-coroutines and (through coroutines) atomicfu for the Apple targets | Compiling the core for iOS and running its tests natively; nothing of it is in the Android app | Apache 2.0 | no |
 | *Test only:* JUnit 4, kotlin-test, kotlinx-coroutines-test, lazysodium-java, Jazzer (`jazzer-junit`, with the JUnit 5 Jupiter engine and platform launcher it runs on, in the `fuzz` source sets only), Compose UI test, AndroidX test runner | Tests (A-21) | Apache 2.0, MPL 2.0 (lazysodium), EPL (JUnit 4 and 5) | no |

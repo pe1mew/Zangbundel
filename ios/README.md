@@ -1,6 +1,6 @@
 # Zangbundel for iOS
 
-The iOS app (architecture A-27 and A-29). So far it is a **development shell**: one screen that runs the conformance corpus through the shared Kotlin core on the device and shows, per folder, how many vectors ran and what differed. No Bluetooth, storage, network or permission yet.
+The iOS app (architecture A-27, A-29 to A-31). A singer can find campfires nearby, join an open one and read the song the leader sends; the protocol, the Bluetooth transport and the cryptography are the shared Kotlin core. Not built yet: a campfire with a join code, the display name, requests, libraries, leading. Debug builds also have a *Test* menu with the conformance corpus and the radio probe. The texts on screen are Dutch placeholders until the iOS strings are taken from the Android ones.
 
 ## What is here
 
@@ -25,7 +25,7 @@ xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/Zangbunde
 xcrun simctl launch --console-pty booted nl.pe1mew.zangbundel.app.debug
 ```
 
-The last command prints one line per folder and ends with `conformance IOS/ARM64: PASS, <n> vectors`.
+The simulator has no Bluetooth, so it shows the first screen and, under *Test*, the conformance corpus.
 
 On an iPhone, with a free Apple ID in Xcode (Settings → Accounts):
 
@@ -35,7 +35,7 @@ On an iPhone, with a free Apple ID in Xcode (Settings → Accounts):
 
 ## The radio probe
 
-Debug builds have a *Radio probe* screen behind the button at the top of the first screen (assessment SP-46, `design/proposals/2026-11-29-ios-specification.md` section 3). It asks for Bluetooth the first time. *Listening* counts what the iPhone hears of a leader nearby; *Sending* makes the iPhone advertise as a leader would, under the test name `Testvuur`, for an Android phone to observe. Release builds have neither the screen nor the Bluetooth question. From the Mac, `xcrun devicectl device process launch --console --device <device> nl.pe1mew.zangbundel.app.debug -- -probe listen` runs 60 s of listening and prints the counts; `-probe send` and `-probe ruler` advertise until the app is stopped.
+Debug builds have a *Radio probe* screen behind the button at the top of the first screen (assessment SP-46, `design/proposals/2026-11-29-ios-specification.md` section 3). It asks for Bluetooth the first time. *Listening* counts what the iPhone hears of a leader nearby; *Sending* makes the iPhone advertise as a leader would, under the test name `Testvuur`, for an Android phone to observe. Release builds have neither the screen nor the Bluetooth question. From the Mac, `-singer auto` instead searches at once, joins the first open campfire heard and prints a status line for every change. `xcrun devicectl device process launch --console --device <device> nl.pe1mew.zangbundel.app.debug -- -probe listen` runs 60 s of listening and prints the counts; `-probe send` and `-probe ruler` advertise until the app is stopped.
 
 While a long Gradle job runs in this checkout (the fuzz run), build the iOS app from a copy of the tree, because Xcode's first build phase runs Gradle too.
 

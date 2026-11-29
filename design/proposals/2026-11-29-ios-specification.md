@@ -149,9 +149,9 @@ Recommended: A. The form of the dependency needs its own look at the free-softwa
 ## 8. Decisions for the owner
 
 1. **Approve the probe** (section 3) as the next piece of work, under SP-46's conditions. Recommended: yes. *Approved 2026-11-29.*
-2. **May an iPhone lead at all in phase 1?** It can only lead in degraded mode, in front, with the screen on, and possibly while showing its owner's name to singers (SP-46). Recommended: decide after the probe; build the singer first either way.
-3. **The transport in Kotlin (A) or Swift (B).** Recommended: A.
-4. **libsodium on iOS (A) or CryptoKit with own code (B).** Recommended: A, with the form of the dependency proposed separately.
+2. *Decided 2026-11-29: yes, an iPhone may lead in phase 1.* **May an iPhone lead at all in phase 1?** It can only lead in degraded mode, in front, with the screen on, and possibly while showing its owner's name to singers (SP-46). Recommended: decide after the probe; build the singer first either way.
+3. **The transport in Kotlin (A) or Swift (B).** Recommended: A. *Decided 2026-11-29: Kotlin (architecture A-30).*
+4. **libsodium on iOS (A) or CryptoKit with own code (B).** Recommended: A, with the form of the dependency proposed separately. *Decided 2026-11-29: libsodium (architecture A-31), with the binding named there accepted by the owner the same day.*
 5. **The strings:** generated from the Android files, or kept by hand. Recommended: generated, so one check covers both apps.
 6. **The Apple Developer Program:** when. It is needed for TestFlight and for the join link from the camera, not for steps 1 and 2. `docs/IOS-RUNBOOK.md` holds the rest.
 7. **The bundle identifier** `nl.pe1mew.zangbundel.app` for the App Store (A-29 sets it; it becomes permanent with the first upload).

@@ -1,0 +1,31 @@
+# iOS singer: first run against an Android leader – 2026-11-29
+
+Architecture A-30 and A-31 (v0.35), assessment SP-46 and SP-48 (v0.42). The working tree of `main` at `cf55995` plus the singer, before it is committed. Built in a copy of the tree on the Mac (Apple M1, macOS 27.2.1, Xcode 27.2, Kotlin 2.4.21), because the release-budget fuzz run was using the checkout. Phones: the owner's iPhone XR (iOS 18.7.7) with the debug build, started from the Mac with `-singer auto`; a Samsung S9 (SM-G960F, Android 10) with Zangbundel 0.5.2 from Google Play, driven over adb. On one desk, a hand's width apart. One run. CI ran afterwards (the row *CI on Linux*), and the Windows PC and the F-Droid container after that (their rows, recorded on Windows).
+
+| Check | How | Result |
+|---|---|---|
+| The crypto binding against fixed values | `:platform:apple:macosArm64Test` and `:iosSimulatorArm64Test`, `AppleCryptoTest` | **Pass**, 7 tests on each: RFC 8032's test signature reproduced; a signature, a sealed box and a hash made by lazysodium on the JVM verify and open; changed and wrong-sized input refused. |
+| The framework with the transport and the session | `:core:framework:linkDebugFrameworkIosArm64` and `…IosSimulatorArm64` | **Pass.** |
+| The app builds | `xcodebuild` for a real iPhone, Debug (signed) and Release (unsigned) | **Pass**, both. The Release bundle has no conformance corpus and is 7.2 MB; the Debug bundle has it. |
+| Finding the campfire | The S9 led an open campfire; the iPhone searched | **Pass.** Listed within seconds of Bluetooth coming on. |
+| Joining | The iPhone joined the first open campfire it heard | **Pass.** Two documents arrived by broadcast, among them the leader's state, whose signature the iPhone verified with libsodium; then the status went to connected and the leader showed *1 zanger*: the sealed Join over GATT was accepted. |
+| A pushed song | *Nu zingen* on the S9, twice, two different songs | **Pass.** Each arrived with its title and its parts (11 and 10 items) and was shown only after its file matched the hash in the signed state. One repair connection was made after each push, both successful. |
+| The end | *Kampvuur beëindigen* on the S9 | **Pass.** The iPhone went to ended within eight seconds. In this run the lyrics stayed on the page; the session was changed afterwards to drop them at the end (FR-DATA-01), and that change was built but not run again. |
+| CI on Linux | Pull request 13 of `pe1mew/Zangbundel`, runs 46262966115 (`08a1398`) and 46263053937 (`8661e6f`), `ubuntu-latest` | **Pass**, both; the second took 9 minutes. `check` passes with the module `platform/apple` in the project and the four new checksum entries accepted. **The unsigned release APK is identical to the one before the singer:** 5 908 066 bytes, SHA-256 `74e110b0536c884d71f28358275873c8caddc2b577593ffcbff9f77b8f00a2d1`. So the Android app is unchanged. |
+| Dependency verification | Regenerated for the new module | 50 lines added, none removed: the four artefacts of `multiplatform-crypto-libsodium-bindings` 0.9.6 (common, `iosarm64`, `iossimulatorarm64`, `macosarm64`). |
+| Design documents | `bash scripts/check-design.sh` | **Pass.** |
+| The Windows PC | `cd android && ./gradlew check` on the branch `ios-singer` at `a62cd90`, working tree clean, run by the owner | **Pass** (2026-11-29, from the owner's screenshots): `BUILD SUCCESSFUL in 2m 59s`, 403 actionable tasks: 321 executed, 75 from cache, 7 up to date. Dependency verification on. The Apple variants compile on Windows, the new `platform/apple` included (`compileKotlinMacosArm64`, `compileKotlinIosSimulatorArm64`); the native test tasks are disabled there (*cannot run on the current host*). Warnings only, the same as on `multiplatform-protocol` (`2026-11-29-multiplatform-protocol.md`); none from `platform/apple` or `core/framework`. |
+| The F-Droid container | On the Windows PC, `bash scripts/fdroid-container-test.sh --commit HEAD --no-binaries` on the branch `ios-singer` (`a62cd90`), run by the owner; image `fdroidserver@sha256:1ea8bef1…0dac`, fdroidserver `fa7b54e`, fdroiddata `9a23e9c49` (2026-11-29) | **Pass.** `readmeta`, `lint`, `rewritemeta`, `checkupdates` exit 0; *Successfully built … from a62cd908* (Gradle 4 m 35 s), the fuzz inputs removed by `scandelete`; `fdroid scanner` 0 problems. **The APK is identical to CI's** (`cmp` against CI's APK of `c635dc0`, which the CI row gives for this branch too): 5 908 066 bytes, SHA-256 `74e110b0…8f00a2d1`. No Kotlin/Native compiler fetched (no `konan` or `prebuilt` in the log). |
+
+**Not measured or not done.**
+
+- **The screen.** Everything above is read from the app's status lines over USB. Nobody looked at the lyric page; its layout is unchecked.
+- **How long a song takes.** No timing was taken.
+- **Leaving** from the iPhone, a campfire with a join code, a second singer, distance, a locked screen, the app in the background.
+- **Android on the Mac and on Windows.** `./gradlew check` was not run on the Mac, because the fuzz run was using the checkout; CI answers for Android (above). `./gradlew check` on the Windows PC and the F-Droid container passed (above), the container's APK identical to CI's.
+- **The transport has no test of its own**; it needs a radio.
+
+**Found on the way.**
+
+- `SingerEngine` looks only at manufacturer data for beacons (encoding A). An iPhone that leads sends encoding B in its local name, which the engine does not read; that is why Zangbundel 0.5.2 on Android showed the probe's test leader but never connected to it (`2026-11-29-ios-radio-probe.md`). To be built with the iOS leader.
+- The Xcode build runs Gradle with dependency verification on, so a new dependency without its checksums stops the iOS build, as it should.

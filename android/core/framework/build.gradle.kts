@@ -28,6 +28,8 @@ kotlin {
                 api(project(":core:model"))
                 api(project(":core:songformat"))
                 api(project(":core:protocol"))
+                implementation(project(":platform:apple")) // the transport and the crypto binding (A-30, A-31)
+                implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.serialization.json) // the corpus check reads expected.json
             }
         }

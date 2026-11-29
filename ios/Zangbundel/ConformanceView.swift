@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+#if DEBUG
 import SwiftUI
 import ZangbundelCore
 
@@ -12,7 +13,7 @@ struct FolderResult: Identifiable {
 }
 
 /// Runs the conformance corpus (test plan 3.2) through the shared Kotlin core and shows what it gave.
-/// The corpus travels in the bundle of this development build; a release build will not carry it.
+/// Debug builds only: the corpus travels in their bundle and is left out of release builds (architecture A-29).
 struct ConformanceView: View {
     @State private var results: [FolderResult] = []
     @State private var running = true
@@ -23,8 +24,7 @@ struct ConformanceView: View {
     private var passed: Bool { !results.isEmpty && results.allSatisfy(\.passed) }
 
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 Section {
                     if running {
                         HStack { ProgressView(); Text("Running the corpus…") }
@@ -46,12 +46,8 @@ struct ConformanceView: View {
                         }
                     }
                 }
-            }
-            .navigationTitle("Zangbundel core")
-#if DEBUG
-            .toolbar { NavigationLink("Radio probe") { RadioProbeView() } }
-#endif
         }
+        .navigationTitle("Zangbundel core")
         .task { await run() }
     }
 
@@ -74,3 +70,4 @@ struct ConformanceView: View {
         print("conformance \(Conformance.shared.platform): \(passed ? "PASS" : "FAIL"), \(vectors) vectors")
     }
 }
+#endif

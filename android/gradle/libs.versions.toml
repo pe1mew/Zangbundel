@@ -23,6 +23,7 @@ datastore = "1.3.0"
 work = "2.12.0"
 lazysodiumAndroid = "5.2.0"
 lazysodiumJava = "5.1.4" # 5.2.0 needs Java 21; the build runs on JDK 17
+libsodiumBindings = "0.9.6" # libsodium for the Apple targets (architecture A-31)
 jna = "5.19.1"
 zxing = "3.5.4"
 junit = "4.13.2"
@@ -66,6 +67,7 @@ androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "a
 
 lazysodium-android = { module = "com.goterl:lazysodium-android", version.ref = "lazysodiumAndroid" }
 lazysodium-java = { module = "com.goterl:lazysodium-java", version.ref = "lazysodiumJava" }
+libsodium-bindings = { module = "com.ionspin.kotlin:multiplatform-crypto-libsodium-bindings", version.ref = "libsodiumBindings" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 junit = { module = "junit:junit", version.ref = "junit" }
