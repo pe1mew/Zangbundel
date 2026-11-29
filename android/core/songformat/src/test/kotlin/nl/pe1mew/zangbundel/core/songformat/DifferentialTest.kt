@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.songformat
 
+import nl.pe1mew.zangbundel.core.model.utf8
+import nl.pe1mew.zangbundel.core.model.hex2
+import nl.pe1mew.zangbundel.core.model.codePoints
+import nl.pe1mew.zangbundel.core.model.offsetOfCodePoint
+import nl.pe1mew.zangbundel.core.model.base64Decode
 import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 import java.util.Base64

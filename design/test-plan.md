@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.24 (draft) |
-| Date | 2026-11-28 |
+| Document version | 0.25 (draft) |
+| Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.30, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.31, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -36,6 +36,7 @@
 | 0.22 | 2026-11-15 | 3.4: where a finding's input lands. Jazzer saves it in the module's folder, not under `src/fuzz/resources/`; `scripts/fuzz.sh` now moves it there, where the replay reads it (the 0.5.1 findings had to be moved by hand). The target count is 16: `packageManifest` and `libraryOpen` (0.4.0) were not listed. |
 | 0.23 | 2026-11-15 | 3.2, `packages/`: the folder holds 60 of the library manager's shared test libraries, with `song-chorus-repeat-bound` (manager `42a7bd3`, SNG-19); the count of 56 was from 2026-11-06. |
 | 0.24 | 2026-11-28 | Depends on architecture v0.30 (A-27, the multiplatform core). 3.1: `src/commonTest` runs on every target, natively on a Mac; `PlatformEqualityTest` and `DifferentialTest`. 3.2: `CorpusTest` runs the corpus through common code on every target. |
+| 0.25 | 2026-11-29 | Depends on architecture v0.31 (A-28). 3.1: twelve test classes of `core/protocol` run on every target from `src/commonTest`; the rule for test names there. |
 
 ---
 
@@ -92,7 +93,7 @@ Simulation scenarios are **S-nn**, field scenarios **F-nn**, device smoke tests 
 
 ### 3.1 Unit tests
 
-Every core module has unit tests next to it (`core/*/src/test`). A multiplatform core module (architecture A-27) also has `src/commonTest`, which runs on the JVM and, on a Mac, natively on macOS and in the iOS simulator as part of `check`; on Linux and Windows the Apple targets are skipped. Time-dependent logic (repair timers, backoff, loss of contact, resume window, helper-code validity) runs with the fake clock from `core/testing`; no test sleeps. Areas covered at minimum:
+Every core module has unit tests next to it (`core/*/src/test`). A multiplatform core module (architecture A-27) also has `src/commonTest`, which runs on the JVM and, on a Mac, natively on macOS and in the iOS simulator as part of `check`; on Linux and Windows the Apple targets are skipped. In `core/protocol` the test classes that need nothing from the JVM are in `src/commonTest` (constants, fingerprint, carousel, CBOR, the leader and singer machines, Reed-Solomon, frames, reassembler, transfer stream, DEFLATE); those that use `core/testing` stay in `src/test`. **A test name in `src/commonTest` carries no comma and no parentheses:** Kotlin/Native refuses them, as the JVM refuses `:`, `;` and `.`. Time-dependent logic (repair timers, backoff, loss of contact, resume window, helper-code validity) runs with the fake clock from `core/testing`; no test sleeps. Areas covered at minimum:
 
 - **Song format:** parsing, canonicalisation and hash, the line list, library-file checks, and setlist parsing and resolution. Each S-, W-, L-, A- and SL-code of song-format section 11 has at least one test that triggers it.
 - **Platform equality (multiplatform modules):** `PlatformEqualityTest` holds every platform to the values the JVM gave for normalisation, case folding, the regular expressions the parsers use, UTF-8 in both directions, SHA-256, CRC-32 and inflating; `DifferentialTest` (JVM) holds the code written out in common Kotlin (date-times, base64, UTF-8 encoding, code point counts) against the Java calls it replaced, on generated input. Pass: no difference. A new platform call or written-out replacement gets its lines in both.

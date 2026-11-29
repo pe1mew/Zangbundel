@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.cbor
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
+
 /**
  * The CBOR data model the protocol uses (architecture A-08, ble-protocol section 9.1): integers,
  * byte and text strings, arrays, maps, booleans and null. Nothing else exists here, so nothing else
@@ -18,7 +20,7 @@ class CborBytes(value: ByteArray) : CborValue {
     internal fun raw(): ByteArray = bytes
     override fun equals(other: Any?): Boolean = other is CborBytes && bytes.contentEquals(other.bytes)
     override fun hashCode(): Int = bytes.contentHashCode()
-    override fun toString(): String = "CborBytes(" + bytes.joinToString("") { "%02x".format(it) } + ")"
+    override fun toString(): String = "CborBytes(" + bytes.toHexString2() + ")"
 }
 
 data class CborText(val value: String) : CborValue

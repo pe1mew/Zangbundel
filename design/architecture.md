@@ -4,8 +4,8 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.30 (draft) |
-| Date | 2026-11-28 |
+| Document version | 0.31 (draft) |
+| Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3, Q4 and Q6 wait for builds and field tests |
 | Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
@@ -42,6 +42,7 @@
 | 0.28 | 2026-11-06 | Depends on FRD v0.25. A-25 added: the app update check reads GitHub's latest release through `HttpsFetcher` on a tap, compares the version and opens the installing store (FR-GEN-09, guiDesign D-86, assessment SP-38). No new permission. |
 | 0.29 | 2026-11-06 | Depends on FRD v0.26 and song format v0.21. A-26 added: library packages carry a format 1.1 view, which the package reader checks against the manifest (VIEW-01 to VIEW-03); signatures with raw Ed25519 keys through an injected verifier; W013 for every unsigned library. A-26 supersedes A-24's refusal of UUID-form ids on the archive path. |
 | 0.30 | 2026-11-28 | A-27 added, superseding A-05 and closing Q5: the core becomes Kotlin Multiplatform with a SwiftUI app on top (the owner's decisions in `design/proposals/2026-11-28-ios-preparation.md` section 9). `core/model` and `core/songformat` are converted; section 4 and section 8 say so. Q6 added: CI and the F-Droid container with the plugin applied. Assessment SP-44. |
+| 0.31 | 2026-11-29 | A-28 added, extending A-27: `core/protocol` is converted; a lock of our own (`expect class Lock`) instead of the coroutine `Mutex`, confirmed by the owner; the shared helpers in `core/model`'s `Portable.kt`; twelve protocol test classes run on every platform. Section 4 and section 8 say so. Assessment v0.36 (SP-44). |
 
 ---
 
@@ -192,6 +193,16 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 *Why:* the parts that must be identical on every phone (the content hash songs are matched by, the line list positions point into, signed states) are the parts a shared core keeps identical, and the carousel is likely to change after the field tests, which a second implementation in Swift would have to follow each time. The spike showed the cost is small for the two modules tried: six platform functions, and the corpus gives the same results on the JVM, on macOS and in the iOS simulator. *Open:* whether CI and the F-Droid container build unchanged with the plugin applied is checked before this is released (Q6).
 
+**A-28 — `core/protocol` is multiplatform too; a lock of our own instead of the coroutine `Mutex`; shared helpers in `core/model`.** *Decided 2026-11-29 (owner): "the lock is fine, keep it". The lock departs from decision 3 of `design/proposals/2026-11-28-ios-preparation.md` section 9 as A-27 records it, so it was put to the owner.* Extends A-27, which stays in force except for its sentence on locks and, for this module, its sentence on where the tests are.
+
+- **Converted.** `core/protocol` is a Kotlin Multiplatform module with A-27's targets. Its platform seam is two small files: `Platform.kt` (a lock) and `payload/PlatformDeflate.kt` (raw DEFLATE both ways). On the JVM both are the code the module had before, moved unchanged.
+- **The lock.** `LeaderGattService` guards its tables with 22 `synchronized` blocks, 19 of them in 14 functions that do not suspend (`singerCount`, `publish`, `registered`, `end` and others), which the leader's session and the app call from ordinary code. A coroutine `Mutex` can only be taken from a suspending function, so using it would turn those into suspending functions and change their callers in `core/protocol`, `platform/ble` and `app`: a behaviour change on Android for a module that is on the air. Instead the module has an `expect class Lock` with `withLock`: on the JVM a plain object used with `synchronized`, so the compiled code is what it was; on Apple platforms an `NSRecursiveLock`, re-entrant like the JVM's monitor. It is never held across a suspension point. No library is added, which is what decision 3 was after. `@Volatile` becomes `kotlin.concurrent.Volatile`, the same annotation on the JVM.
+- **Inflating reads alike.** `java.util.zip.Inflater` is given one zero byte more than the stream has, because it may need it; so a stream that lacks only a final zero byte is accepted. The Apple side gives zlib the same extra byte and applies the same rule for bytes after the stream, so both accept and refuse the same input (`PlatformEqualityTest`). Deflated bytes may differ between platforms and zlib versions; every inflater reads them, and nothing hashes or signs the compressed form of a stream it did not make.
+- **Shared helpers moved to `core/model`.** What Java gave both modules and common Kotlin does not is in `core/model`'s `Portable.kt`, public: strict UTF-8 decoding, UTF-8 encoding as Java's, hex, code point counts, base64 and base64url as Java reads and writes them, and a growing byte buffer (`ByteSink`, for `ByteArrayOutputStream`). `core/songformat` uses them from there. `core/protocol` also has a bit set of its own (`frame/Bits`, for `java.util.BitSet`).
+- **Tests on every platform.** The twelve test classes of `core/protocol` that need nothing from the JVM moved from `src/test` to `src/commonTest` and now run on the JVM, on macOS and in the iOS simulator: constants, fingerprint, carousel, CBOR, the leader and singer machines, Reed-Solomon, frames, the reassembler, the transfer stream and DEFLATE. Kotlin/Native refuses a comma or parentheses in a test name, so 30 names changed (a comma became a dash). The engine, GATT service, payload and beacon tests stay on the JVM: they use `core/testing` (libsodium through lazysodium-java, the simulated air), which is a JVM module.
+
+*Why:* the same as A-27; the lock is the one place where following the earlier decision to the letter would have changed how the Android app runs. *Open:* `core/testing` and with it the engine and simulation tests are not multiplatform, so the protocol engines have not run natively against a transport; that comes with the iOS BLE work.
+
 ---
 
 ## 4. Module layout
@@ -205,7 +216,7 @@ android/
 │   ├── model/        Kotlin MP   ids, song references, setlist entries, gathering and role states
 │   ├── songformat/   Kotlin MP   parser, canonical form, hash, line list, library file, report codes,
 │   │                             setlists, archive and snapshot reader with bounds (song-format 4–13)
-│   ├── protocol/     Kotlin/JVM  CBOR codec, documents 1–8, frames, fragmentation and reassembly,
+│   ├── protocol/     Kotlin MP   CBOR codec, documents 1–8, frames, fragmentation and reassembly,
 │   │                             DEFLATE bound, carousel scheduler, leader and singer state machines,
 │   │                             sealed-payload framing, Transport and Crypto interfaces (ble-protocol)
 │   └── testing/      Kotlin/JVM  simulated transport, fake clock, conformance corpus runner (test only)
@@ -223,13 +234,13 @@ Dependency rules, enforced by the module graph:
 
 | Module | May depend on | Must not depend on |
 |---|---|---|
-| `core/model` | Kotlin stdlib | anything else |
+| `core/model` | Kotlin stdlib (it also holds `Portable.kt`, the helpers of A-28) | anything else |
 | `core/songformat` | `core/model`, kotlinx-serialization-json | Android, network, storage |
 | `core/protocol` | `core/model`, `core/songformat` (hash, line list), kotlinx-coroutines | Android, network, storage, any crypto library (only the `Crypto` interface) |
 | `platform/*` | the core modules, AndroidX, their one library each | `app`, each other (except `storage` used by `net` for staging) |
 | `app` | everything | — |
 
-`core/testing` is a test fixture for the other core modules and for `app`'s instrumented tests; it never ships. "Kotlin MP" is Kotlin Multiplatform with a JVM target for Android and Apple targets for iOS (A-27); `core/protocol` becomes one next.
+`core/testing` is a test fixture for the other core modules and for `app`'s instrumented tests; it never ships. "Kotlin MP" is Kotlin Multiplatform with a JVM target for Android and Apple targets for iOS (A-27, A-28).
 
 ---
 
@@ -328,7 +339,7 @@ Every library the app may use. Licences are as published by each project and are
 | lazysodium-android, with JNA | Ed25519, X25519, sealed box (A-09) | MPL 2.0; JNA Apache 2.0 or LGPL 2.1 | no |
 | ZXing core | QR code generation (A-15) | Apache 2.0 | no |
 | *Transitive, brought in by the libraries above:* Guava `listenablefuture` (WorkManager, Room), okio (DataStore), kotlinx atomicfu (coroutines), JetBrains annotations, JSpecify (AndroidX); named here since check G-06 (2026-10-27) | — | Apache 2.0 | no |
-| *Build tools only (A-27):* the Kotlin Multiplatform Gradle plugin and the Kotlin/Native compiler `kotlin-native-prebuilt`, with what the plugin brings to the build classpath (`swift-export-embeddable`, caffeine, OpenTelemetry API); the iOS and macOS variants of kotlinx-serialization for the Apple targets | Compiling the core for iOS and running its tests natively; nothing of it is in the Android app | Apache 2.0 | no |
+| *Build tools only (A-27):* the Kotlin Multiplatform Gradle plugin and the Kotlin/Native compiler `kotlin-native-prebuilt`, with what the plugin brings to the build classpath (`swift-export-embeddable`, caffeine, OpenTelemetry API); the iOS and macOS variants of kotlinx-serialization, kotlinx-coroutines and (through coroutines) atomicfu for the Apple targets | Compiling the core for iOS and running its tests natively; nothing of it is in the Android app | Apache 2.0 | no |
 | *Test only:* JUnit 4, kotlin-test, kotlinx-coroutines-test, lazysodium-java, Jazzer (`jazzer-junit`, with the JUnit 5 Jupiter engine and platform launcher it runs on, in the `fuzz` source sets only), Compose UI test, AndroidX test runner | Tests (A-21) | Apache 2.0, MPL 2.0 (lazysodium), EPL (JUnit 4 and 5) | no |
 
 Not used, on purpose: Google Play Services, Firebase, ML Kit, Play Core, Play Integrity (CLAUDE.md); Hilt and Dagger (A-17); OkHttp and Retrofit (A-14); Jackson and other CBOR libraries (A-08); JGit (A-11); any analytics, crash-reporting or advertising SDK (FR-NET-03, NFR-SEC-03). The platform itself supplies SHA-256 (`MessageDigest`), NFC normalisation (`java.text.Normalizer`), DEFLATE and ZIP (`java.util.zip`), collation (`java.text.Collator`) and the secure random source (`SecureRandom`). In a multiplatform module these sit behind its platform seam, and on iOS Foundation, CommonCrypto and zlib supply them (A-27).

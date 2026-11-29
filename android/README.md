@@ -33,9 +33,9 @@ keyPassword=...
 
 | Module | Kind | Content |
 |---|---|---|
-| `core/model` | Kotlin Multiplatform | ids, song references, setlist entries, gathering and role states |
+| `core/model` | Kotlin Multiplatform | `Portable.kt` (what Java gave the core, written out: UTF-8, hex, base64, a byte buffer), ids, song references, setlist entries, gathering and role states |
 | `core/songformat` | Kotlin Multiplatform | common code in `src/main/kotlin`, the platform's part behind `Platform.kt` (`src/jvmMain`, `src/appleMain`), `src/commonTest` on every target; canonical form, hash, limits, report codes; the song parser (`SongParser`, `Song`: metadata, sections, canonical line list, the 11.3 codes a single file can raise, the BLE licence summary), the library file (`LibraryFileParser`, `Library`) and the import check across a library's files (`LibraryImport`), release archives and snapshots (`ArchiveImport` on a bounded `ZipReader`), setlists (`SetlistParser`, `SetlistResolver`, `SetlistWriter`), the release index and the URLs a leader pastes (`ReleaseIndex`, `LibraryUrl`) |
-| `core/protocol` | Kotlin/JVM | `Transport` and `Crypto` interfaces, protocol constants, bounded CBOR codec (`cbor/`), erasure code (`fec/`), coded frame codec, framer and reassembler (`frame/`), section 9 payloads, the signed state, DEFLATE and sealed payloads (`payload/`), `ProtocolError` with the 8.3 codes, the carousel scheduler (`carousel/`), singer, leader and slot state machines with `SingerEngine` and `LeaderSession` that run them against a `Transport` (`engine/`), the GATT service, client and Data stream (`gatt/`), beacon and join-link codecs (`beacon/`) |
+| `core/protocol` | Kotlin Multiplatform | common code in `src/main/kotlin`, the platform's part in `Platform.kt` (a lock) and `payload/PlatformDeflate.kt`, twelve test classes in `src/commonTest` on every target; `Transport` and `Crypto` interfaces, protocol constants, bounded CBOR codec (`cbor/`), erasure code (`fec/`), coded frame codec, framer and reassembler (`frame/`), section 9 payloads, the signed state, DEFLATE and sealed payloads (`payload/`), `ProtocolError` with the 8.3 codes, the carousel scheduler (`carousel/`), singer, leader and slot state machines with `SingerEngine` and `LeaderSession` that run them against a `Transport` (`engine/`), the GATT service, client and Data stream (`gatt/`), beacon and join-link codecs (`beacon/`) |
 | `core/testing` | Kotlin/JVM | fake clock, `JvmSodiumCrypto` (lazysodium-java), `SimulatedAir` and `SimulatedTransport` (advertising with loss, GATT with slots and latency, in virtual time), conformance corpus (test fixture, never ships) |
 | `platform/ble` | Android | `AndroidTransport`: beacon, legacy and extended data sets, continuous scan, GATT server and client (`AndroidGatt.kt`); `AdvertisingProbe` for the radio check; Bluetooth permissions |
 | `platform/crypto` | Android | `SodiumCrypto` on lazysodium-android |
@@ -52,6 +52,6 @@ machine records only `-windows`); a new AGP version needs them fetched again. Th
 compiler `kotlin-native-prebuilt` (`-linux-x86_64`, `-macos-aarch64`, `-windows-x86_64`): Maven Central has no `.sha256`
 sidecar for it, so the hash of another host's file is computed from the download after its SHA-1 matched the `.sha1`
 sidecar; a new Kotlin version needs all three again. Native tasks to add when regenerating on a Mac:
-`:core:model:compileKotlinIosArm64 :core:songformat:compileKotlinIosArm64`.
+`:core:model:compileKotlinIosArm64 :core:songformat:compileKotlinIosArm64 :core:protocol:compileKotlinIosArm64`.
 
 Every source file starts with `SPDX-License-Identifier: Apache-2.0`.

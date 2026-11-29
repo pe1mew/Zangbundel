@@ -54,7 +54,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `discovery, selection, verification and registration`() {
+    fun `discovery - selection - verification and registration`() {
         val m = machine()
         assertEquals(listOf(Effect.StartScan), m.handle(Event.DiscoveryStarted(0)))
         m.handle(Event.BeaconSeen(10, gid, 1, ended = false, busy = false))
@@ -120,7 +120,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `failed connections back off from 300 ms, doubling to 2 s, with jitter`() {
+    fun `failed connections back off from 300 ms - doubling to 2 s - with jitter`() {
         val m = machine()
         m.handle(Event.Selected(0, gid, Carrier.LEGACY))
         m.handle(Event.StateApplied(0, 1, false, false))
@@ -188,7 +188,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `a new seq without state frames means repair after 1 s (v0_33), a verified state cancels it`() {
+    fun `a new seq without state frames means repair after 1 s v0_33 - a verified state cancels it`() {
         val m = listening()
         m.handle(Event.BeaconSeen(2_000, gid, 11, false, false))
         assertTrue(m.handle(Event.Tick(2_999)).isEmpty())
@@ -201,7 +201,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `a state that cannot be caught by air within 3 s is repaired 1 s after the new seq (v0_34)`() {
+    fun `a state that cannot be caught by air within 3 s is repaired 1 s after the new seq v0_34`() {
         // The Huawei on the phones: about 3.7 new state frames a second, 18 needed.
         val m = listening()
         m.handle(Event.BeaconSeen(2_000, gid, 11, false, false))
@@ -219,7 +219,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `a registered singer never repairs Info (v0_34)`() {
+    fun `a registered singer never repairs Info v0_34`() {
         val m = listening()
         m.handle(Event.FrameProgress(2_000, INFO, 0x2222, 1, 10))
         assertTrue(m.handle(Event.Tick(9_000)).none { it is Effect.Repair })
@@ -296,7 +296,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `leaving sends the leave notice only when registered, and forgets everything`() {
+    fun `leaving sends the leave notice only when registered - and forgets everything`() {
         val m = listening()
         assertEquals(listOf(Effect.SendLeave, Effect.DeleteGatheringData, Effect.WriteGatheringMemory, Effect.StopScan), m.handle(Event.LeaveRequested(2_000)))
         assertEquals(SingerState.IDLE, m.state)
@@ -315,7 +315,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `without Info by broadcast within 1·5 s the singer registers anyway, reading Info and State on that connection`() {
+    fun `without Info by broadcast within 1·5 s the singer registers anyway - reading Info and State on that connection`() {
         val m = machine()
         m.handle(Event.Selected(0, gid, Carrier.EXTENDED))
         assertTrue(m.handle(Event.Tick(1_400)).none { it is Effect.Register })
@@ -344,7 +344,7 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `a repair that comes due takes every document still being collected, the state first`() {
+    fun `a repair that comes due takes every document still being collected - the state first`() {
         val m = listening()
         m.handle(Event.FrameProgress(1_500, SONG, 7, have = 5, needed = 125))
         m.handle(Event.BeaconSeen(2_000, gid, 11, ended = false, busy = false))    // a new state is awaited too

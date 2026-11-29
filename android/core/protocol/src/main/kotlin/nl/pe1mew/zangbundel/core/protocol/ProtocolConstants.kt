@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol
 
+import nl.pe1mew.zangbundel.core.model.hex
+
 /** Constants of design/ble-protocol.md kept in one place (architecture section 7, "UUIDs in one constants file"). */
 object ProtocolConstants {
     const val PROTOCOL_MAJOR = 1
@@ -48,7 +50,7 @@ object ProtocolConstants {
     const val CHAR_TIME_RESERVED = 0x0008
     const val CHAR_CONTROL = 0x0009
 
-    fun uuidOf(attribute: Int): String = "%s%04x%s".format(UUID_BASE_PREFIX, attribute, UUID_BASE_SUFFIX)
+    fun uuidOf(attribute: Int): String = UUID_BASE_PREFIX + hex(attribute, 4) + UUID_BASE_SUFFIX
 
     /** Application error codes (8.3). */
     const val ERR_BAD_TOKEN = 0x80

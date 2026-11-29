@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.frame
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -11,7 +12,7 @@ import kotlin.test.assertTrue
 
 class FrameTest {
     private fun hex(s: String): ByteArray = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-    private fun ByteArray.hex(): String = joinToString("") { "%02x".format(it) }
+    private fun ByteArray.hex(): String = toHexString2()
     private fun doc(n: Int) = ByteArray(n) { (it * 7 + 3).toByte() }
 
     @Test

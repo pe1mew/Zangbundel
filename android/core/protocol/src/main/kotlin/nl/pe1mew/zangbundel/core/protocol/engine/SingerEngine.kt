@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.engine
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
+import nl.pe1mew.zangbundel.core.model.hex
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
@@ -606,7 +609,7 @@ class SingerEngine(
                     }
                 }
                 is GattClient.Transfer.Failed -> if (t.code != ProtocolConstants.ERR_UNKNOWN_DOCUMENT) {
-                    failure = "doc $doc: " + (t.code?.let { "code 0x%02x ".format(it) } ?: "") + t.why
+                    failure = "doc $doc: " + (t.code?.let { "code 0x" + hex(it, 2) + " " } ?: "") + t.why
                 }
             }
             mutex.withLock { if (state !== before) queue.addAll(unheardDocuments()) }
@@ -652,7 +655,7 @@ class SingerEngine(
         /** 7.5 (v0.43): a hinted song no verified state has confirmed within this time is withdrawn. */
         const val HINT_CONFIRM_MS = 10_000L
 
-        private fun ByteArray.hex(): String = joinToString("") { "%02x".format(it) }
+        private fun ByteArray.hex(): String = toHexString2()
         private fun dvOf(dh: ByteArray): Int = ((dh[0].toInt() and 0xFF) shl 8) or (dh[1].toInt() and 0xFF)
     }
 }

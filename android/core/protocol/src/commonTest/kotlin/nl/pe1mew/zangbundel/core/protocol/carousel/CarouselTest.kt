@@ -45,7 +45,7 @@ class CarouselTest {
     }
 
     @Test
-    fun `a burst opens with the state's lead-in of distinct frames, then the rest three times`() {
+    fun `a burst opens with the state's lead-in of distinct frames - then the rest three times`() {
         val c = Carousel(gid16, 3, extended = false)
         c.publish(documents(seq = 1))
         repeat(1000) { for (lane in c.lanes) c.next(lane) }
@@ -76,7 +76,7 @@ class CarouselTest {
     }
 
     @Test
-    fun `a new state alone bursts only the state, its repair frames on the other sets`() {
+    fun `a new state alone bursts only the state - its repair frames on the other sets`() {
         val c = Carousel(gid16, 3, extended = true)
         c.publish(documents(seq = 1))
         c.publish(documents(seq = 2))                      // only seq changed
@@ -85,7 +85,7 @@ class CarouselTest {
     }
 
     @Test
-    fun `in the normal loop two large sets share the song, even and odd frames`() {
+    fun `in the normal loop two large sets share the song - even and odd frames`() {
         val c = Carousel(gid16, 3, extended = false)
         c.publish(documents())
         for (lane in c.lanes) c.take(lane, c.burstRemaining(lane))
@@ -170,7 +170,7 @@ class CarouselTest {
     }
 
     @Test
-    fun `delivery of a pushed 2 kB song, no loss`() {
+    fun `delivery of a pushed 2 kB song - no loss`() {
         val measured = listOf(deliveryMs(1, extended = true), deliveryMs(3, extended = false), deliveryMs(2, extended = false), deliveryMs(1, extended = false))
         println("no-loss delivery of state and song: $measured")
         // v0.34: on the legacy carrier the state's lead-in (135 frames) comes first; the song follows (v0.33: 5.7, 8.5 and 17 s).
@@ -178,7 +178,7 @@ class CarouselTest {
     }
 
     @Test
-    fun `delivery under loss as measured on the Huawei with Wi-Fi off, 40 percent reception`() {
+    fun `delivery under loss as measured on the Huawei with Wi-Fi off - 40 percent reception`() {
         val random = Random(20261025)
         fun median(sets: Int, ext: Boolean) = List(21) { deliveryMs(sets, ext, 0.4, random) }.sorted()[10]
         val legacy = median(3, ext = false)

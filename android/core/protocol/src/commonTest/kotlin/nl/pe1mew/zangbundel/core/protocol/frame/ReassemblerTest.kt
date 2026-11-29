@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.frame
 
+import nl.pe1mew.zangbundel.core.model.toHexString2
 import nl.pe1mew.zangbundel.core.protocol.frame.Reassembler.Result
 import kotlin.random.Random
 import kotlin.test.Test
@@ -31,7 +32,7 @@ class ReassemblerTest {
     }
 
     @Test
-    fun `any k distinct frames complete it, repair frames standing in for lost ones`() {
+    fun `any k distinct frames complete it - repair frames standing in for lost ones`() {
         val bytes = doc(2000)
         val frames = Framer.legacy(gid16, 3, 2, bytes)                 // k = 125, n = 256
         val random = Random(3)
@@ -60,7 +61,7 @@ class ReassemblerTest {
     }
 
     @Test
-    fun `frames of another gathering, carrier or document type are ignored`() {
+    fun `frames of another gathering - carrier or document type are ignored`() {
         val r = legacy()
         assertEquals(Result.Ignored, r.accept(Framer.legacy(0x1111, 3, 1, doc(10)).first()))
         assertEquals(Result.Ignored, r.accept(Framer.extended(gid16, 3, 1, doc(10)).first()))
@@ -70,7 +71,7 @@ class ReassemblerTest {
     }
 
     @Test
-    fun `songs ahead keep up to 64 versions, the oldest dropped first`() {
+    fun `songs ahead keep up to 64 versions - the oldest dropped first`() {
         val r = legacy()
         // 70 songs ahead of 40 bytes (3 source frames), each with only its first frame heard.
         for (i in 0 until 70) assertEquals(Result.Stored, r.accept(Framer.legacy(gid16, 9, 0x1000 + i, doc(40, i)).first()))
@@ -80,7 +81,7 @@ class ReassemblerTest {
     }
 
     @Test
-    fun `two versions per document are kept, the two seen most recently`() {
+    fun `two versions per document are kept - the two seen most recently`() {
         val r = legacy()
         // dv values are hash bytes, so their order means nothing: 0x9000 before 0x1000 before 0x5000.
         val a = Framer.legacy(gid16, 3, 0x9000, doc(40, 5))
@@ -205,13 +206,13 @@ class ReassemblerTest {
                 r.acceptRange(random.nextInt(0, 9), random.nextInt(0, 4), random.nextInt(-2, 300), random.nextBytes(random.nextInt(0, 64)), random.nextInt(-2, 5000))
                 r.missingRanges(random.nextInt(0, 9), random.nextInt(0, 4))
             } catch (e: Throwable) {
-                fail("${payload.joinToString("") { "%02x".format(it) }} threw ${e::class.simpleName}: ${e.message}")
+                fail("${payload.toHexString2()} threw ${e::class.simpleName}: ${e.message}")
             }
         }
     }
 
     @Test
-    fun `blocks are received, missed behind a later frame, or still to come`() {
+    fun `blocks are received - missed behind a later frame - or still to come`() {
         val r = legacy()
         val frames = Framer.legacy(gid16, 3, 1, doc(100))                 // k = 7, then 14 repair frames
         assertNull(r.blocks(3, 1))

@@ -1,45 +1,72 @@
 // SPDX-License-Identifier: Apache-2.0
 // core/protocol: CBOR codec, documents, frames, reassembly, carousel, state machines,
 // Transport and Crypto interfaces (design/ble-protocol.md). No Android, network, storage or crypto library.
+// Kotlin Multiplatform (architecture A-27): common code in src/main/kotlin, what the platform supplies in
+// src/jvmMain and src/appleMain. The JVM tests (src/test) and the fuzz targets (src/fuzz) stay on the JVM;
+// src/commonTest runs on every target.
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
     jvmToolchain(17)
-}
-
-dependencies {
-    api(project(":core:model"))
-    implementation(project(":core:songformat"))
-    implementation(libs.kotlinx.coroutines.core)
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(project(":core:testing")) // JvmSodiumCrypto, fake clock
+    jvm {
+        val main = compilations.getByName("main")
+        compilations.create("fuzz") {
+            associateWith(main)
+            defaultSourceSet {
+                kotlin.srcDir("src/fuzz/kotlin")
+                resources.srcDir("src/fuzz/resources")
+                dependencies {
+                    implementation(libs.jazzer.junit)
+                    implementation(project(":core:testing"))
+                    runtimeOnly(libs.junit.jupiter.engine)
+                    runtimeOnly(libs.junit.platform.launcher)
+                }
+            }
+        }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+    macosArm64()
+    applyDefaultHierarchyTemplate()
+    sourceSets {
+        commonMain {
+            kotlin.srcDir("src/main/kotlin")
+            dependencies {
+                api(project(":core:model"))
+                implementation(project(":core:songformat"))
+                implementation(libs.kotlinx.coroutines.core)
+            }
+        }
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
+        jvmTest {
+            kotlin.srcDir("src/test/kotlin")
+            dependencies {
+                implementation(libs.junit)
+                implementation(libs.kotlin.test.junit)
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(project(":core:testing")) // JvmSodiumCrypto, fake clock
+            }
+        }
+    }
 }
 
 // Fuzzing (test plan 3.4, architecture A-21, release check G-09): Jazzer targets in src/fuzz, on the JUnit 5
 // platform in their own source set so the JUnit 4 tests stay as they are. Without JAZZER_FUZZ=1 every target
 // runs its fixed and seed inputs (part of `check`); with JAZZER_FUZZ=1 Jazzer fuzzes one target per run,
 // chosen with --tests, for the budget set in -Pfuzz.seconds (scripts/fuzz.sh).
-val fuzz: SourceSet by sourceSets.creating {
-    compileClasspath += sourceSets.main.get().output
-    runtimeClasspath += sourceSets.main.get().output
-}
-configurations[fuzz.implementationConfigurationName].extendsFrom(configurations.implementation.get())
-configurations[fuzz.runtimeOnlyConfigurationName].extendsFrom(configurations.runtimeOnly.get())
-dependencies {
-    "fuzzImplementation"(libs.jazzer.junit)
-    "fuzzImplementation"(project(":core:testing"))
-    "fuzzRuntimeOnly"(libs.junit.jupiter.engine)
-    "fuzzRuntimeOnly"(libs.junit.platform.launcher)
-}
+val fuzzCompilation = kotlin.jvm().compilations.getByName("fuzz")
 val fuzzTest by tasks.registering(Test::class) {
     description = "Runs the Jazzer targets; fuzzes when JAZZER_FUZZ=1."
     group = "verification"
-    testClassesDirs = fuzz.output.classesDirs
-    classpath = fuzz.runtimeClasspath
+    testClassesDirs = fuzzCompilation.output.classesDirs
+    classpath = fuzzCompilation.output.allOutputs + fuzzCompilation.runtimeDependencyFiles + kotlin.jvm().compilations.getByName("main").output.allOutputs
     useJUnitPlatform()
     (project.findProperty("fuzz.seconds") as String?)?.let { systemProperty("jazzer.max_duration", it + "s") }
     environment("JAZZER_FUZZ", System.getenv("JAZZER_FUZZ") ?: "")

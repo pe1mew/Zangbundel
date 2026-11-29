@@ -135,7 +135,7 @@ class StateBody(
             7L to title?.cbor(),
             8L to pos?.cbor(),
             9L to singers?.cbor(),
-            10L to CborMap(docs.toSortedMap().map { (doc, e) -> CborInt(doc.toLong()) to e.toCbor() }),
+            10L to CborMap(docs.entries.sortedBy { it.key }.map { (doc, e) -> CborInt(doc.toLong()) to e.toCbor() }),
             11L to rseq.cbor(),
             12L to dlg.takeIf { it.isNotEmpty() }?.let { list -> CborArray(list.map { CborBytes(it) }) },
             13L to pt?.cbor(),

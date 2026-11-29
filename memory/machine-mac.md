@@ -31,4 +31,4 @@
 - **bash is 3.2** (`/bin/bash`), zsh is the login shell. A script that works in Git Bash can fail here: `scripts/fuzz.sh` did (`${var//:/\/}` keeps the backslash in 3.2), fixed 2026-11-28.
 - **`python3` is Xcode's 3.9**, with no extra packages.
 - **Scratch work:** a clone or a copy of the tree in a scratch folder builds fine (the corpus and `.gitattributes` keep bytes exact); `core.autocrlf` is not an issue here.
-- **`verification-metadata.xml`** regenerated here records the macOS variants (`aapt2 …-osx`, `kotlin-native-prebuilt …-macos-aarch64`); the Linux and Windows entries are kept by hand (`android/README.md`). When regenerating, add `:core:model:compileKotlinIosArm64 :core:songformat:compileKotlinIosArm64` to the tasks.
+- **`verification-metadata.xml`** regenerated here records the macOS variants (`aapt2 …-osx`, `kotlin-native-prebuilt …-macos-aarch64`); the Linux and Windows entries are kept by hand (`android/README.md`). When regenerating, add `:core:model:compileKotlinIosArm64 :core:songformat:compileKotlinIosArm64 :core:protocol:compileKotlinIosArm64` to the tasks.

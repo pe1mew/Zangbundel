@@ -181,6 +181,8 @@
 **Again 2026-10-26**, the day after logging it (`LibraryRepositoryTest`): a list after a colon reads naturally in a test name, so the habit wins; one more recurrence and this goes to the memory index.
 **Again 2026-10-26** with a `.` in a protocol test name. Fourth time: promoted with the heredoc rule to the auto-loaded user memory.
 
+**Kotlin/Native adds ',' and '(' ')' (2026-11-29)**: a test in `src/commonTest` of a multiplatform module also compiles for iOS and macOS, where a comma or parentheses in a backtick name is "Name contains illegal characters". 30 names in `core/protocol` changed when twelve test classes moved there (a comma became " -"). In `src/commonTest`, use a dash or "and".
+
 ### Tapping a remembered coordinate after the screen changed (2026-10-25) [x4]
 **Problem**: After a button was added to the two-phone test, a tap meant for *Stoppen* on the S23 hit the new *Extended set onderzoeken* and started a probe that advertised for a minute.
 **Root cause**: The tap reused coordinates read before the layout changed.
