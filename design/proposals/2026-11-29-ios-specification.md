@@ -4,7 +4,7 @@
 |---|---|
 | Proposal | Fill the specification gaps that `design/proposals/2026-11-28-ios-preparation.md` section 5 lists, before any CoreBluetooth code is written: what an iPhone can and cannot do in a gathering, the requirements and decisions that follow, and what must be measured on a real iPhone first. |
 | Date | 2026-11-29 |
-| Status | **Proposed.** Nothing in the FRD, the protocol, the GUI design or the architecture is changed by this document. The assessment has its entry (SP-46), because that must exist before the design; `docs/IOS-RUNBOOK.md` exists as a draft. |
+| Status | **Proposed; decision 1 (the probe) approved by the owner on 2026-11-29 ("Approve the probe") and built, not yet measured.** Nothing in the FRD, the protocol, the GUI design or the architecture is changed by this document. The assessment has its entry (SP-46), because that must exist before the design; `docs/IOS-RUNBOOK.md` exists as a draft. |
 | Asked by | The owner, 2026-11-29: "Start the specification pass". |
 | Affects | `design/functional-requirements.md` (2.4, 3, 6, 7, 8.5, 17, 18), `design/ble-protocol.md` (6.3, 7.8, 15.2, open questions), `design/guiDesign.md` (D-24, D-76, new decisions), `design/architecture.md` (new decisions after A-29, section 8), `design/test-plan.md` (device and field tests), `design/security-privacy-assessment.md` (SP-46 and later entries), `docs/IOS-RUNBOOK.md`, `docs/privacy-policy.md`, the join page under `docs/j/` |
 | Requirements | FRD section 1.2 and 2.4 (iOS later, same functions, interoperable over BLE); FR-BLE-01, FR-BLE-02, FR-BLE-08; FR-GEN-05; FR-GATH-15; FR-DIST-01; NFR-PORT-01; constraints 3 and 11 |
@@ -148,7 +148,7 @@ Recommended: A. The form of the dependency needs its own look at the free-softwa
 
 ## 8. Decisions for the owner
 
-1. **Approve the probe** (section 3) as the next piece of work, under SP-46's conditions. Recommended: yes.
+1. **Approve the probe** (section 3) as the next piece of work, under SP-46's conditions. Recommended: yes. *Approved 2026-11-29.*
 2. **May an iPhone lead at all in phase 1?** It can only lead in degraded mode, in front, with the screen on, and possibly while showing its owner's name to singers (SP-46). Recommended: decide after the probe; build the singer first either way.
 3. **The transport in Kotlin (A) or Swift (B).** Recommended: A.
 4. **libsodium on iOS (A) or CryptoKit with own code (B).** Recommended: A, with the form of the dependency proposed separately.
