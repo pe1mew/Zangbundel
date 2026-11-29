@@ -102,7 +102,8 @@ Zangbundel/
 ├── README.md, changelog.md, contributing.md, code_of_conduct.md, license.md, LICENSE, NOTICE
 ├── .gitattributes                ← LF for scripts; conformance vectors byte-exact (-text)
 ├── .github/workflows/android.yml ← CI: design check, unit tests, lint, unsigned release APK
-└── android/                      ← the Gradle project: core/{model,songformat,protocol,testing}, platform/{ble,crypto,storage,net}, app
+├── ios/                          ← the iOS app's Xcode project (A-29, `ios/README.md`)
+└── android/                      ← the Gradle project: core/{model,songformat,protocol,testing,framework}, platform/{ble,crypto,storage,net}, app
 ```
 
 Dependency order among the specs: FRD → protocol → song format → GUI design. Change upstream first. The song library itself lives in a separate repository, `github.com/pe1mew/Zangbundel-bibliotheek`, with the validator and release tool that implement song-format sections 11 to 13.

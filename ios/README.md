@@ -1,0 +1,36 @@
+# Zangbundel for iOS
+
+The iOS app (architecture A-27 and A-29). So far it is a **development shell**: one screen that runs the conformance corpus through the shared Kotlin core on the device and shows, per folder, how many vectors ran and what differed. No Bluetooth, storage, network or permission yet.
+
+## What is here
+
+| Path | Content |
+|---|---|
+| `Zangbundel.xcodeproj` | One target, `Zangbundel`. Its first build phase runs Gradle in `../android` to build `ZangbundelCore.framework` from `core/framework`. |
+| `Zangbundel/` | The Swift sources. Xcode follows the folder: a new file needs no change to the project. |
+| `Config.xcconfig` | Build settings shared by every machine. It includes `Local.xcconfig` when that exists. |
+| `Local.xcconfig` | Yours, ignored by git: the signing team. Never commit it. |
+
+The corpus itself is not copied here: the project refers to `../android/core/testing/src/main/resources/conformance`.
+
+## Build and run
+
+Needs a Mac with Xcode, and what `android/README.md` asks for (JDK 17, the Android SDK in `android/local.properties`), because Gradle configures the whole project to build the framework.
+
+In the simulator, from this folder:
+
+```bash
+xcodebuild -project Zangbundel.xcodeproj -scheme Zangbundel -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build build
+xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/Zangbundel.app
+xcrun simctl launch --console-pty booted nl.pe1mew.zangbundel.app.debug
+```
+
+The last command prints one line per folder and ends with `conformance IOS/ARM64: PASS, <n> vectors`.
+
+On an iPhone, with a free Apple ID in Xcode (Settings → Accounts):
+
+1. Create `Local.xcconfig` with one line, `DEVELOPMENT_TEAM = <your team id>`, or pick the team in Xcode under *Signing & Capabilities* and move the line Xcode writes into `Local.xcconfig` before staging.
+2. Choose the iPhone as destination and run. The first time, the phone asks to trust the developer under *Settings → General → VPN & Device Management*, and Developer Mode must be on.
+3. A build signed with a free Apple ID runs for seven days.
+
+Debug builds have the bundle identifier `nl.pe1mew.zangbundel.app.debug`; the identifier for the App Store is not claimed by them.

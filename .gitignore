@@ -34,3 +34,10 @@ Thumbs.db
 
 # Python bytecode of the scripts (scripts/test-check-translation.py imports check-translation.py).
 __pycache__/
+
+# iOS: Xcode's build output and per-user state; the signing team of the Apple ID in Xcode (ios/Config.xcconfig).
+ios/build/
+ios/DerivedData/
+ios/Local.xcconfig
+xcuserdata/
+*.xcuserstate
