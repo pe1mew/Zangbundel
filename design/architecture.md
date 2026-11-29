@@ -4,7 +4,7 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.33 (draft) |
+| Document version | 0.34 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
@@ -45,6 +45,7 @@
 | 0.31 | 2026-11-29 | A-28 added, extending A-27: `core/protocol` is converted; a lock of our own (`expect class Lock`) instead of the coroutine `Mutex`, confirmed by the owner; the shared helpers in `core/model`'s `Portable.kt`; twelve protocol test classes run on every platform. Section 4 and section 8 say so. Assessment v0.36 (SP-44). |
 | 0.32 | 2026-11-29 | Q6 closed: with all three core modules converted, CI on Linux, `./gradlew check` on the Windows PC and F-Droid's build container build and verify unchanged, the container fetches no Kotlin/Native compiler, and its APK equals CI's and the Mac's (`design/test-results/2026-11-29-multiplatform-protocol.md`). No decision changes. |
 | 0.33 | 2026-11-29 | A-29 proposed and built as the working assumption: the iOS app in `ios/`, linking the core as `ZangbundelCore.framework` from the new module `core/framework`; a development shell that runs the conformance corpus on the device. Section 4 shows both. Assessment v0.37 (SP-45). |
+| 0.34 | 2026-11-29 | A-29 decided by the owner as proposed ("Accept A-29"), after the shell passed the corpus in the simulator, on the iPhone XR and on CI. No change to its content. |
 
 ---
 
@@ -205,7 +206,7 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 *Why:* the same as A-27; the lock is the one place where following the earlier decision to the letter would have changed how the Android app runs. *Open:* `core/testing` and with it the engine and simulation tests are not multiplatform, so the protocol engines have not run natively against a transport; that comes with the iOS BLE work.
 
-**A-29 — The iOS app lives in `ios/` and links the core as one framework, built by Gradle from `core/framework`.** *Proposed 2026-11-29, built as the working assumption after the owner asked for the iOS shell; the owner decides.* Extends A-27 and A-04.
+**A-29 — The iOS app lives in `ios/` and links the core as one framework, built by Gradle from `core/framework`.** *Decided 2026-11-29 (owner): "Accept A-29". Proposed the same day and built as the working assumption after the owner asked for the iOS shell.* Extends A-27 and A-04.
 
 - **`ios/`.** An Xcode project beside `android/`: `ios/Zangbundel.xcodeproj` with one target, the SwiftUI app, its sources in `ios/Zangbundel/` (a folder Xcode follows, so a new file needs no project change). Swift, minimum iOS 17 (A-27), iPhone only, no third-party package. What is personal to a machine (the signing team of the Apple ID in Xcode) is in `ios/Local.xcconfig`, which git ignores; nothing of signing is in the repository.
 - **One framework.** `android/core/framework` is a Kotlin Multiplatform module with the Apple targets `iosArm64` and `iosSimulatorArm64` only. It produces `ZangbundelCore.framework`, static, exporting `core/model`, `core/songformat` and `core/protocol`. It holds no logic of the core. A build phase of the Xcode target runs `./gradlew :core:framework:embedAndSignAppleFrameworkForXcode`, so Xcode always links the core as the repository has it. Nothing of this module is in the Android app: no Android module depends on it, and the release APK is byte for byte what it was.
