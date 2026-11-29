@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **iOS specification pass, proposed** (`design/proposals/2026-11-29-ios-specification.md`, 2026-11-29): what an iPhone can and cannot do as singer and as leader, sorted into known, to measure and to decide; a radio probe on the iPhone XR before the design; proposed requirement texts for the FRD; the three technical choices (transport, crypto binding, storage); seven decisions for the owner. Two risks found on paper: encoding B's local name probably does not fit in an iPhone's advertisement (ble-protocol 6.3), and a phone's Device Name may show its user's name to connected phones. The FRD, protocol, GUI design and architecture are not changed. Assessment v0.38 has SP-46 (Bluetooth on an iPhone, Medium, open). `docs/IOS-RUNBOOK.md` is new, a draft.
+- Issue 11 on GitHub: a phone with one advertising instance is offered to lead and then cannot start (the Huawei of the 0.5.2 device tests), with the questions for the owner.
 - The iOS shell in F-Droid's build container (2026-11-29, on the Windows PC): the container test passes on the branch `ios-shell`, as the owner reported, so the scanner accepts the tree with `ios/` in it; the APK's hash and the commit were not recorded.
 - The iOS shell on the Windows PC (2026-11-29): `./gradlew check` passes on the branch `ios-shell`, as the owner reported; recorded in the test record with what is not known (the commit, the task counts).
 - Architecture v0.34: A-29 (the iOS app in `ios/`, one static framework from `core/framework`, the `.debug` bundle identifier, the corpus check as a shared source folder) decided by the owner as proposed, 2026-11-29.
