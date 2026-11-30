@@ -13,8 +13,7 @@ import nl.pe1mew.zangbundel.core.protocol.withLock
  * At most [cap] items are held; beyond that the oldest goes, so a refused singer that stays in the
  * dialog cannot fill the memory with songs it will never see.
  *
- * The iOS app uses this class. The Android app has had the same rule in a class of its own since SP-43
- * (`app/gathering/Admission.kt`) and can take this one instead.
+ * Both apps use this class: the Android app in `Gathering`, the iOS app in `SingerSession`.
  */
 class Admission<T>(admitted: Boolean, private val cap: Int = HELD_MAX) {
     private val lock = Lock()

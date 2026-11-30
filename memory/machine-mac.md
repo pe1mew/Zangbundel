@@ -18,12 +18,13 @@
 | Hardware, OS | Apple M1, 16 GB, macOS 27.2.1 (arm64) |
 | Xcode | 27.2 in `/Applications/Xcode.app`; simulators iPhone 17, 17e, Air, 18 Pro, 18 Pro Max |
 | JDK 17 | Eclipse Temurin 17.0.21.1 in `~/Library/Java/JavaVirtualMachines/` (found by `/usr/libexec/java_home -v 17`) |
-| Android SDK | `~/Library/Android/sdk`: command-line tools 23.0, platform 36, build-tools 36.0.0, platform-tools; `android/local.properties` points at it |
+| Android SDK | `~/Library/Android/sdk`: command-line tools 23.0, platform 36, build-tools 34.0.0, 35.0.0 and 36.0.0, platform-tools; `android/local.properties` points at it |
 | Shell profile | `~/.zshrc` sets `JAVA_HOME`, `ANDROID_HOME` and the `PATH`; a shell started without it needs both set in the command |
 | Kotlin/Native | Downloaded by Gradle on first use into `~/.konan` (about 1.7 GB) |
 | Test iPhone | The owner's iPhone XR, iOS 18.7.7 (its last major version); `xcrun devicectl list devices` shows it when connected |
 | GitHub CLI | `gh` 2.106.0 in `~/.local/bin` (on the `PATH` through `~/.zshrc`), installed 2026-11-28 from the official release; the owner signs in with `gh auth login` |
 | Not installed | Homebrew, Docker (so no F-Droid container test here; the F-Droid image is for Intel Linux and would run emulated), a packet capture tool |
+- **Android build-tools 34.0.0** are installed beside 35.0.0 and 36.0.0 (2026-11-30, the owner's permission), for `~/Library/Android/sdk/build-tools/34.0.0/apksigner` (release check G-08; the records name that version). It runs `java` from the `PATH`, which on this Mac means setting `JAVA_HOME`.
 - **The framework's global skills** (agent-ready-projects) are in `~/.claude/skills/`: `curate`, `audit-context`, `update-drift`, `review-changes`, installed 2026-11-30 from tag v1.56.0 with the framework's own `scripts/install-global-skills.sh` out of a clone of that tag (the clone was in a scratch folder and is gone; there is no lasting clone of the framework on this Mac). To refresh or check: clone `github.com/ducroq/agent-ready-projects` at the wanted tag and run that script, with `--check` to compare only. That script also installs `savepoint`, which this project declined (changelog, 2026-11-30): remove `~/.claude/skills/savepoint` after each run; `--check` then reports it as missing, which is expected. Without a local clone the skills fetch their helper scripts from the framework's `master` branch with `curl`; read such a script before running it.
 
 ## Things that differ from the Windows PC

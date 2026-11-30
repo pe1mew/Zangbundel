@@ -36,6 +36,7 @@ import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.beacon.BeaconCodec
 import nl.pe1mew.zangbundel.core.protocol.beacon.Fingerprint
 import nl.pe1mew.zangbundel.core.protocol.beacon.JoinLink
+import nl.pe1mew.zangbundel.core.protocol.engine.Admission
 import nl.pe1mew.zangbundel.core.protocol.engine.LeaderSession
 import nl.pe1mew.zangbundel.core.protocol.engine.ResumeRecord
 import nl.pe1mew.zangbundel.core.protocol.engine.SingerEngine

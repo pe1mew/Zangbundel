@@ -30,7 +30,7 @@ When it was found no machine test could show it: the tests of `SingerEngine` wer
 - A backup of the iPhone, to see the name is not in it.
 - The Windows PC, the F-Droid container.
 - After the starts above the S9 counted 2 singers for one iPhone: each start from the Mac kills the running copy, and a killed app stays counted by design (`design/test-results/2026-11-29-ios-leave.md`).
-- The Android app still has its own copy of `Admission`; it can take the shared one.
+- The Android app still had its own copy of `Admission`; it takes the shared one since 2026-11-30 (changelog).
 
 ## CI and `main` (2026-11-30)
 

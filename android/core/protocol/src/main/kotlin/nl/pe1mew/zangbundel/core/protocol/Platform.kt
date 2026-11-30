@@ -2,8 +2,8 @@
 package nl.pe1mew.zangbundel.core.protocol
 
 /*
- * The platform seam of core/protocol (architecture A-27), with `payload/PlatformDeflate.kt`: a lock for the one
- * class other threads call into, and raw DEFLATE. Java gives them in src/jvmMain, Foundation and zlib in
+ * The platform seam of core/protocol (architecture A-27), with `payload/PlatformDeflate.kt`: a lock for the
+ * classes other threads call into (`LeaderGattService`, `Admission`), and raw DEFLATE. Java gives them in src/jvmMain, Foundation and zlib in
  * src/appleMain. Everything else is common Kotlin, with core/model's `Portable.kt` for what Java used to give.
  */
 
