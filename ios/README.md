@@ -1,6 +1,6 @@
 # Zangbundel for iOS
 
-The iOS app (architecture A-27, A-29 to A-31). A singer can find campfires nearby, join an open one and read the song the leader sends; the protocol, the Bluetooth transport and the cryptography are the shared Kotlin core. Not built yet: a campfire with a join code, the display name, requests, libraries, leading. Debug builds also have a *Test* menu with the conformance corpus and the radio probe. The texts on screen are Dutch placeholders until the iOS strings are taken from the Android ones.
+The iOS app (architecture A-27, A-29 to A-32). A singer can find campfires nearby, join one, with its join code when it has one, give the leader a name (*Je naam*, kept in a file that stays out of backups) and read the song the leader sends; the protocol, the Bluetooth transport and the cryptography are the shared Kotlin core. Not built yet: joining from a QR code, requests, libraries, leading. Debug builds also have a *Test* menu with the conformance corpus and the radio probe. The texts on screen are Dutch placeholders until the iOS strings are taken from the Android ones.
 
 ## What is here
 

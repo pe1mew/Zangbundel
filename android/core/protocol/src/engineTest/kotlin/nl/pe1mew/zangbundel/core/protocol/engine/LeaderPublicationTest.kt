@@ -13,7 +13,8 @@ import nl.pe1mew.zangbundel.core.protocol.payload.Deflate
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
 import nl.pe1mew.zangbundel.core.protocol.payload.SetlistDocument
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
+import nl.pe1mew.zangbundel.core.protocol.testSongFile
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -26,12 +27,12 @@ import kotlin.test.assertTrue
 /** Real songs and setlists through [LeaderSession] to a [SingerEngine] (ble-protocol 9.5, 10.5, 10.10). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LeaderPublicationTest {
-    private val crypto = JvmSodiumCrypto()
-    private val file = javaClass.classLoader.getResourceAsStream("conformance/songs/vuur-in-de-nacht.cho")!!.use { it.readBytes() }
+    private val crypto = testCrypto()
+    private val file = testSongFile("vuur-in-de-nacht")
     private val ref = SongRef(LibraryId("zangbundel-voorbeeld"), SongId("vuur-in-de-nacht"), ContentHash(crypto.sha256(file).copyOf(ContentHash.SIZE)))
 
     @Test
-    fun `a gathering starts empty, then carries the song and the setlist as sung so far, and ends`() = runTest {
+    fun `a gathering starts empty - then carries the song and the setlist as sung so far - and ends`() = runTest {
         val air = SimulatedAir(backgroundScope)
         val clock = { testScheduler.currentTime }
         val leader = LeaderSession(SimulatedTransport(air), crypto, backgroundScope, clock, "Kampvuur", random = Random(3))

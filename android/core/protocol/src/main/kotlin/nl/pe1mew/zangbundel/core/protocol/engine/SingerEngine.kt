@@ -404,7 +404,8 @@ class SingerEngine(
         s.body.docs[DocumentType.SONG]?.let { earlierDone += it.dh.hex() }
         earlierSongs()
         // Documents completed before the manifest that lists them.
-        val waiting = pendingDocs.entries.toList()
+        // Copied out as pairs: an entry of the map may not be read once the map is cleared (Kotlin/Native throws).
+        val waiting = pendingDocs.map { (k, v) -> k to v }
         pendingDocs.clear()
         waiting.forEach { (k, v) -> completed(Reassembler.Result.Complete(k.first, k.second, v), viaRepair) }
     }

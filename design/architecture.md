@@ -4,7 +4,7 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.36 (draft) |
+| Document version | 0.38 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
@@ -48,6 +48,8 @@
 | 0.34 | 2026-11-29 | A-29 decided by the owner as proposed ("Accept A-29"), after the shell passed the corpus in the simulator, on the iPhone XR and on CI. No change to its content. |
 | 0.35 | 2026-11-29 | A-30 and A-31 added, the owner's decisions of the same day: on an iPhone the transport is Kotlin in the new module `platform/apple`, crypto is libsodium through a binding from Maven Central, and an iPhone may lead in phase 1. The singer's half is built and runs on the iPhone XR against an Android leader. Section 4 and section 8 say so. Assessment v0.42 (SP-48). |
 | 0.36 | 2026-11-29 | A-31: the binding accepted by the owner ("Accept the binding"). No change to its content. |
+| 0.37 | 2026-11-29 | A-32, accepted by the owner the same day ("Accept A-32"): on an iPhone the singer's name is a file in the app's own folder that is kept out of backups, and the join code is stored nowhere (assessment SP-49). Section 6 gets the iOS row. A-10 to A-12 are unchanged. |
+| 0.38 | 2026-11-29 | A-28's open point closed: the engine and simulation tests of `core/protocol` also run natively, from `src/engineTest`, with the simulated radio compiled from `core/testing`'s source and the crypto of `platform/apple`. `core/testing` stays a JVM module. No decision changed. |
 
 ---
 
@@ -206,7 +208,7 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 - **Shared helpers moved to `core/model`.** What Java gave both modules and common Kotlin does not is in `core/model`'s `Portable.kt`, public: strict UTF-8 decoding, UTF-8 encoding as Java's, hex, code point counts, base64 and base64url as Java reads and writes them, and a growing byte buffer (`ByteSink`, for `ByteArrayOutputStream`). `core/songformat` uses them from there. `core/protocol` also has a bit set of its own (`frame/Bits`, for `java.util.BitSet`).
 - **Tests on every platform.** The twelve test classes of `core/protocol` that need nothing from the JVM moved from `src/test` to `src/commonTest` and now run on the JVM, on macOS and in the iOS simulator: constants, fingerprint, carousel, CBOR, the leader and singer machines, Reed-Solomon, frames, the reassembler, the transfer stream and DEFLATE. Kotlin/Native refuses a comma or parentheses in a test name, so 30 names changed (a comma became a dash). The engine, GATT service, payload and beacon tests stay on the JVM: they use `core/testing` (libsodium through lazysodium-java, the simulated air), which is a JVM module.
 
-*Why:* the same as A-27; the lock is the one place where following the earlier decision to the letter would have changed how the Android app runs. *Open:* `core/testing` and with it the engine and simulation tests are not multiplatform, so the protocol engines have not run natively against a transport; that comes with the iOS BLE work.
+*Why:* the same as A-27; the lock is the one place where following the earlier decision to the letter would have changed how the Android app runs. *Open:* `core/testing` and with it the engine and simulation tests are not multiplatform, so the protocol engines have not run natively against a transport; that comes with the iOS BLE work. *(Closed 2026-11-29, v0.38:)* the seven test classes that run a leader and singers on the simulated radio are in `core/protocol/src/engineTest`, compiled into the JVM tests and into the Apple tests. `core/testing` stays a JVM module, because the Android modules and the fuzz targets use it as one; its simulated radio and fake clock are plain Kotlin in `core/testing/src/simulation`, which the Apple tests of `core/protocol` compile from source, the way the corpus check is shared (A-29). The Apple tests take their crypto from `platform/apple`, a test dependency only. What the tests need from the platform is two functions, `testCrypto()` and `testSongFile()`; natively the song file is one written in the test, as a native test has no resources to read the corpus from.
 
 **A-29 — The iOS app lives in `ios/` and links the core as one framework, built by Gradle from `core/framework`.** *Decided 2026-11-29 (owner): "Accept A-29". Proposed the same day and built as the working assumption after the owner asked for the iOS shell.* Extends A-27 and A-04.
 
@@ -236,6 +238,16 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 - **Held to the Android side by tests** that run on macOS and in the iOS simulator: RFC 8032's test signature, and a signature, a sealed box and a hash made by lazysodium on the JVM, each of which must verify or open here; changed or wrong-sized input is refused without an exception reaching the caller.
 
 *Why:* the same C library on both platforms means a signature or a sealed box is judged the same on both, also where it is malformed; CryptoKit has no sealed box, so that would have been cryptography written by hand. A binding from Maven Central keeps the dependency rule as it is, where a Swift package would have needed a second way of pinning. *Cost of changing later:* small; the binding is behind one class.
+
+**A-32 — On an iPhone the singer's name is a file the app keeps out of backups; the join code is kept nowhere.** *Decided 2026-11-29 (owner): "Accept A-32", after the alternatives were set out (the preferences, the keychain, iCloud, no storage); written with the first code that stores anything on an iPhone (assessment SP-49).* Extends A-29; the storage of A-10 to A-12 stays Android's.
+
+- **The name** (FR-SING-01) is one UTF-8 file, `Application Support/private/singer-name.txt` in the app's own container. The folder is marked as excluded from backups, so its contents go to neither iCloud nor a computer, and the file is written with data protection (readable once the phone has been unlocked after it was switched on). An empty name removes the file.
+- **Not the preferences** (`UserDefaults`): iOS copies those into every backup and offers no way to leave one value out. **Not the keychain:** an entry there outlives the removal of the app. **Not iCloud.** On Android the same setting is in app-private storage with backups switched off (section 6), and this is the nearest iOS has to that.
+- **The join code** is typed for each campfire, held by the singer's session in memory and gone with it. It is not remembered for the next time.
+- **Where the code is.** Swift reads and writes the file (`SingerSettings`); what a name may be, one line, no control characters, 24 characters, is decided in the shared core (`SingerSession.cleanName`), so both platforms send the same.
+- **When the iOS app gets more settings** they go in the same folder, and *Alle gegevens verwijderen* (FR-DATA-07) removes the folder.
+
+*Why:* a first name of a child is the one piece of personal data the app keeps, and the usual iOS place for a setting would put it in backups that leave the phone. A file costs a few lines more than a preference and keeps the promise the Android app already makes.
 
 ---
 
@@ -339,6 +351,8 @@ The leader persists a resume record in `noBackupFilesDir/gathering/resume.cbor` 
 | Running gathering: received documents and songs, setlist copy, requests, singer table, tokens, keys | memory, plus `noBackupFilesDir/gathering/` | end of gathering, leave, timeout, or the startup sweep (FR-DATA-01, FR-DATA-06, FR-DATA-08) | never |
 | Leader resume record (AES-GCM, Keystore key) | `noBackupFilesDir/gathering/resume.cbor` | end of gathering or the resume window (5.4) | never |
 | APK copy for sharing, exports for the share sheet | `cacheDir/share/` | deleted when the share sheet returns and at every start | never |
+
+| **iOS** (A-32): the singer's display name | file `Application Support/private/singer-name.txt`, folder excluded from backups | emptying the field; removing the app. The iOS app has no "remove all data" yet | never |
 
 "Remove all data" (FR-DATA-07) deletes the database, the library files, the settings, the gathering directory and the cache, and returns the app to its first-use state.
 

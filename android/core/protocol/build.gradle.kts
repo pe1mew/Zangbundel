@@ -3,7 +3,9 @@
 // Transport and Crypto interfaces (design/ble-protocol.md). No Android, network, storage or crypto library.
 // Kotlin Multiplatform (architecture A-27): common code in src/main/kotlin, what the platform supplies in
 // src/jvmMain and src/appleMain. The JVM tests (src/test) and the fuzz targets (src/fuzz) stay on the JVM;
-// src/commonTest runs on every target.
+// src/commonTest runs on every target. src/engineTest holds the tests that run a leader and singers on the
+// simulated radio: compiled into the JVM tests and into the Apple tests, where they run the engines as the
+// iPhone does, with the simulation from core/testing's source and the crypto of platform/apple.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
@@ -47,11 +49,19 @@ kotlin {
         }
         jvmTest {
             kotlin.srcDir("src/test/kotlin")
+            kotlin.srcDir("src/engineTest/kotlin")
             dependencies {
                 implementation(libs.junit)
                 implementation(libs.kotlin.test.junit)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(project(":core:testing")) // JvmSodiumCrypto, fake clock
+            }
+        }
+        appleTest {
+            kotlin.srcDir("src/engineTest/kotlin")
+            kotlin.srcDir("../testing/src/simulation/kotlin") // core/testing is a JVM module; its simulation is plain Kotlin
+            dependencies {
+                implementation(project(":platform:apple")) // AppleCrypto; a test dependency only, so no cycle
             }
         }
     }
