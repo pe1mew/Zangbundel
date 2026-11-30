@@ -14,7 +14,8 @@ import nl.pe1mew.zangbundel.core.model.SongId
 import nl.pe1mew.zangbundel.core.model.SongRef
 import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
+import nl.pe1mew.zangbundel.core.protocol.testSongFile
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -31,10 +32,10 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EndLingerTest {
-    private val crypto = JvmSodiumCrypto()
+    private val crypto = testCrypto()
 
     private fun song(name: String): Pair<SongRef, ByteArray> {
-        val file = javaClass.classLoader.getResourceAsStream("conformance/songs/$name.cho")!!.use { it.readBytes() }
+        val file = testSongFile(name)
         return SongRef(LibraryId("zangbundel-voorbeeld"), SongId(name), ContentHash(crypto.sha256(file).copyOf(ContentHash.SIZE))) to file
     }
 

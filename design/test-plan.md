@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.26 (draft) |
+| Document version | 0.27 (draft) |
 | Date | 2026-11-29 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.33, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.26, `design/architecture.md` v0.38, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -38,6 +38,7 @@
 | 0.24 | 2026-11-28 | Depends on architecture v0.30 (A-27, the multiplatform core). 3.1: `src/commonTest` runs on every target, natively on a Mac; `PlatformEqualityTest` and `DifferentialTest`. 3.2: `CorpusTest` runs the corpus through common code on every target. |
 | 0.25 | 2026-11-29 | Depends on architecture v0.31 (A-28). 3.1: twelve test classes of `core/protocol` run on every target from `src/commonTest`; the rule for test names there. |
 | 0.26 | 2026-11-29 | Depends on architecture v0.33 (A-29). 3.2: the corpus check is one source folder that also runs in the iOS app, on the simulator and on a phone. |
+| 0.27 | 2026-11-29 | Depends on architecture v0.38. 3.1 and 3.3: the engine and simulation tests of `core/protocol` are in `src/engineTest` and run on the JVM and natively, after an iPhone stopped on a fault the JVM does not show (`design/test-results/2026-11-29-ios-name-code.md`); the rule for test names covers that folder. |
 
 ---
 
@@ -94,7 +95,7 @@ Simulation scenarios are **S-nn**, field scenarios **F-nn**, device smoke tests 
 
 ### 3.1 Unit tests
 
-Every core module has unit tests next to it (`core/*/src/test`). A multiplatform core module (architecture A-27) also has `src/commonTest`, which runs on the JVM and, on a Mac, natively on macOS and in the iOS simulator as part of `check`; on Linux and Windows the Apple targets are skipped. In `core/protocol` the test classes that need nothing from the JVM are in `src/commonTest` (constants, fingerprint, carousel, CBOR, the leader and singer machines, Reed-Solomon, frames, reassembler, transfer stream, DEFLATE); those that use `core/testing` stay in `src/test`. **A test name in `src/commonTest` carries no comma and no parentheses:** Kotlin/Native refuses them, as the JVM refuses `:`, `;` and `.`. Time-dependent logic (repair timers, backoff, loss of contact, resume window, helper-code validity) runs with the fake clock from `core/testing`; no test sleeps. Areas covered at minimum:
+Every core module has unit tests next to it (`core/*/src/test`). A multiplatform core module (architecture A-27) also has `src/commonTest`, which runs on the JVM and, on a Mac, natively on macOS and in the iOS simulator as part of `check`; on Linux and Windows the Apple targets are skipped. In `core/protocol` the test classes that need nothing from the JVM are in `src/commonTest` (constants, fingerprint, carousel, CBOR, the leader and singer machines, Reed-Solomon, frames, reassembler, transfer stream, DEFLATE); those that run a leader and singers on the simulated radio are in `src/engineTest`, compiled into the JVM tests and into the Apple tests (architecture v0.38), so the engines run natively as on an iPhone, with the crypto the iPhone app uses; the rest of what uses `core/testing` stays in `src/test`. **A test name in `src/commonTest` or `src/engineTest` carries no comma and no parentheses:** Kotlin/Native refuses them, as the JVM refuses `:`, `;` and `.`. Time-dependent logic (repair timers, backoff, loss of contact, resume window, helper-code validity) runs with the fake clock from `core/testing`; no test sleeps. Areas covered at minimum:
 
 - **Song format:** parsing, canonicalisation and hash, the line list, library-file checks, and setlist parsing and resolution. Each S-, W-, L-, A- and SL-code of song-format section 11 has at least one test that triggers it.
 - **Platform equality (multiplatform modules):** `PlatformEqualityTest` holds every platform to the values the JVM gave for normalisation, case folding, the regular expressions the parsers use, UTF-8 in both directions, SHA-256, CRC-32 and inflating; `DifferentialTest` (JVM) holds the code written out in common Kotlin (date-times, base64, UTF-8 encoding, code point counts) against the Java calls it replaced, on generated input. Pass: no difference. A new platform call or written-out replacement gets its lines in both.
@@ -131,7 +132,7 @@ A disagreement is a bug in one of them or in the spec, and is fixed before eithe
 
 ### 3.3 Protocol simulation
 
-The simulated transport of ble-protocol section 15.3 runs a leader and many singers in one JVM with configurable loss, duty cycle, connection-slot limit and latency (architecture A-07, NFR-TEST-01). Times are simulated, not wall-clock.
+The simulated transport of ble-protocol section 15.3 runs a leader and many singers in one process with configurable loss, duty cycle, connection-slot limit and latency (architecture A-07, NFR-TEST-01). Times are simulated, not wall-clock. The scenarios run on the JVM everywhere and, on a Mac, natively too (3.1): the JVM forgives some things Kotlin/Native does not, and a singer engine that stops shows there as a singer that misses a push.
 
 | ID | Scenario | Parameters | Pass |
 |---|---|---|---|

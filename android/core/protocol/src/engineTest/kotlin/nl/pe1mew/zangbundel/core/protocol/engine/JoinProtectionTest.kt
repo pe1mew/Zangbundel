@@ -7,7 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import nl.pe1mew.zangbundel.core.protocol.payload.JoinResponse
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 /** The join code (FR-GATH-05) and the key pinned from the QR code (FR-GATH-19, 20; ble-protocol 6.5). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class JoinProtectionTest {
-    private val crypto = JvmSodiumCrypto()
+    private val crypto = testCrypto()
 
     private class Singer(val engine: SingerEngine, val events: MutableList<SingerEngine.Event>)
 
@@ -34,7 +34,7 @@ class JoinProtectionTest {
     private fun Singer.joins() = events.filterIsInstance<SingerEngine.Event.Joined>().map { it.result }
 
     @Test
-    fun `a wrong join code is refused, the right one accepted`() = runTest {
+    fun `a wrong join code is refused - the right one accepted`() = runTest {
         val air = SimulatedAir(backgroundScope)
         val leader = LeaderSession(SimulatedTransport(air), crypto, backgroundScope, { testScheduler.currentTime }, "Kampvuur", random = Random(3), joinCode = "4711")
         leader.start()

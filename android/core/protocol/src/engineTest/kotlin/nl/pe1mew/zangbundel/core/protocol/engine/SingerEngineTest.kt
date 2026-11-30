@@ -16,7 +16,7 @@ import nl.pe1mew.zangbundel.core.protocol.frame.Reassembler
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
 import nl.pe1mew.zangbundel.core.protocol.payload.JoinResponse
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 /** A leader and singers in [SimulatedAir], in virtual time (ble-protocol 10.2–10.5, test plan S-nn). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SingerEngineTest {
-    private val crypto = JvmSodiumCrypto()
+    private val crypto = testCrypto()
     /**
      * A song of random bytes (never lyrics) as the leader publishes one, since the raw test path went with
      * the two-phone test (2026-10-27).
@@ -131,7 +131,7 @@ class SingerEngineTest {
     }
 
     @Test
-    fun `a leader whose extended set is not heard, as the A52's, the extended singer falls back to legacy after 3 s`() = runTest {
+    fun `a leader whose extended set is not heard - as the A52's - the extended singer falls back to legacy after 3 s`() = runTest {
         val (leader, singers) = gathering(listOf(1.0), extendedSingers = true, leaderExtended = true, extendedReception = 0.0)
         testScheduler.advanceTimeBy(30_000)
         assertEquals(1, leader.service.singerCount)
@@ -181,7 +181,7 @@ class SingerEngineTest {
     }
 
     @Test
-    fun `the reception bar shows the song still to come, then complete`() = runTest {
+    fun `the reception bar shows the song still to come - then complete`() = runTest {
         // Gaps within a version are covered by ReassemblerTest; since v0.34 a song not held ahead mostly comes by repair,
         // because its frames follow the state's lead-in.
         val (leader, singers) = gathering(listOf(0.5))

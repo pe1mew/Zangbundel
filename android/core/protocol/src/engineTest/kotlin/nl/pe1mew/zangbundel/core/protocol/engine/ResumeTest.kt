@@ -13,7 +13,8 @@ import nl.pe1mew.zangbundel.core.model.SongRef
 import nl.pe1mew.zangbundel.core.protocol.gatt.LeaderGattService
 import nl.pe1mew.zangbundel.core.protocol.payload.PayloadException
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
+import nl.pe1mew.zangbundel.core.protocol.testSongFile
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -26,10 +27,10 @@ import kotlin.test.assertTrue
 /** Resume after the leader's app died (ble-protocol 10.1 step 2, 10.9 v0.39; guiDesign D-67). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ResumeTest {
-    private val crypto = JvmSodiumCrypto()
+    private val crypto = testCrypto()
 
     private fun song(name: String): Pair<SongRef, ByteArray> {
-        val file = javaClass.classLoader.getResourceAsStream("conformance/songs/$name.cho")!!.use { it.readBytes() }
+        val file = testSongFile(name)
         return SongRef(LibraryId("zangbundel-voorbeeld"), SongId(name), ContentHash(crypto.sha256(file).copyOf(ContentHash.SIZE))) to file
     }
 
@@ -55,7 +56,7 @@ class ResumeTest {
     }
 
     @Test
-    fun `a record that does not decode, or names a position outside its setlist, is refused`() {
+    fun `a record that does not decode - or names a position outside its setlist - is refused`() {
         assertFailsWith<PayloadException> { ResumeRecord.decode(byteArrayOf(0x01, 0x02, 0x03)) }
         val ok = ResumeRecord(
             LeaderSession.Resume(crypto.generateSigningKeyPair(), crypto.generateBoxKeyPair(), null, 1, 1, emptyList()),

@@ -19,7 +19,7 @@ import nl.pe1mew.zangbundel.core.protocol.payload.DocEntry
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
 import nl.pe1mew.zangbundel.core.protocol.payload.SetlistDocument
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
 /** Songs ahead (ble-protocol 7.4 rule 7, 7.5, 9.5 as of v0.32; FRD FR-BLE-18): sent from the start, shown only when pushed. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SongsAheadTest {
-    private val crypto = JvmSodiumCrypto()
+    private val crypto = testCrypto()
 
     private class Song(val ref: SongRef, val title: String, val document: SongDocument)
 
@@ -74,7 +74,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `before the first push every song arrives ahead, and none is delivered`() = runTest {
+    fun `before the first push every song arrives ahead - and none is delivered`() = runTest {
         val (_, singer) = campfire(reception = 0.4)
         testScheduler.advanceTimeBy(6 * 60_000)
         assertTrue(singer.events.filterIsInstance<SingerEngine.Event.Delivered>().none { it.doc == DocumentType.SONG }, "FR-BLE-18: nothing shown before a push")
@@ -101,7 +101,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `at 13 percent the state is fetched a second after its pass went by, and the song held ahead with it`() = runTest {
+    fun `at 13 percent the state is fetched a second after its pass went by - and the song held ahead with it`() = runTest {
         val (leader, singer) = campfire(reception = 0.13)
         testScheduler.advanceTimeBy(10 * 60_000)
         val ms = pushAndTime(leader, singer, 1)!!
@@ -115,7 +115,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `the setlist does not change when a song is pushed (v0_35)`() = runTest {
+    fun `the setlist does not change when a song is pushed - v0_35`() = runTest {
         val (leader, singer) = campfire(reception = 1.0)
         testScheduler.advanceTimeBy(60_000)
         leader.pushAt(0, emptySet())
@@ -130,7 +130,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `a singer that joins late shows the songs sung before it arrived (v0_35)`() = runTest {
+    fun `a singer that joins late shows the songs sung before it arrived - v0_35`() = runTest {
         val air = SimulatedAir(backgroundScope)
         val clock = { testScheduler.currentTime }
         val leader = LeaderSession(SimulatedTransport(air), crypto, backgroundScope, clock, "Kampvuur", random = Random(3))
@@ -150,7 +150,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `after a song is added at the front the positions move, and a late joiner still shows only what was sung (v0_40)`() = runTest {
+    fun `after a song is added at the front the positions move - and a late joiner still shows only what was sung - v0_40`() = runTest {
         val air = SimulatedAir(backgroundScope)
         val clock = { testScheduler.currentTime }
         val leader = LeaderSession(SimulatedTransport(air), crypto, backgroundScope, clock, "Kampvuur", random = Random(3))
@@ -175,7 +175,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `a singer present when the setlist changes reports no earlier song twice and none it did not see sung (v0_40)`() = runTest {
+    fun `a singer present when the setlist changes reports no earlier song twice and none it did not see sung - v0_40`() = runTest {
         val (leader, singer) = campfire(reception = 0.4)
         testScheduler.advanceTimeBy(6 * 60_000)
         leader.pushAt(0, emptySet())
@@ -188,7 +188,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `at 13 percent the beacon shows a song held ahead within 2 s, and the state confirms it (v0_43)`() = runTest {
+    fun `at 13 percent the beacon shows a song held ahead within 2 s - and the state confirms it - v0_43`() = runTest {
         val (leader, singer) = campfire(reception = 0.13)
         testScheduler.advanceTimeBy(10 * 60_000)
         leader.pushAt(0, emptySet())
@@ -205,7 +205,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `a forged cdv can only point at a song of the signed setlist, and is withdrawn (v0_43)`() = runTest {
+    fun `a forged cdv can only point at a song of the signed setlist - and is withdrawn - v0_43`() = runTest {
         val air = SimulatedAir(backgroundScope)
         val clock = { testScheduler.currentTime }
         val leader = LeaderSession(SimulatedTransport(air), crypto, backgroundScope, clock, "Kampvuur", random = Random(3))
@@ -238,7 +238,7 @@ class SongsAheadTest {
     }
 
     @Test
-    fun `without songs ahead the push still arrives, more slowly`() = runTest {
+    fun `without songs ahead the push still arrives - more slowly`() = runTest {
         val (leader, singer) = campfire(reception = 0.4, ahead = false)
         testScheduler.advanceTimeBy(60_000)
         val ms = pushAndTime(leader, singer, 1)

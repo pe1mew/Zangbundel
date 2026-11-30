@@ -14,10 +14,13 @@ import nl.pe1mew.zangbundel.core.model.toHexString2
 import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.beacon.Beacon
 import nl.pe1mew.zangbundel.core.protocol.beacon.BeaconCodec
+import nl.pe1mew.zangbundel.core.protocol.engine.Admission
 import nl.pe1mew.zangbundel.core.protocol.engine.SingerEngine
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
+import nl.pe1mew.zangbundel.core.protocol.payload.JoinRequest
 import nl.pe1mew.zangbundel.core.protocol.payload.JoinResponse
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
+import nl.pe1mew.zangbundel.core.protocol.payload.truncateChars
 import nl.pe1mew.zangbundel.core.songformat.Item
 import nl.pe1mew.zangbundel.core.songformat.Kind
 import nl.pe1mew.zangbundel.core.songformat.Part
@@ -34,12 +37,16 @@ class Campfire(val id: String, val name: String, val needsCode: Boolean, val fir
 class LyricItem(val kind: String, val text: String, val number: Int)
 
 /**
- * The singer's side of a campfire for the iOS app: campfires in range, joining an open one, and the current
- * song as the leader sends it (architecture A-30). It runs the shared [SingerEngine] on the CoreBluetooth
+ * The singer's side of a campfire for the iOS app: campfires in range, joining one, with its join code when
+ * it has one and the singer's name when there is one, and the current song as the leader sends it
+ * (architecture A-30). It runs the shared [SingerEngine] on the CoreBluetooth
  * transport; Swift reads the properties and is told through [onChange] when one of them changed. Everything
  * happens on the main thread. Nothing is stored: what was received is gone when the session is left.
  *
- * Not built yet: a campfire with a join code, the display name, requests, the setlist, the library.
+ * The name and the code are given at [join], sealed to the leader by the engine, and kept nowhere here
+ * beyond the session (assessment SP-49).
+ *
+ * Not built yet: joining from a QR code, requests, the setlist, the library.
  */
 class SingerSession(private val onChange: () -> Unit) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -56,6 +63,8 @@ class SingerSession(private val onChange: () -> Unit) {
     /** The hash of the song the leader's state names as current, or null when none is. */
     private var current: String? = null
     private var singing: Job? = null
+    /** With a join code nothing received is shown until the leader accepts it (SP-43, SP-49). */
+    private var admission = Admission<SingerEngine.Event>(admitted = true)
 
     /** `unknown`, `on`, `off`, `not_allowed` or `not_supported`. */
     var bluetooth: String = "unknown"
@@ -65,7 +74,7 @@ class SingerSession(private val onChange: () -> Unit) {
     /** The campfire joined, or null on the list. */
     var joined: Campfire? = null
         private set
-    /** While joined: `connecting`, `connected`, `refused` or `ended`. */
+    /** While joined: `connecting`, `connected`, `wrong_code` (the leader refused the code: [enterCode]), `refused` or `ended`. */
     var status: String = ""
         private set
     var title: String = ""
@@ -76,6 +85,11 @@ class SingerSession(private val onChange: () -> Unit) {
     var delivered: Int = 0
         private set
     var repairs: Int = 0
+        private set
+    /** For the development build: campfires left, and how many of those the leader was told of. */
+    var leaves: Int = 0
+        private set
+    var leavesTold: Int = 0
         private set
 
     /** Starts listening for campfires. The first call makes iOS ask for Bluetooth. */
@@ -117,10 +131,15 @@ class SingerSession(private val onChange: () -> Unit) {
         id, beacon.name, beacon.codeRequired, beacon.gid.bytes[0].toInt() and 0xFF, beacon.gid.bytes[1].toInt() and 0xFF, rssi,
     )
 
-    /** Joins the campfire with this id from [campfires]. One with a join code is not joined: that is not built yet. */
-    fun join(id: String) {
+    /**
+     * Joins the campfire with this id from [campfires]. [code] is the join code the singer typed, needed when
+     * the campfire asks for one (FR-GATH-05); [name] is the name the singer chose for the leader, or null or
+     * empty for none (FR-SING-01). Both go to the leader sealed and are not kept after the session.
+     */
+    fun join(id: String, code: String?, name: String?) {
         val target = heard[id] ?: return
-        if (joined != null || target.beacon.codeRequired) return
+        val typed = code?.let(::cleanCode)?.ifEmpty { null }
+        if (joined != null || (target.beacon.codeRequired && typed == null)) return
         val gid: GatheringId = target.beacon.gid
         joined = campfire(id, target.beacon, target.rssi)
         status = "connecting"
@@ -130,21 +149,50 @@ class SingerSession(private val onChange: () -> Unit) {
         onChange()
         val job = Job(scope.coroutineContext[Job])
         val own = CoroutineScope(scope.coroutineContext + job)
-        val e = SingerEngine(transport, crypto, own, ::now, chooses = { it.gid == gid })
+        admission = Admission(admitted = typed == null)
+        val e = SingerEngine(transport, crypto, own, ::now, chooses = { it.gid == gid }, name = name?.let(::cleanName)?.ifEmpty { null }, code = typed)
         engine = e
         singing = job
         own.launch { e.events.collect(::happened) }
         e.start()
     }
 
+    /** After `wrong_code`: registers again with the code the singer typed now. */
+    fun enterCode(code: String) {
+        val e = engine ?: return
+        val typed = cleanCode(code)
+        if (status != "wrong_code" || typed.isEmpty()) return
+        status = "connecting"
+        onChange()
+        scope.launch { if (engine === e) e.enterCode(typed) }
+    }
+
     private fun happened(event: SingerEngine.Event) {
         when (event) {
-            is SingerEngine.Event.Joined -> status = if (event.result == JoinResponse.ACCEPTED) "connected" else "refused"
+            is SingerEngine.Event.Joined -> when (event.result) {
+                JoinResponse.ACCEPTED -> {
+                    status = "connected"
+                    admission.admit().forEach(::shown)
+                }
+                JoinResponse.WRONG_CODE -> status = "wrong_code"
+                else -> status = "refused"
+            }
             is SingerEngine.Event.Ended -> {
                 // What the campfire sent goes when it ends (FR-DATA-01); the gathering memory is not built yet.
                 status = "ended"
                 forget()
             }
+            else -> {
+                // Nothing to tell the screen when the event is held until the leader accepts the code, or changes nothing.
+                if (admission.offer(event).count(::shown) == 0) return
+            }
+        }
+        onChange()
+    }
+
+    /** One event of an admitted singer, on the page; false when it changes nothing there. */
+    private fun shown(event: SingerEngine.Event): Boolean {
+        when (event) {
             is SingerEngine.Event.Delivered -> {
                 delivered++
                 when (event.doc) {
@@ -156,9 +204,9 @@ class SingerSession(private val onChange: () -> Unit) {
             is SingerEngine.Event.HintedSong -> keep(event.song)?.let { current = it; turnTo(it) }
             is SingerEngine.Event.HintWithdrawn -> moved()
             is SingerEngine.Event.Repaired -> if (event.ok) repairs++
-            else -> return
+            else -> return false
         }
-        onChange()
+        return true
     }
 
     /**
@@ -223,8 +271,15 @@ class SingerSession(private val onChange: () -> Unit) {
     }
 
     /** Leaves the campfire: tells the leader when it can, stops listening for it, and forgets what it sent. */
-    fun leave() {
-        val e = engine ?: return
+    fun leave() = leave(null)
+
+    /**
+     * Leaves as [leave] does; [whenTold] is called once the notice to the leader is over, with whether the
+     * leader took it (ble-protocol 10.11: tried for at most 10 s). At once, with false, when no campfire is joined.
+     */
+    fun leave(whenTold: ((Boolean) -> Unit)?) {
+        val e = engine
+        if (e == null) { whenTold?.invoke(false); return }
         val job = singing
         engine = null
         singing = null
@@ -233,9 +288,13 @@ class SingerSession(private val onChange: () -> Unit) {
         forget()
         onChange()
         scope.launch {
-            try { e.leave() } catch (x: Exception) { }
+            val told = try { e.leave() } catch (x: Exception) { false }
             job?.cancel()
+            leaves++
+            if (told) leavesTold++
+            whenTold?.invoke(told)
             transport.startScan(Transport.ScanMode.DISCOVERY)
+            onChange()
         }
     }
 
@@ -244,11 +303,27 @@ class SingerSession(private val onChange: () -> Unit) {
         scope.launch { transport.stopScan() }.invokeOnCompletion { scope.cancel() }
     }
 
-    private companion object {
-        const val PRUNE_EVERY_MS = 2_000L
-        const val FORGET_AFTER_MS = 10_000L
-        const val MAX_CAMPFIRES = 32
+    companion object {
+        /** The longest name the leader takes (FR-SING-01), in characters. */
+        const val NAME_MAX_CHARS = JoinRequest.NAME_MAX_CHARS
+        /** The longest join code (ble-protocol), in characters; a code a leader says aloud has four digits. */
+        const val CODE_MAX_CHARS = JoinRequest.CODE_MAX_CHARS
+
+        /**
+         * A name as it is kept and sent: one line without control characters, no space at either end, at most
+         * [NAME_MAX_CHARS] characters. The screen shows what this gives, so the singer sees what the leader gets.
+         */
+        fun cleanName(text: String): String =
+            truncateChars(text.filterNot { it.isISOControl() }.trim(), NAME_MAX_CHARS).trim()
+
+        /** A join code as typed: no spaces or control characters, at most [CODE_MAX_CHARS] characters. */
+        fun cleanCode(text: String): String =
+            truncateChars(text.filterNot { it.isWhitespace() || it.isISOControl() }, CODE_MAX_CHARS)
+
+        private const val PRUNE_EVERY_MS = 2_000L
+        private const val FORGET_AFTER_MS = 10_000L
+        private const val MAX_CAMPFIRES = 32
         /** A long evening's songs; more than this and the oldest is fetched again if the leader returns to it. */
-        const val MAX_SONGS = 64
+        private const val MAX_SONGS = 64
     }
 }

@@ -15,7 +15,7 @@ import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
 import nl.pe1mew.zangbundel.core.protocol.payload.JoinResponse
 import nl.pe1mew.zangbundel.core.protocol.payload.SongDocument
-import nl.pe1mew.zangbundel.core.testing.JvmSodiumCrypto
+import nl.pe1mew.zangbundel.core.protocol.testCrypto
 import nl.pe1mew.zangbundel.core.testing.SimulatedAir
 import nl.pe1mew.zangbundel.core.testing.SimulatedTransport
 import kotlin.random.Random
@@ -31,7 +31,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SimulationScenariosTest {
-    private val crypto = JvmSodiumCrypto()
+    private val crypto = testCrypto()
     private val ext = Transport.Capabilities(true, true, true, 251)
     /**
      * A song of random bytes (never lyrics) as the leader publishes one, since the raw test path went with
@@ -117,7 +117,7 @@ class SimulationScenariosTest {
     }
 
     @Test
-    fun `S-02 delivery time on the legacy carrier, 10 percent loss`() = runTest {
+    fun `S-02 delivery time on the legacy carrier - 10 percent loss`() = runTest {
         val g = gathering(25, reception = { 0.9 })
         testScheduler.advanceTimeBy(30_000)
         val times = (2..4).flatMap { push(g, it) }
@@ -163,7 +163,7 @@ class SimulationScenariosTest {
     }
 
     @Test
-    fun `S-05 degraded mode, no data set`() = runTest {
+    fun `S-05 degraded mode - no data set`() = runTest {
         val g = gathering(25, joinOverMs = 30_000, legacySets = 0)
         testScheduler.advanceTimeBy(40_000)
         assertEquals(25, g.leader.service.singerCount)
@@ -173,7 +173,7 @@ class SimulationScenariosTest {
     }
 
     @Test
-    fun `S-06 repair, 30 percent loss on a third of the singers`() = runTest {
+    fun `S-06 repair - 30 percent loss on a third of the singers`() = runTest {
         val g = gathering(24, reception = { if (it % 3 == 0) 0.7 else 1.0 })
         testScheduler.advanceTimeBy(30_000)
         val before = g.leader.service.bytesServed

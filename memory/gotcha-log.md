@@ -325,6 +325,16 @@
 **Cause:** `Gathering.end` returns to Idle at once while the old `LeaderSession` lingers 60 s (`END_LINGER_MS`) and then calls `transport.stopAdvertising()`, `stopServer()` and `GatheringService.stop`; a campfire started inside that minute shares the transport and loses its sets, server and service.
 **Fix:** in the source since 2026-11-29 (`EndTail`, `LeaderSession.end` stops when cancelled; `EndLingerTest`, `EndTailTest`; seen holding on the S9 with a debug build), not in 0.5.2. Workaround for 0.5.2: wait a minute after *Afsluiten* or close the app. When testing with adb, count the advertisers before blaming the singer: `adb shell dumpsys bluetooth_manager | grep -c 'AdvertiserInfo.*zangbundel'` should be 4 on the S9.
 
+### The iPhone app stops with ConcurrentModificationException where Android runs fine (2026-11-29)
+**Problem:** the iOS singer ended with `The backing map has been modified after this entry was obtained` when it joined a campfire that was already singing.
+**Cause:** shared code kept `map.entries.toList()`, cleared the map and then read the entries. A JVM `LinkedHashMap` entry outlives the clear; a Kotlin/Native `HashMap` entry checks the map and throws.
+**Fix:** copy out what is needed before changing the map (`map.map { (k, v) -> k to v }`). The JVM tests cannot show this; a native run does, and since the same day the engine tests in `core/protocol/src/engineTest` run natively (`:core:protocol:macosArm64Test`), where a stopped engine shows as a singer that misses a push. When shared code touches a map while holding its entries, keys or an iterator, assume the iPhone is stricter.
+
+### An iOS app's last words are never said: SwiftUI drops the model before "will terminate" (2026-11-29)
+**Problem:** a leave notice sent on `UIApplication.willTerminateNotification` never ran when the app was swiped away.
+**Cause:** at a swipe iOS disconnects the scene 8 ms before it posts "will terminate", and SwiftUI releases a view's `@StateObject` at the disconnect; an observer with `[weak self]`, or `.onReceive` on a view, finds nothing left.
+**Fix:** register the observer on the model and capture it strongly. To see what iOS really sends, start the app from the Mac with `devicectl … launch --console` and print each lifecycle notification with its time; an app opened by hand has no console. Also: the S9's singer count rises by one for every start from the Mac, because `--terminate-existing` kills the old copy and a killed app stays counted (ble-protocol 10.9).
+
 ### The Windows PC's release APK is signed, so its hash never matches CI's (2026-11-29)
 **Problem:** asked for the SHA-256 of `app-release-unsigned.apk` after `./gradlew assembleRelease` on the Windows PC; the file did not exist, only `app-release.apk`, 4 096 bytes larger.
 **Cause:** this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).

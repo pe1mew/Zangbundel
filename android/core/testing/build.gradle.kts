@@ -7,6 +7,9 @@ plugins {
 
 kotlin {
     jvmToolchain(17)
+    // The simulated radio and the fake clock are plain Kotlin in a folder of their own, because core/protocol
+    // also compiles them into its Apple tests (its build file says why).
+    sourceSets.main { kotlin.srcDir("src/simulation/kotlin") }
 }
 
 dependencies {
