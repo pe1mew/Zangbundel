@@ -310,10 +310,10 @@
 **Fix**: put commands the owner must run in the closing message, after a `wrap_up` without a question, or with the ask saying only "run the commands below". After "done", check the remote (`git ls-remote`, `gh release view`) before going on, as the promoted owner-command row says.
 **Again 2026-11-28**: the 0.5.2 handover said "tag `v0.5.2` on the commit" with no command; the owner reported "tag v0.5.2 is pushed" and there was none, locally or on GitHub. The `ls-remote` check caught it. Every step handed to the owner gets its command, with the commit hash, even when it is "only" a tag.
 
-### A PowerShell command for the owner, run in Git Bash and then in Command Prompt (2026-11-28)
+### A PowerShell command for the owner, run in Git Bash and then in Command Prompt (2026-11-28) [x2]
 **Problem**: the apksigner signing command (`$env:…; & "…\apksigner.bat" …`) failed twice: "syntax error near unexpected token `&'" in Git Bash (MINGW64), then "De syntaxis van de bestandsnaam … is onjuist" in `cmd.exe`.
 **Root cause**: the command was PowerShell, but the fenced block was labelled `bash`, and the owner pastes into whichever terminal is open. The promoted owner-command rule (full paths, variables set in the same line) holds within one shell, not across shells.
-**Fix**: for the owner, write commands with full paths and no variables, label the fence with the shell they need (`cmd`, `powershell`, `bash`), and say in the text which window to paste into. The form that worked: `"C:\…\apksigner.bat" sign --ks "C:\…\zangbundel-appsigning.jks" … --out "C:\…\zangbundel-<v>.apk" "C:\…\app-release-unsigned.apk"` in Command Prompt. FDROID-RUNBOOK Step 6 still has the PowerShell form.
+**Fix**: for the owner, write commands with full paths and no variables, label the fence with the shell they need (`cmd`, `powershell`, `bash`), and say in the text which window to paste into. The form that worked: `"C:\…\apksigner.bat" sign --ks "C:\…\zangbundel-appsigning.jks" … --out "C:\…\zangbundel-<v>.apk" "C:\…\app-release-unsigned.apk"` in Command Prompt. FDROID-RUNBOOK Step 6 still has the PowerShell form. **Again 2026-11-30:** a commit command with a PowerShell here-string (`@'…'@`), written by a side session, was pasted into Git Bash; nothing was committed. A one-line `git commit -m "…"` works in Git Bash and PowerShell alike.
 
 ### A GATT connection that connects but never answers: callbacks tagged with another address (2026-11-28)
 **Problem**: 3 of 15 leave notices from the Huawei never reached the S9; each connection succeeded (status 0), then the MTU and discovery waits ran out and nothing was written.
@@ -354,6 +354,11 @@
 **Problem:** a singer accepted a few minutes after a wrong join code saw "Wachten op het eerste lied…" although songs had arrived while it was refused.
 **Cause:** the gate (`Admission`, cap 64) was offered every engine event, and the engine reports each frame heard, several a second; the documents were the oldest items and went first. The phone test that passed had the right code within a minute.
 **Fix:** hold only what the page uses (`SingerEngine.Event.forThePage`). A count in the debug log at acceptance (`held=64 songs=1`) showed it at once: when something is silently missing, log how many there were. And test a wait with a realistic length, not the shortest one that passes.
+
+### `gh pr create --fill` fails for a branch this checkout never fetched (2026-11-30)
+**Problem:** on the Windows PC, `gh pr create --base main --head ios-name-code --fill` stopped with *ambiguous argument 'origin/main...ios-name-code'*.
+**Cause:** `--fill` computes the title and body from the local refs; the branch was pushed from the Mac and never fetched here.
+**Fix:** give `--title` and `--body` (read the commit message with `gh api repos/<owner>/<repo>/commits/<sha> --jq .commit.message`), or fetch the branch first.
 
 ## Promoted
 
