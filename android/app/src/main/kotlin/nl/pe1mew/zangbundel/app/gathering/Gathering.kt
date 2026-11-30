@@ -806,6 +806,7 @@ class Gathering(
                         is SingerEngine.Event.StateFrame -> Unit        // per frame: too many for the log
                         is SingerEngine.Event.RepairDecided -> Log.d("singer repair decided groups=${e.groups} delay=${e.delayMs}")
                         is SingerEngine.Event.NewSeq -> Log.d("singer newseq ${e.seq}")
+                        is SingerEngine.Event.Joined -> Log.d("singer Joined result=${e.result}")
                         else -> Log.d("singer ${e::class.simpleName}")
                     }
                     when (e) {

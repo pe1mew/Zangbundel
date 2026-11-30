@@ -12,8 +12,12 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.ParcelUuid
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -202,8 +206,38 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
 
     override fun scanResults(): Flow<Transport.ScanResult> = results
 
-    /** One continuous scan; 15.1: never restarted (Android throttles more than 5 starts in 30 s). */
+    /** The mode of the scan the caller asked for and has not stopped; null while none. Guarded by [scanLock]. */
+    private var wanted: Transport.ScanMode? = null
+    private var watching = false
+    private val scanLock = Any()
+
+    /**
+     * Android ends every scan when Bluetooth is switched off and starts none when it comes back, so a singer
+     * would hear nothing more of its campfire (FR-GATH-10). When the adapter is on again, the scan the caller
+     * still wants is started once more. The broadcast is the system's own; the receiver is not exported.
+     */
+    private val adapterWatch = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != BluetoothAdapter.ACTION_STATE_CHANGED) return
+            if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR) != BluetoothAdapter.STATE_ON) return
+            // A start the stack refuses shows as [scanFailure] on the diagnostics screen, like any other.
+            synchronized(scanLock) { wanted?.let { mode -> runCatching { begin(mode) }.onFailure { scanFailure = RESTART_FAILED } } }
+        }
+    }
+
+    /** One continuous scan; 15.1: never restarted (Android throttles more than 5 starts in 30 s), except once each time Bluetooth comes back on. */
     override suspend fun startScan(mode: Transport.ScanMode) {
+        synchronized(scanLock) {
+            begin(mode)
+            wanted = mode
+            if (!watching) {
+                ContextCompat.registerReceiver(context, adapterWatch, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+                watching = true
+            }
+        }
+    }
+
+    private fun begin(mode: Transport.ScanMode) {
         val scanner = adapter.bluetoothLeScanner ?: throw IllegalStateException("Bluetooth is off")
         val filters = listOf(
             ScanFilter.Builder().setServiceUuid(ParcelUuid(SERVICE_UUID)).build(),
@@ -221,7 +255,12 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     }
 
     override suspend fun stopScan() {
-        adapter.bluetoothLeScanner?.stopScan(scanCallback)
+        synchronized(scanLock) {
+            wanted = null
+            if (watching) { runCatching { context.unregisterReceiver(adapterWatch) }; watching = false }
+            // Inside the lock: a start that came in between would otherwise be stopped while still wanted.
+            adapter.bluetoothLeScanner?.stopScan(scanCallback)
+        }
     }
 
     // ---- GATT (AndroidGatt.kt) ----
@@ -251,6 +290,8 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     companion object {
         val SERVICE_UUID: UUID = UUID.fromString(ProtocolConstants.uuidOf(ProtocolConstants.CHAR_SERVICE))
         private const val START_TIMEOUT_MS = 3_000L
+        /** [scanFailure] when the scan could not be started again after Bluetooth came back; not one of Android's codes. */
+        const val RESTART_FAILED = -1
         /** Placeholder until the first frame: not a frame magic, not a beacon version. */
         private val EMPTY_FRAME = byteArrayOf(0x7F)
         private val EMPTY = AdvertiseData.Builder().build()

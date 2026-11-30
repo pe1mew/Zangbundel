@@ -345,6 +345,11 @@
 **Cause:** `SingerMachine` handled `CodeEntered` only in REGISTERING, while ten seconds of silence and a beacon move a refused singer to LISTENING. The one test of a wrong code never left REGISTERING.
 **Fix:** act on the user's event whenever its purpose still holds (in the gathering, not registered), not in one state. When a phone's log lacks a line that should be there, look for the guard that swallowed the event, and write the test that walks the other path first.
 
+### After Bluetooth is switched off and on, a scan does not come back by itself (2026-11-30)
+**Problem:** a singer stayed on "opnieuw verbinden…" for good after Bluetooth on the phone was off for a quarter of a minute.
+**Cause:** Android stops every app's scans when the adapter goes off (`stopAllScan` in the log) and starts none when it returns; nothing tells the app except `BluetoothAdapter.ACTION_STATE_CHANGED`.
+**Fix:** remember the wanted scan and start it again on state on (`AndroidTransport`). The same holds for advertising sets and the GATT server, which are not yet restarted. From the shell an S9 on Android 10 refuses `svc bluetooth disable`: switch by hand.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.
