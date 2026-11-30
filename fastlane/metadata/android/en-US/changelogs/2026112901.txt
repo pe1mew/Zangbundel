@@ -1,0 +1,1 @@
+Fixed: a campfire started within a minute of ending the last one lost its Bluetooth broadcast, so singers saw no songs and could not join. The new campfire now keeps working. Under the hood, the core of the app was rebuilt so that an iPhone app can share it; you should notice no difference. If something works differently from 0.5.2, please let us know.

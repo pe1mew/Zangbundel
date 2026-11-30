@@ -322,6 +322,11 @@
 **Cause:** `Gathering.end` returns to Idle at once while the old `LeaderSession` lingers 60 s (`END_LINGER_MS`) and then calls `transport.stopAdvertising()`, `stopServer()` and `GatheringService.stop`; a campfire started inside that minute shares the transport and loses its sets, server and service.
 **Fix:** in the source since 2026-11-29 (`EndTail`, `LeaderSession.end` stops when cancelled; `EndLingerTest`, `EndTailTest`; seen holding on the S9 with a debug build), not in 0.5.2. Workaround for 0.5.2: wait a minute after *Afsluiten* or close the app. When testing with adb, count the advertisers before blaming the singer: `adb shell dumpsys bluetooth_manager | grep -c 'AdvertiserInfo.*zangbundel'` should be 4 on the S9.
 
+### The Windows PC's release APK is signed, so its hash never matches CI's (2026-11-29)
+**Problem:** asked for the SHA-256 of `app-release-unsigned.apk` after `./gradlew assembleRelease` on the Windows PC; the file did not exist, only `app-release.apk`, 4 096 bytes larger.
+**Cause:** this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).
+**Fix:** take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.

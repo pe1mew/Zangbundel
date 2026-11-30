@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.3 (2026112901)
+
+Opgelost: een kampvuur dat binnen een minuut na het vorige werd gestart, verloor zijn Bluetooth-uitzending, zodat zangers geen liederen zagen en niet konden meedoen. Het nieuwe kampvuur blijft nu werken. Onder de motorkap is de kern van de app omgebouwd, zodat ook een iPhone-app hem kan gebruiken; je zou geen verschil moeten merken. Werkt iets anders dan in 0.5.2, laat het ons weten.
+
 ### 0.5.2 (2026112801)
 
 Opgelost: wie een verkeerde deelnamecode intikte, zag de liedteksten toch. Nu verschijnt er pas iets als de leider de code heeft aangenomen. Verbeterd: als je een kampvuur verlaat, hoort de telefoon van de leider dat vaker, zodat het aantal zangers vaker klopt. Op sommige telefoons ging dat bericht soms verloren.
