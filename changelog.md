@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.3 after the tag (2026-11-30): tag `v0.5.3` on `a058b7a`; G-07 passes (the tag's build equals CI's, `803f6521…`); the GitHub release carries `zangbundel-0.5.3.apk` signed with the app signing key (G-08 on the GitHub APK, `23f02af9…`); on Play's internal and closed-testing tracks (the owner). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.3 (`a058b7a`); in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-11-30-fdroid-0.5.3.md`). The README's status of 30 November 2026 says 0.5.3.
+
 ## [0.5.3] - 2026-11-29
 
 Prepared for Google Play (versionCode 2026112901), for the internal and closed-testing tracks: the fix for a campfire started within a minute of the last one, and the first release with the multiplatform core (architecture A-27, A-28). Release checks: `design/test-results/2026-11-29-release-checks-0.5.3.md`. The iOS work below is not part of the Android app.

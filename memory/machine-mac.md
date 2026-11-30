@@ -8,8 +8,8 @@
 
 - **iOS:** the app, its builds and signing, TestFlight later. Minimum iOS 17. No Apple Developer Program enrolment yet (the owner's decision: before TestFlight); until then the app runs on the owner's iPhone with a free Apple ID in Xcode.
 - **The shared core** (`core/model`, `core/songformat`, later `core/protocol`): edited and tested here, because only a Mac runs the native tests (`macosArm64Test`, `iosSimulatorArm64Test`, part of `./gradlew check`).
-- **Android builds and tests work here too** (`./gradlew check`, `assembleDebug`, `assembleRelease` unsigned; G-07 was reproduced here for 0.5.2). **No signing and no release:** there is no `keystore.properties` and no key on this machine, and none should come here.
-- **No Android phone is connected here**, so no device test (D-nn) and nothing with adb beyond the tool itself.
+- **All Android work except signing, publishing and F-Droid, since 2026-11-30 (the owner's decision):** development, `./gradlew check`, debug builds, the unsigned release APK, the release checks G-01 to G-07 and G-09 to G-10, fuzzing, device tests over adb, test records, changelog and documents. **No signing and no release:** there is no `keystore.properties` and no key on this machine, and none should come here; the Windows PC signs the bundle and the app-key APK, uploads to Play, makes the GitHub release and runs the F-Droid container test (`memory/machine-windows.md`). G-08's verify needs apksigner 34 (`build-tools/34.0.0`), not installed here yet.
+- **Android phones:** the S9 has been authorised here (below); the other test phones of `memory/machine-windows.md` are not yet. Each needs its USB-debugging prompt accepted on the phone once.
 
 ## The machine (set up 2026-11-28)
 
