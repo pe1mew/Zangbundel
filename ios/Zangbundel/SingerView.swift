@@ -54,7 +54,11 @@ final class SingerModel: ObservableObject {
                   + "name folder \(SingerSettings.excludedFromBackup() ? "excluded from backup" : "not marked")")
             join(first, code: first.needsCode ? autoCode : nil)
         }
-        if s.status == "wrong_code", let next = autoRetry { autoRetry = nil; s.enterCode(code: next) }
+        if s.status == "wrong_code", let next = autoRetry {
+            autoRetry = nil
+            // `-retryafter <seconds>`: stay refused for a while first, as someone asking for the code again would.
+            DispatchQueue.main.asyncAfter(deadline: .now() + (autoRetryAfter ?? 0)) { if s.status == "wrong_code" { s.enterCode(code: next) } }
+        }
         if s.status == "connected", let after = autoLeaveAfter {
             autoLeaveAfter = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + after) {
@@ -79,6 +83,7 @@ final class SingerModel: ObservableObject {
     /// `-code 1234`: the join code `-singer auto` uses; `-retry 5678`: the one it enters after a refusal.
     var autoCode: String?
     var autoRetry: String?
+    var autoRetryAfter: Double?
     /// `-leaveafter 15`: leaves that many seconds after the leader accepted.
     var autoLeaveAfter: Double?
     private var leavesPrinted: Int32 = 0
@@ -166,6 +171,7 @@ struct SingerHomeView: View {
             if value("-singer") == "auto" {
                 model.autoCode = value("-code")
                 model.autoRetry = value("-retry")
+                model.autoRetryAfter = value("-retryafter").flatMap(Double.init)
                 model.autoLeaveAfter = value("-leaveafter").flatMap(Double.init)
                 model.autoJoin = true
                 model.search()

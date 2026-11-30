@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.4 (2026113001)
+
+Improvements for singers. After a mistyped join code, the right code was sometimes not sent, or the page stayed empty until the next song; both are fixed. If Bluetooth is switched off and on during a campfire, the app now finds the campfire again by itself. A singer's phone that cannot reach the leader also tries less often after a while.
+
 ### 0.5.3 (2026112901)
 
 Fixed: a campfire started within a minute of ending the last one lost its Bluetooth broadcast, so singers saw no songs and could not join. The new campfire now keeps working. Under the hood, the core of the app was rebuilt so that an iPhone app can share it; you should notice no difference. If something works differently from 0.5.2, please let us know.
