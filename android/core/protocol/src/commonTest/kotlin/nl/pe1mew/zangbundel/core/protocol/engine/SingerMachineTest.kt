@@ -120,6 +120,88 @@ class SingerMachineTest {
     }
 
     @Test
+    fun `a wrong join code is not sent again when the leader publishes a new state`() {
+        // Seen on a phone on 2026-11-30: every song the leader pushed made a refused singer register again.
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.StateApplied(10, 1, false, false))
+        m.handle(Event.JoinAnswered(100, JoinResponse.WRONG_CODE))
+        assertTrue(m.handle(Event.StateApplied(200, 2, false, false)).none { it is Effect.Register })
+        assertTrue(m.handle(Event.StateApplied(300, 3, false, false)).none { it is Effect.Register })
+        assertEquals(SingerState.REGISTERING, m.state)
+        // The user's new code registers, and a second refusal waits again.
+        assertIs<Effect.Register>(m.handle(Event.CodeEntered(400)).single())
+        m.handle(Event.JoinAnswered(500, JoinResponse.WRONG_CODE))
+        assertTrue(m.handle(Event.StateApplied(600, 4, false, false)).none { it is Effect.Register })
+        // An accepted code ends it.
+        m.handle(Event.CodeEntered(700))
+        m.handle(Event.JoinAnswered(800, JoinResponse.ACCEPTED))
+        assertTrue(m.registered)
+        assertEquals(SingerState.LISTENING, m.state)
+    }
+
+    @Test
+    fun `a new code is sent after the leader was out of reach for a while`() {
+        // Seen on a phone on 2026-11-30: refused - then ten seconds of silence - and the right code was never sent.
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.StateApplied(10, 1, false, false))
+        m.handle(Event.JoinAnswered(100, JoinResponse.WRONG_CODE))
+        m.handle(Event.Tick(100 + SingerMachine.RECONNECTING_AFTER_MS))
+        assertEquals(SingerState.RECONNECTING, m.state)
+        val back = 200 + SingerMachine.RECONNECTING_AFTER_MS
+        assertTrue(m.handle(Event.BeaconSeen(back, gid, 1, ended = false, busy = false)).none { it is Effect.Register })
+        // Still refused: neither a new state nor the clock sends the old code.
+        assertTrue(m.handle(Event.StateApplied(back + 100, 2, false, false)).none { it is Effect.Register })
+        assertTrue(m.handle(Event.Tick(back + 200)).none { it is Effect.Register })
+        assertTrue(!m.registered)
+        assertIs<Effect.Register>(m.handle(Event.CodeEntered(back + 300)).single { it is Effect.Register })
+        m.handle(Event.JoinAnswered(back + 400, JoinResponse.ACCEPTED))
+        assertTrue(m.registered)
+        assertEquals(SingerState.LISTENING, m.state)
+    }
+
+    @Test
+    fun `a retry that was waiting does not send a refused code - nor a second copy of the new one`() {
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.StateApplied(10, 1, false, false))            // registers
+        m.handle(Event.ConnectionFailed(20))                         // a retry is set, a few hundred ms on
+        assertIs<Effect.Register>(m.handle(Event.StateApplied(30, 2, false, false)).single { it is Effect.Register })
+        m.handle(Event.JoinAnswered(100, JoinResponse.WRONG_CODE))
+        assertTrue(m.handle(Event.Tick(1_000)).none { it is Effect.Register })     // the waiting retry holds
+        assertIs<Effect.Register>(m.handle(Event.CodeEntered(1_100)).single { it is Effect.Register })
+        assertTrue(m.handle(Event.Tick(1_200)).none { it is Effect.Register })     // and does not double the new code
+    }
+
+    @Test
+    fun `a wrong code is not sent again by the clock when no state was seen`() {
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        assertIs<Effect.Register>(m.handle(Event.Tick(SingerMachine.INFO_WAIT_MS)).single { it is Effect.Register })
+        m.handle(Event.JoinAnswered(2_000, JoinResponse.WRONG_CODE))
+        assertTrue(m.handle(Event.Tick(2_250)).none { it is Effect.Register })
+        assertTrue(m.handle(Event.Tick(4_000)).none { it is Effect.Register })
+    }
+
+    @Test
+    fun `a new code whose connection fails is tried again within seconds`() {
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.StateApplied(10, 1, false, false))
+        m.handle(Event.JoinAnswered(100, JoinResponse.WRONG_CODE))
+        m.handle(Event.Tick(100 + SingerMachine.RECONNECTING_AFTER_MS))
+        val back = 200 + SingerMachine.RECONNECTING_AFTER_MS
+        m.handle(Event.BeaconSeen(back, gid, 1, ended = false, busy = false))
+        assertEquals(SingerState.LISTENING, m.state)
+        m.handle(Event.CodeEntered(back + 100))
+        m.handle(Event.ConnectionFailed(back + 200))
+        // Within the backoff's cap and its jitter, not the 30 to 60 s of a background retry.
+        val fx = m.handle(Event.Tick(back + 200 + SingerMachine.BACKOFF_CAP_MS * 5 / 4))
+        assertIs<Effect.Register>(fx.single { it is Effect.Register })
+    }
+
+    @Test
     fun `failed connections back off from 300 ms - doubling to 2 s - with jitter`() {
         val m = machine()
         m.handle(Event.Selected(0, gid, Carrier.LEGACY))

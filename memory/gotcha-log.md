@@ -340,6 +340,11 @@
 **Cause:** this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).
 **Fix:** take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
 
+### A state machine acts on an event in one state only, and another path leaves that state (2026-11-30)
+**Problem:** after a wrong join code the singer's page stayed empty although the right code was typed; the log had no registration after it.
+**Cause:** `SingerMachine` handled `CodeEntered` only in REGISTERING, while ten seconds of silence and a beacon move a refused singer to LISTENING. The one test of a wrong code never left REGISTERING.
+**Fix:** act on the user's event whenever its purpose still holds (in the gathering, not registered), not in one state. When a phone's log lacks a line that should be there, look for the guard that swallowed the event, and write the test that walks the other path first.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.

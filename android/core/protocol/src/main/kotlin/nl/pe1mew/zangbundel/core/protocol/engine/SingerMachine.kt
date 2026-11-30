@@ -102,6 +102,10 @@ class SingerMachine(private val random: Random = Random.Default) {
     private var songIsLocal = false
     private var stateSeen = false
     private var registerAsked = false
+    /** The leader refused the join code; nothing registers until the user enters another ([Event.CodeEntered]). */
+    private var codeRefused = false
+    /** The user entered a code and its answer has not come: a connection that fails is retried soon, not in the background. */
+    private var codeWaiting = false
     private var registrationRetryAt: Long? = null
     private var selectedAt = 0L
     private var repairRetryAt: Long? = null
@@ -133,7 +137,9 @@ class SingerMachine(private val random: Random = Random.Default) {
             is Event.DocumentComplete -> if (inGathering) { heard(event.now); collecting.remove(event.doc to event.dv) }
             is Event.CarrierChanged -> carrier = event.carrier
             is Event.JoinAnswered -> if (inGathering && registerAsked) joinAnswered(event, fx)
-            is Event.CodeEntered -> if (state == SingerState.REGISTERING) fx += register()
+            // Whatever the state: a refused singer that lost the leader for a while is LISTENING or RECONNECTING
+            // by now, and its new code must still go out.
+            is Event.CodeEntered -> if (inGathering && !registered) { codeRefused = false; codeWaiting = true; if (!registerAsked) fx += register() }
             is Event.ConnectionFailed -> connectionFailed(event)
             is Event.RepairDone -> if (state == SingerState.REPAIRING) {
                 state = SingerState.LISTENING
@@ -201,7 +207,8 @@ class SingerMachine(private val random: Random = Random.Default) {
         // 7.6 (v0.22): a document the manifest names is watched from now, even if no frame of it ever comes.
         for (g in e.missing) if (!(g.first == DocumentType.SONG && songIsLocal)) collecting.getOrPut(g) { Collecting(e.now) }
         // 10.2: Join needs `ek` from a verified state, so registration starts only now.
-        if (state == SingerState.REGISTERING && !registerAsked) fx += register()
+        // Not after a wrong code: the same code would be refused again at every state the leader publishes.
+        if (state == SingerState.REGISTERING && !registerAsked && !codeRefused) fx += register()
     }
 
     private fun progress(e: Event.FrameProgress) {
@@ -237,6 +244,7 @@ class SingerMachine(private val random: Random = Random.Default) {
     private fun joinAnswered(e: Event.JoinAnswered, fx: MutableList<Effect>) {
         heard(e.now)
         registerAsked = false
+        codeWaiting = false
         backoffMs = BACKOFF_START_MS
         when (e.result) {
             JoinResponse.ACCEPTED -> {
@@ -250,7 +258,7 @@ class SingerMachine(private val random: Random = Random.Default) {
                 registrationRetryAt = e.now + random.nextLong(REGISTRATION_RETRY_MIN_MS, REGISTRATION_RETRY_MAX_MS + 1)
                 fx += Effect.ShowJoinResult(e.result)
             }
-            JoinResponse.WRONG_CODE -> fx += Effect.ShowJoinResult(e.result)   // waits for CodeEntered
+            JoinResponse.WRONG_CODE -> { codeRefused = true; fx += Effect.ShowJoinResult(e.result) }   // waits for CodeEntered
             JoinResponse.VERSION_NOT_SUPPORTED -> { fx += Effect.ShowUpdateRequired; reset(fx) }
             JoinResponse.ENDED -> end(fx)
         }
@@ -264,8 +272,9 @@ class SingerMachine(private val random: Random = Random.Default) {
             state == SingerState.REGISTERING -> { registerAsked = false; registrationRetryAt = e.now + delay }
             registerAsked && !registered -> {
                 // A background registration retry (results 2 and 5) failed to connect: next long retry.
+                // A code the user just entered is not background: it is retried with the backoff.
                 registerAsked = false
-                registrationRetryAt = e.now + random.nextLong(REGISTRATION_RETRY_MIN_MS, REGISTRATION_RETRY_MAX_MS + 1)
+                registrationRetryAt = e.now + if (codeWaiting) delay else random.nextLong(REGISTRATION_RETRY_MIN_MS, REGISTRATION_RETRY_MAX_MS + 1)
             }
             state == SingerState.REPAIRING -> repairRetryAt = e.now + delay
         }
@@ -284,10 +293,10 @@ class SingerMachine(private val random: Random = Random.Default) {
             return
         }
         registrationRetryAt?.let { at ->
-            if (now >= at && !registered && (stateSeen || state == SingerState.REGISTERING)) { registrationRetryAt = null; fx += register() }
+            if (now >= at && !registered && !registerAsked && !codeRefused && (stateSeen || state == SingerState.REGISTERING)) { registrationRetryAt = null; fx += register() }
         }
         // 10.2: Info not collected within 1.5 s: read it, and the state, on the registration connection.
-        if (state == SingerState.REGISTERING && !registerAsked && !stateSeen && registrationRetryAt == null &&
+        if (state == SingerState.REGISTERING && !registerAsked && !codeRefused && !stateSeen && registrationRetryAt == null &&
             (noBroadcast || now - selectedAt >= INFO_WAIT_MS)
         ) {
             fx += register()
@@ -336,7 +345,7 @@ class SingerMachine(private val random: Random = Random.Default) {
     }
 
     private fun clear() {
-        gid = null; pinnedPk = null; registered = false; registerAsked = false; stateSeen = false
+        gid = null; pinnedPk = null; registered = false; registerAsked = false; codeRefused = false; codeWaiting = false; stateSeen = false
         lastSeq = null; songIsLocal = false; busy = false; noBroadcast = false
         registrationRetryAt = null; repairRetryAt = null; backoffMs = BACKOFF_START_MS
         collecting.clear(); repairing.clear()
