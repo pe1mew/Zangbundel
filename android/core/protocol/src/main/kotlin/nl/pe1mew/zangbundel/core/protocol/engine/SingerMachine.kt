@@ -114,6 +114,8 @@ class SingerMachine(private val random: Random = Random.Default) {
     private var selectedAt = 0L
     private var repairRetryAt: Long? = null
     private var backoffMs = BACKOFF_START_MS
+    /** Repair connections that failed in a row (10.4, v0.55); the first that succeeds ends the run. */
+    private var repairFailures = 0
     /** Progress of one document version for the repair rule of 7.6. */
     private class Collecting(val since: Long) {
         var lastNew = since
@@ -145,11 +147,16 @@ class SingerMachine(private val random: Random = Random.Default) {
             // by now, and its new code must still go out.
             is Event.CodeEntered -> if (inGathering && !registered) { codeRefused = false; codeWaiting = true; if (!registerAsked) fx += register() }
             is Event.ConnectionFailed -> connectionFailed(event)
-            is Event.RepairDone -> if (state == SingerState.REPAIRING) {
-                state = SingerState.LISTENING
-                backoffMs = BACKOFF_START_MS
-                repairRetryAt = null
-                repairing.clear()
+            is Event.RepairDone -> {
+                // A repair that succeeded ends the run of failures whatever the state: the singer may have
+                // gone to RECONNECTING and back while that connection was under way.
+                repairFailures = 0
+                if (state == SingerState.REPAIRING) {
+                    state = SingerState.LISTENING
+                    backoffMs = BACKOFF_START_MS
+                    repairRetryAt = null
+                    repairing.clear()
+                }
             }
             is Event.Tick -> tick(event.now, fx)
             is Event.LeaveRequested -> when {
@@ -274,7 +281,10 @@ class SingerMachine(private val random: Random = Random.Default) {
         backoffMs = minOf(backoffMs * 2, BACKOFF_CAP_MS)
         if (e.repair) {
             // The repair's own retry; a registration under way at the same time keeps waiting for its answer.
-            if (state == SingerState.REPAIRING) repairRetryAt = e.now + delay
+            if (state == SingerState.REPAIRING) {
+                repairFailures++
+                repairRetryAt = e.now + maxOf(delay, jitter(longPause(repairFailures)))
+            }
             return
         }
         when {
@@ -297,6 +307,7 @@ class SingerMachine(private val random: Random = Random.Default) {
         }
         if (silent >= RECONNECTING_AFTER_MS) {       // 10.9: nothing for 10 s
             state = SingerState.RECONNECTING
+            repairFailures = 0        // the run of failed repairs ends with the contact; what comes after starts at 300 ms
             fx += Effect.ShowReconnecting
             return
         }
@@ -355,7 +366,7 @@ class SingerMachine(private val random: Random = Random.Default) {
     private fun clear() {
         gid = null; pinnedPk = null; registered = false; registerAsked = false; codeRefused = false; codeWaiting = false; stateSeen = false
         lastSeq = null; songIsLocal = false; busy = false; noBroadcast = false
-        registrationRetryAt = null; repairRetryAt = null; backoffMs = BACKOFF_START_MS
+        registrationRetryAt = null; repairRetryAt = null; backoffMs = BACKOFF_START_MS; repairFailures = 0
         collecting.clear(); repairing.clear()
     }
 
@@ -365,6 +376,17 @@ class SingerMachine(private val random: Random = Random.Default) {
 
     /** 7.6: random 0–400 ms before connecting, 0–2 s while the beacon shows `BUSY`. */
     private fun repairDelay(): Long = random.nextLong(0, (if (busy) BUSY_DELAY_MAX_MS else DELAY_MAX_MS) + 1)
+
+    /**
+     * 10.4 (v0.55): after [LONG_PAUSE_AFTER] repair failures in a row the 2 s cap no longer holds; the pause
+     * doubles from there to [LONG_PAUSE_CAP_MS], so that a leader that cannot serve is not called every few
+     * seconds by every singer. 0 while the cap still holds.
+     */
+    private fun longPause(failures: Int): Long {
+        val beyond = failures - LONG_PAUSE_AFTER
+        if (beyond <= 0) return 0
+        return if (beyond >= 4) LONG_PAUSE_CAP_MS else minOf(BACKOFF_CAP_MS shl beyond, LONG_PAUSE_CAP_MS)
+    }
 
     private fun jitter(ms: Long): Long = (ms * random.nextDouble(0.75, 1.25)).toLong()
 
@@ -377,6 +399,9 @@ class SingerMachine(private val random: Random = Random.Default) {
         const val REGISTRATION_RETRY_MAX_MS = 60_000L
         const val BACKOFF_START_MS = 300L
         const val BACKOFF_CAP_MS = 2_000L
+        /** 10.4 (v0.55): repair failures in a row after which the pause grows beyond [BACKOFF_CAP_MS]. */
+        const val LONG_PAUSE_AFTER = 6
+        const val LONG_PAUSE_CAP_MS = 30_000L
         const val DELAY_MAX_MS = 400L
         const val BUSY_DELAY_MAX_MS = 2_000L
         /** 7.6 (v0.21): nothing new for this long means repair. */

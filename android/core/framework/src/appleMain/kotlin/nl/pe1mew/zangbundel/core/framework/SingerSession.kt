@@ -149,7 +149,7 @@ class SingerSession(private val onChange: () -> Unit) {
         onChange()
         val job = Job(scope.coroutineContext[Job])
         val own = CoroutineScope(scope.coroutineContext + job)
-        admission = Admission(admitted = typed == null)
+        admission = Admission(admitted = typed == null, keep = { it.forThePage })
         val e = SingerEngine(transport, crypto, own, ::now, chooses = { it.gid == gid }, name = name?.let(::cleanName)?.ifEmpty { null }, code = typed)
         engine = e
         singing = job

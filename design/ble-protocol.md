@@ -5,7 +5,7 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.54 (draft) |
+| Document version | 0.55 (draft) |
 | Date | 2026-11-30 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -67,6 +67,7 @@
 | 0.52 | 2026-11-06 | Depends on FRD v0.26 (FR-LIB-05, FR-LIB-08, FR-LIB-09: library packages carry a format 1.1 view; the UUID form is no longer reserved). No change: a package and its view share one library id, so the song reference of section 5 is unchanged. |
 | 0.53 | 2026-11-29 | 10.10 step 2: the 60 s after the end stop at once when the same device starts or joins another gathering. Written with the fix of a defect found that day on a Samsung S9, where the ended gathering's stop took the next gathering's advertising sets and GATT server (`design/test-results/2026-11-29-ios-singer.md`); the fix is in the source, not in a release. Put to the owner with it. |
 | 0.54 | 2026-11-30 | 15.1, scanning (the owner's decision of 2026-11-30): the one scan is started again once each time the Bluetooth adapter reports that it is on, because Android ends every scan when Bluetooth is switched off and starts none when it returns; found on a Samsung S9, where a singer then heard nothing more of its gathering (`design/test-results/2026-11-30-phones-0.5.3.md`). No other restart of a running scan; nothing changes on the air. |
+| 0.55 | 2026-11-30 | 10.4: from the seventh repair connection that fails in a row the 2 s cap no longer holds; the pause doubles to 30 s at most, and returns to 300 ms at the first repair that succeeds or when contact is lost (`design/proposals/2026-11-30-repair-backoff.md`, decided 2026-11-30). A singer facing a leader that could not serve connected about every 4 s, 18 times in the 75 s it was watched, with nothing to end it (`design/test-results/2026-11-30-phones-0.5.3.md`). The numbers are a first choice, to be confirmed in the field like the timers of Q9. Nothing changes on the air. |
 
 ---
 
@@ -767,7 +768,7 @@ Routine operation never opens a connection:
 
 ### 10.4 Repair (singer)
 
-Connect after the random delay, request the missing ranges of every document still being collected, the state record first (one Transfer per document, v0.25), send any queued request, disconnect. When the state arrives on this connection, the singer also fetches, on the same connection, every document its manifest names of which the singer holds no frame (v0.23); a singer that had to repair the state is unlikely to collect those soon by broadcast. Retry with exponential backoff starting at 300 ms, doubling, capped at 2 s, with ±25 % jitter, on connection failure (Android status 133, timeout) or `0x84`. While repairing, keep listening: frames that arrive by broadcast reduce the ranges still needed.
+Connect after the random delay, request the missing ranges of every document still being collected, the state record first (one Transfer per document, v0.25), send any queued request, disconnect. When the state arrives on this connection, the singer also fetches, on the same connection, every document its manifest names of which the singer holds no frame (v0.23); a singer that had to repair the state is unlikely to collect those soon by broadcast. Retry with exponential backoff starting at 300 ms, doubling, capped at 2 s, with ±25 % jitter, on connection failure (Android status 133, timeout) or `0x84`. From the seventh failure in a row the cap no longer holds *(v0.55)*: the pause is 4 s after the seventh, 8 s after the eighth, 16 s after the ninth and 30 s after every later one, so that a leader that cannot serve is not called every few seconds by every singer. The run ends, and the pause returns to 300 ms, at the first repair that succeeds and when the singer loses contact (10.9). While repairing, keep listening: frames that arrive by broadcast reduce the ranges still needed.
 
 ### 10.5 Push a song, message, setlist or download instruction (leader)
 

@@ -360,6 +360,69 @@ class SingerMachineTest {
         assertTrue(repair.delayMs in 0..2_000)
     }
 
+    /** The pause after a repair failure at [at]: the time to the next Repair effect, with beacons kept coming. */
+    private fun pauseAfterFailure(m: SingerMachine, at: Long): Long {
+        m.handle(Event.ConnectionFailed(at, repair = true))
+        var t = at
+        while (t < at + 60_000) {
+            t += 50
+            m.handle(Event.BeaconSeen(t, gid, 1, false, false))
+            if (m.handle(Event.Tick(t)).any { it is Effect.Repair }) return t - at
+        }
+        error("no repair retry within a minute")
+    }
+
+    @Test
+    fun `repairs that keep failing wait longer - up to 30 s - and the first success starts over`() {
+        val m = listening()
+        m.handle(Event.FrameProgress(2_000, SONG, 5, 1, 125))
+        m.handle(Event.Tick(5_000))
+        assertEquals(SingerState.REPAIRING, m.state)
+        var now = 5_100L
+        val bases = listOf(300L, 600L, 1_200L, 2_000L, 2_000L, 2_000L, 4_000L, 8_000L, 16_000L, 30_000L, 30_000L)
+        for ((i, base) in bases.withIndex()) {
+            val waited = pauseAfterFailure(m, now)
+            assertTrue(waited >= base * 3 / 4 && waited <= base * 5 / 4 + 100, "failure ${i + 1}: waited $waited for a base of $base")
+            now += waited + 10
+        }
+        // The first repair that succeeds ends the run: the next failure waits 300 ms again.
+        m.handle(Event.RepairDone(now))
+        assertEquals(SingerState.LISTENING, m.state)
+        m.handle(Event.FrameProgress(now, SONG, 6, 1, 125))
+        var t = now
+        repeat(80) { if (m.state != SingerState.REPAIRING) { t += 250; m.handle(Event.BeaconSeen(t, gid, 1, false, false)); m.handle(Event.Tick(t)) } }
+        assertEquals(SingerState.REPAIRING, m.state)
+        val again = pauseAfterFailure(m, t + 10)
+        assertTrue(again <= 300 * 5 / 4 + 100, "after a success the pause was $again")
+    }
+
+    @Test
+    fun `a run of failed repairs does not outlive a lost contact - nor a repair that succeeded meanwhile`() {
+        // From a review on 2026-11-30: the count stayed, and hours later one failure waited 8 s and more.
+        for (succeedsMeanwhile in listOf(false, true)) {
+            val m = listening()
+            m.handle(Event.FrameProgress(2_000, SONG, 5, 1, 125))
+            m.handle(Event.Tick(5_000))
+            var now = 5_100L
+            repeat(7) { now += pauseAfterFailure(m, now) + 10 }
+            // Ten seconds without anything from the leader, then it is heard again.
+            now += SingerMachine.RECONNECTING_AFTER_MS + 500
+            m.handle(Event.Tick(now))
+            assertEquals(SingerState.RECONNECTING, m.state)
+            now += 100
+            m.handle(Event.BeaconSeen(now, gid, 1, false, false))
+            assertEquals(SingerState.LISTENING, m.state)
+            if (succeedsMeanwhile) m.handle(Event.RepairDone(now + 10))
+            // A fresh repair: its first failure waits the short pause again (the shared backoff is at its 2 s cap at most).
+            m.handle(Event.FrameProgress(now, SONG, 6, 1, 125))
+            var t = now
+            repeat(80) { if (m.state != SingerState.REPAIRING) { t += 250; m.handle(Event.BeaconSeen(t, gid, 1, false, false)); m.handle(Event.Tick(t)) } }
+            assertEquals(SingerState.REPAIRING, m.state)
+            val waited = pauseAfterFailure(m, t + 10)
+            assertTrue(waited <= SingerMachine.BACKOFF_CAP_MS * 5 / 4 + 100, "after a lost contact the pause was $waited")
+        }
+    }
+
     @Test
     fun `a failed repair is retried for the same documents`() {
         val m = listening()

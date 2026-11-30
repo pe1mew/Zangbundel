@@ -80,6 +80,13 @@ class SingerEngine(
     /** States heard with the right `gid` that the pinned key does not sign (6.5); reported once (D-35). */
     private var foreignStates = 0
     sealed interface Event {
+        /**
+         * Whether this event puts something on a singer's page: a document, a song from the library, an earlier
+         * song, a hint or its withdrawal. What an [Admission] holds for a singer whose join code is not yet
+         * accepted; the rest (frames, sequence numbers, repairs) is progress, of no use once it has passed.
+         */
+        val forThePage: Boolean get() = this is Delivered || this is LocalSong || this is EarlierSong || this is HintedSong || this is HintWithdrawn
+
         val at: Long
         data class NewSeq(override val at: Long, val seq: Int) : Event
         /** No extended frame came within 3 s; the singer collects the legacy carrier now (7.1, v0.23). */

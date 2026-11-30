@@ -778,7 +778,7 @@ class Gathering(
                 pinnedKey = pinnedKey, code = code)
             singer = engine
             // FR-GATH-05, SP-43: with a join code nothing received is shown until the leader accepts it.
-            val admission = Admission<SingerEngine.Event>(admitted = code == null)
+            val admission = Admission<SingerEngine.Event>(admitted = code == null, keep = { it.forThePage })
             GatheringService.start(context)
             // Architecture A-20: the fieldtest build's local log, once a minute while singing; counts and flags only.
             var repairs = 0
@@ -814,7 +814,10 @@ class Gathering(
                             JoinResponse.ACCEPTED -> {
                                 singing { it.copy(needsCode = false) }
                                 connection(Connection.CONNECTED)
-                                for (held in admission.admit()) show(held, engine, local)
+                                val held = admission.admit()
+                                for (h in held) show(h, engine, local)
+                                // A-20: counts only. What was held while refused, and what of it reached the page.
+                                Log.d("singer admitted held=${held.size} songs=${(_mode.value as? Mode.Singing)?.songs?.size}")
                             }
                             JoinResponse.WRONG_CODE -> singing { it.copy(needsCode = true) }
                             else -> Unit

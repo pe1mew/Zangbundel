@@ -110,7 +110,7 @@ Zet de **batterijbespaarstand uit** en neem een **powerbank** mee: een kampvuur 
    - **Naam van het kampvuur** (voorgesteld: *Kampvuur* met de datum);
    - **Wie mag meedoen**:
      - **Iedereen in de buurt**: zangers tikken op het kampvuur in hun lijst;
-     - **Met een deelnamecode**: vier cijfers die je hardop zegt;
+     - **Met een deelnamecode**: vier cijfers die je hardop zegt. Dat houdt toevallige voorbijgangers buiten; wie lang genoeg blijft proberen kan vier cijfers raden;
      - **Alleen via de QR-code**: zangers scannen de QR-code van je scherm; zo komt niemand anders binnen. Aan te raden voor jonge groepen;
    - **Setlist**, of **Geen setlist**.
 3. Tik op **Starten**. De eerste keer legt de app uit dat er een melding komt zolang het kampvuur loopt, en vraagt Android of dat mag. Weigeren mag: het kampvuur werkt dan precies hetzelfde.

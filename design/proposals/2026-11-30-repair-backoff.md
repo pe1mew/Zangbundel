@@ -4,9 +4,9 @@
 |---|---|
 | Proposal | ble-protocol 10.4: after a run of failed repair connections the pause between tries grows beyond 2 s, to **30 s** at most, and returns to 300 ms at the first success. A healthy gathering behaves as it does now. |
 | Date | 2026-11-30 |
-| Status | **Proposed.** The owner chose this direction on 2026-11-30 ("do all as recommended", to raising the cap after repeated failure); the text and the numbers below wait for approval. Nothing is changed in the protocol or the app. |
+| Status | **Decided and built, 2026-11-30.** The owner chose the direction ("do all as recommended") and then left the decision on this proposal to the session that wrote it ("take 2 decisions"). Taken as proposed, with the open points of section 4 answered as written there: the count does not return to zero on a new state, `0x84` counts as a failure, and nothing is shown to the singer. ble-protocol v0.55 10.4; `SingerMachine` (`LONG_PAUSE_AFTER`, `LONG_PAUSE_CAP_MS`); a test of the whole table and of the return to 300 ms. The numbers stay a first choice until a field test (open point 1). Added by the review of the build: the run of failures also ends when the singer loses contact. Sections 1 to 5 below are the proposal as it was written, before v0.55; "now" in them means before the change. |
 | Asked by | The phone tests of 2026-11-30 (`design/test-results/2026-11-30-phones-0.5.3.md`): a singer connected about every 4 s, 18 times in 75 s, to a leader that had lost its GATT service and still sent its beacon |
-| Affects | `design/ble-protocol.md` 10.4 (and its version); `SingerMachine` in `android/core/protocol` (`BACKOFF_CAP_MS`, a failure count), so the Android and the iOS app; `design/song-format.md` only for the version it depends on |
+| Affects | `design/ble-protocol.md` 10.4 (and its version); `SingerMachine` in `android/core/protocol` (a failure count; as built `LONG_PAUSE_AFTER` and `LONG_PAUSE_CAP_MS`, `BACKOFF_CAP_MS` unchanged), so the Android and the iOS app; `design/song-format.md` only for the version it depends on |
 | Requirements | FR-BLE-15 and FR-BLE-16 (repair); NFR-PERF-01; no requirement changes |
 
 ## 1. What happens now
@@ -43,7 +43,7 @@ Keep the first tries as they are, then let the pause grow.
 
 Proposed text for 10.4, in place of the sentence quoted above:
 
-> Retry with exponential backoff starting at 300 ms, doubling, capped at 2 s, with ±25 % jitter, on connection failure (Android status 133, timeout) or `0x84`. After six failures in a row the cap no longer holds: the pause keeps doubling, to 30 s at most *(v0.xx)*, so that a leader that cannot serve is not called every few seconds by every singer. The first repair that succeeds returns the pause to 300 ms.
+> Retry with exponential backoff starting at 300 ms, doubling, capped at 2 s, with ±25 % jitter, on connection failure (Android status 133, timeout) or `0x84`. After six failures in a row the cap no longer holds: the pause keeps doubling, to 30 s at most *(v0.55)*, so that a leader that cannot serve is not called every few seconds by every singer. The first repair that succeeds returns the pause to 300 ms.
 
 ## 3. What it costs and what it gives
 

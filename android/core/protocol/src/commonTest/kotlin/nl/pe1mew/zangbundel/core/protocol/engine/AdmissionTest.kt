@@ -41,4 +41,16 @@ class AdmissionTest {
         for (i in 1..5) a.offer(i)
         assertEquals(listOf(3, 4, 5), a.admit())
     }
+
+    @Test
+    fun `what is not kept does not push out what is - however much of it comes`() {
+        // Seen on a phone on 2026-11-30: frames, several a second, filled the 64 places and the songs were gone.
+        val a = Admission<String>(admitted = false, cap = 4, keep = { it.startsWith("song") })
+        assertEquals(emptyList(), a.offer("song 1"))
+        repeat(1_000) { assertEquals(emptyList(), a.offer("frame $it")) }
+        assertEquals(emptyList(), a.offer("song 2"))
+        assertEquals(listOf("song 1", "song 2"), a.admit())
+        // Once admitted everything passes, kept or not.
+        assertEquals(listOf("frame"), a.offer("frame"))
+    }
 }

@@ -350,6 +350,11 @@
 **Cause:** Android stops every app's scans when the adapter goes off (`stopAllScan` in the log) and starts none when it returns; nothing tells the app except `BluetoothAdapter.ACTION_STATE_CHANGED`.
 **Fix:** remember the wanted scan and start it again on state on (`AndroidTransport`). The same holds for advertising sets and the GATT server, which are not yet restarted. From the shell an S9 on Android 10 refuses `svc bluetooth disable`: switch by hand.
 
+### A bounded queue fed with everything loses the few things that matter (2026-11-30)
+**Problem:** a singer accepted a few minutes after a wrong join code saw "Wachten op het eerste lied…" although songs had arrived while it was refused.
+**Cause:** the gate (`Admission`, cap 64) was offered every engine event, and the engine reports each frame heard, several a second; the documents were the oldest items and went first. The phone test that passed had the right code within a minute.
+**Fix:** hold only what the page uses (`SingerEngine.Event.forThePage`). A count in the debug log at acceptance (`held=64 songs=1`) showed it at once: when something is silently missing, log how many there were. And test a wait with a realistic length, not the shortest one that passes.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.

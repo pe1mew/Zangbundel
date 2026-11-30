@@ -110,7 +110,7 @@ Switch **battery saver off** and bring a **power bank**: a campfire lasts hours,
    - **Name of the campfire** (proposed: *Campfire* with the date);
    - **Who may join**:
      - **Everyone nearby**: singers tap the campfire in their list;
-     - **With a join code**: four digits you say aloud;
+     - **With a join code**: four digits you say aloud. That keeps chance visitors out; someone who keeps trying long enough can guess four digits;
      - **Only with the QR code**: singers scan the QR code on your screen, so nobody else gets in. Recommended for young groups;
    - a **setlist**, or **No setlist**.
 3. Tap **Start**. The first time, the app explains that a notification shows while the campfire runs, and Android asks whether that is allowed. Refusing is fine: the campfire works exactly the same.
