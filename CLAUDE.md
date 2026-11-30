@@ -2,7 +2,7 @@
 stack: Android app in Kotlin and Jetpack Compose (android/, Gradle), iOS app in SwiftUI (ios/) on a Kotlin Multiplatform core; Markdown design specifications; BLE; git-hosted song libraries in a ChordPro profile
 status: Phase 1 Android app in closed testing on Google Play; iOS singer in progress
 repo: github.com/pe1mew/Zangbundel
-framework: agent-ready-projects v1.49.2
+framework: agent-ready-projects v1.56.0
 ---
 
 # Zangbundel
