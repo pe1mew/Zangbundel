@@ -28,6 +28,14 @@ When it was found no machine test could show it: the tests of `SingerEngine` wer
 - The dialogs and the name screen looked at by a person, with VoiceOver and at a large text size.
 - Joining from a QR code on iOS; the name asked at the first join (D-26; not built on Android either).
 - A backup of the iPhone, to see the name is not in it.
-- The Windows PC, the F-Droid container, CI.
+- The Windows PC, the F-Droid container.
 - After the starts above the S9 counted 2 singers for one iPhone: each start from the Mac kills the running copy, and a killed app stays counted by design (`design/test-results/2026-11-29-ios-leave.md`).
 - The Android app still has its own copy of `Admission`; it can take the shared one.
+
+## CI and `main` (2026-11-30)
+
+The four parts of the evening (this record, `2026-11-29-ios-leave.md`, `2026-11-29-native-engine-tests.md`) went to `main` together as pull request 15: the branch `ios-name-code`, `104877d`, with `main` at 0.5.3 (`99d8216`) merged in as `ebb6fa5`; merged as `56375d2`.
+
+- **CI on Linux, on `ebb6fa5`: pass** (run 46452844768, 11 minutes). Its unsigned release APK is byte for byte the Mac's build of the same tree: 5 891 686 bytes, SHA-256 `4a40cc76494be6e3157ede273431ab578fa81934015c9bb5fb584b726b4f95c6`. It differs from 0.5.3's (`803f6521…`) by the `SingerEngine.state` change.
+- **On the Mac, on `56375d2`:** `bash scripts/check-design.sh`, `./gradlew check assembleRelease` and the native tests of `core/protocol` on macOS and in the iOS simulator pass; the APK is the same file. `56375d2` differs from `ebb6fa5` in documents only (the context audit `81a2fb7`).
+- Not run: CI's own run on `56375d2` was still going when this was written; the iOS build on `56375d2` (no iOS or shared code changed after the build of 2026-11-30); Windows; the F-Droid container.
