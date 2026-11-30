@@ -332,6 +332,11 @@
 **Cause:** at a swipe iOS disconnects the scene 8 ms before it posts "will terminate", and SwiftUI releases a view's `@StateObject` at the disconnect; an observer with `[weak self]`, or `.onReceive` on a view, finds nothing left.
 **Fix:** register the observer on the model and capture it strongly. To see what iOS really sends, start the app from the Mac with `devicectl … launch --console` and print each lifecycle notification with its time; an app opened by hand has no console. Also: the S9's singer count rises by one for every start from the Mac, because `--terminate-existing` kills the old copy and a killed app stays counted (ble-protocol 10.9).
 
+### The Windows PC's release APK is signed, so its hash never matches CI's (2026-11-29)
+**Problem:** asked for the SHA-256 of `app-release-unsigned.apk` after `./gradlew assembleRelease` on the Windows PC; the file did not exist, only `app-release.apk`, 4 096 bytes larger.
+**Cause:** this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).
+**Fix:** take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.

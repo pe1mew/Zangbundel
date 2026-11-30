@@ -7,10 +7,12 @@
 
 ## What is done here
 
-- **Android releases, and only here:** the signed bundle and the app-key APK (`keystore.properties`, the upload key and `zangbundel-appsigning.jks`; RUNBOOK Step 6, FDROID-RUNBOOK Step 6), uploads to Play, the GitHub release, G-07 on the tag and G-08.
-- **Device tests:** the Android test phones are connected here over adb (below).
-- **The F-Droid container test:** `bash scripts/fdroid-container-test.sh` with Docker Desktop.
-- **The shared core** can be edited and tested here on the JVM. The Apple targets are skipped on Windows: the native tests run only on the Mac.
+**Since 2026-11-30 (the owner's decision): only signing, publishing and F-Droid.** All other work, Android included, is done on the Mac (`memory/machine-mac.md`).
+
+- **Signing and publishing, and only here:** the signed bundle (`keystore.properties`, the upload key) and the app-key APK (`zangbundel-appsigning.jks`, apksigner 34; RUNBOOK Step 6, FDROID-RUNBOOK Step 6), the Play upload, the GitHub release. The keys stay on this PC.
+- **The F-Droid container test:** `bash scripts/fdroid-container-test.sh` with Docker Desktop (start it first: `Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"`); the Mac has no Docker.
+- **Not here any more:** development, `./gradlew check`, fuzzing, the release checks other than signing, device tests, test records. A session here pulls `main` first and pushes (through the owner) before the Mac continues.
+- Before 2026-11-30 everything Android was done here: the paths and phones below are kept for reference.
 
 ## Paths
 

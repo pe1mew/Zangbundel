@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.3 (2026112901)
+
+Behoben: Ein Lagerfeuer, das innerhalb einer Minute nach dem vorigen gestartet wurde, verlor seine Bluetooth-Übertragung, sodass Sänger*innen keine Lieder sahen und nicht teilnehmen konnten. Das neue Lagerfeuer funktioniert jetzt weiter. Unter der Haube wurde der Kern der App umgebaut, damit auch eine iPhone-App ihn nutzen kann; du solltest keinen Unterschied merken. Funktioniert etwas anders als in 0.5.2, sag uns Bescheid.
+
 ### 0.5.2 (2026112801)
 
 Behoben: Wer einen falschen Teilnahmecode eingab, sah die Liedtexte trotzdem. Jetzt erscheint erst etwas, wenn die Leitung den Code angenommen hat. Verbessert: Wenn du ein Lagerfeuer verlässt, erfährt das Telefon der Leitung das öfter, sodass die Zahl der Sänger*innen öfter stimmt. Auf manchen Telefonen ging diese Nachricht manchmal verloren.
