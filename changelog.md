@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.4 after the tag (2026-11-30, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.4` on `bd677b8` builds the same APK as CI and the Mac, `22534f2d…`); the bundle is signed with the upload key; the GitHub release carries `zangbundel-0.5.4.apk` signed with the app signing key (G-08 on the GitHub APK, `31c90a46…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.4; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-11-30-fdroid-0.5.4.md`). The README's GitHub line says 0.5.4.
+
 ## [0.5.4] - 2026-11-30
 
 Prepared for Google Play (versionCode 2026113001), for the internal and closed-testing tracks: five fixes for singers, found in the phone tests of 0.5.3 on 2026-11-30 (`design/test-results/2026-11-30-phones-0.5.3.md`). Three of them a scout can meet at a campfire: after a wrong join code the page could stay empty or the right code not be sent, and after Bluetooth had been off for a moment the campfire was not found again. Release checks: `design/test-results/2026-11-30-release-checks-0.5.4.md`. The entries on the iOS app, the tools and the documents below are in this section because they were written since 0.5.3; the iOS app is not in the APK.
