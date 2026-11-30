@@ -56,3 +56,5 @@ Earlier the same day, with debug builds of the commits before: the runs of `2026
 - a singer refused through more than 64 page items can lose the current song; during a long repair pause a newly pushed song that needs repair waits for it.
 
 **For the Windows PC, after the owner's commit and tag `v0.5.4`:** the bundle with the upload key, G-07 on a fresh clone of the tag against CI, the APK signed with the app signing key for the GitHub release (G-08), the Play upload with the release notes of `docs/store-listing/`, the F-Droid entry and its container test.
+
+**After the tag (2026-11-30, the Windows PC).** All of the above done: tag `v0.5.4` on `bd677b8`, G-07 passes, the GitHub release carries the APK signed with the app signing key (G-08 above), and F-Droid's build container builds the tag identically and accepts that APK's signature (`2026-11-30-fdroid-0.5.4.md`). The owner uploaded the bundle to Play's internal and closed-testing tracks on 2026-11-30, with the store-listing release notes in nl-NL, de-DE and en-GB. G-08 on a Play install is still to do, on the Mac.
