@@ -36,3 +36,5 @@ In the app module only `EndTail.kt` (new) and `Gathering.kt` changed. Nothing ch
 **Known and not fixed in 0.5.3:**
 - a leave notice can still be lost when every retry goes to the same stale leader address (3 of 15 rounds on the Huawei in 0.5.2);
 - a phone with one advertising instance, held by another service, is offered to lead and then cannot start (issue 11).
+
+**After the tag (2026-11-30).** Tag `v0.5.3` on `a058b7a`, G-07 passes, and the GitHub release carries the APK signed with the app signing key (RUNBOOK Step 9.7). The owner uploaded the bundle to Play's internal and closed-testing tracks on 2026-11-30, with the store-listing release notes in nl-NL, de-DE and en-GB. G-08 on a Play install is still to do.
