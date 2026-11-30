@@ -55,8 +55,12 @@ class SingerMachine(private val random: Random = Random.Default) {
         data class JoinAnswered(override val now: Long, val result: Int) : Event
         /** The user entered the join code again after result 1. */
         data class CodeEntered(override val now: Long) : Event
-        /** A connection for registration or repair failed (status 133, timeout) or the leader answered `0x84`. */
-        data class ConnectionFailed(override val now: Long) : Event
+        /**
+         * A connection failed (status 133, timeout) or the leader answered `0x84`. [repair] says which it was:
+         * the repair connection of 10.4, or else the registration of 10.2. Both can be under way at once, and
+         * each has its own retry.
+         */
+        data class ConnectionFailed(override val now: Long, val repair: Boolean) : Event
         data class RepairDone(override val now: Long) : Event
         data class Tick(override val now: Long) : Event
         data class LeaveRequested(override val now: Long) : Event
@@ -268,6 +272,11 @@ class SingerMachine(private val random: Random = Random.Default) {
         // 10.4: exponential backoff from 300 ms, doubling, capped at 2 s, ±25 % jitter.
         val delay = jitter(backoffMs)
         backoffMs = minOf(backoffMs * 2, BACKOFF_CAP_MS)
+        if (e.repair) {
+            // The repair's own retry; a registration under way at the same time keeps waiting for its answer.
+            if (state == SingerState.REPAIRING) repairRetryAt = e.now + delay
+            return
+        }
         when {
             state == SingerState.REGISTERING -> { registerAsked = false; registrationRetryAt = e.now + delay }
             registerAsked && !registered -> {
@@ -276,7 +285,6 @@ class SingerMachine(private val random: Random = Random.Default) {
                 registerAsked = false
                 registrationRetryAt = e.now + if (codeWaiting) delay else random.nextLong(REGISTRATION_RETRY_MIN_MS, REGISTRATION_RETRY_MAX_MS + 1)
             }
-            state == SingerState.REPAIRING -> repairRetryAt = e.now + delay
         }
     }
 

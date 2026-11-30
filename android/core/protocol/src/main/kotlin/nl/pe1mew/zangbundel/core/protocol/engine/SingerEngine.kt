@@ -537,7 +537,7 @@ class SingerEngine(
         if (address == null || g == null) return
         val caps = JoinRequest.CAP_LEGACY or (if (transport.capabilities.extendedAdvertising) JoinRequest.CAP_EXTENDED else 0)
         val request = JoinRequest(ProtocolConstants.PROTOCOL_MAJOR, ProtocolConstants.PROTOCOL_MINOR, sid, name = name, code = code, caps = caps, gid = g, xk = xk.publicKey)
-        val client = try { GattClient(transport.connect(address), crypto) } catch (e: Transport.GattException) { failed(); return }
+        val client = try { GattClient(transport.connect(address), crypto) } catch (e: Transport.GattException) { failed(repair = false); return }
         try {
             if (mutex.withLock { pk == null }) {
                 val info = client.readInfo()
@@ -549,7 +549,7 @@ class SingerEngine(
                 stateRead = mutex.withLock { if (state == null && pk != null) state(lastSeq ?: 0, bytes, viaRepair = true); state != null }
             }
             val s = mutex.withLock { state }
-            if (s == null) { failed(); return }
+            if (s == null) { failed(repair = false); return }
             val response = client.join(request, s.body.ek, xk)
             mutex.withLock {
                 if (response.tok != null) token = response.tok
@@ -559,7 +559,7 @@ class SingerEngine(
             // 10.2 (v0.23): the state came on this connection; fetch here what its manifest names and no frame of has come.
             if (stateRead) transferAll(client, mutex.withLock { unheardDocuments() })
         } catch (e: Transport.GattException) {
-            failed()
+            failed(repair = false)
         } finally {
             runCatching { client.close() }
         }
@@ -569,7 +569,7 @@ class SingerEngine(
     private suspend fun repair(groups: List<Pair<Int, Int>>) {
         val started = clock()
         val address = mutex.withLock { leader } ?: return
-        val client = try { GattClient(transport.connect(address), crypto) } catch (e: Transport.GattException) { failed(); return }
+        val client = try { GattClient(transport.connect(address), crypto) } catch (e: Transport.GattException) { failed(repair = true); return }
         var ok = true
         var failure: String? = null
         try {
@@ -583,7 +583,7 @@ class SingerEngine(
         }
         _events.tryEmit(Event.Repaired(clock(), groups, ok, clock() - started, failure))
         mutex.withLock {
-            apply(machine.handle(if (ok) SingerMachine.Event.RepairDone(clock()) else SingerMachine.Event.ConnectionFailed(clock())))
+            apply(machine.handle(if (ok) SingerMachine.Event.RepairDone(clock()) else SingerMachine.Event.ConnectionFailed(clock(), repair = true)))
         }
     }
 
@@ -636,7 +636,7 @@ class SingerEngine(
         return TransferRequest(doc, dv, hash, ranges)
     }
 
-    private suspend fun failed() = mutex.withLock { apply(machine.handle(SingerMachine.Event.ConnectionFailed(clock()))) }
+    private suspend fun failed(repair: Boolean) = mutex.withLock { apply(machine.handle(SingerMachine.Event.ConnectionFailed(clock(), repair))) }
 
     companion object {
         const val TICK_MS = 250L

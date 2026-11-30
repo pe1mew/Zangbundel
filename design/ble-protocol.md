@@ -5,8 +5,8 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.53 (draft) |
-| Date | 2026-11-29 |
+| Document version | 0.54 (draft) |
+| Date | 2026-11-30 |
 | Author | Remko Welling |
 | Status | Draft for review |
 | Depends on | `design/functional-requirements.md` v0.26 |
@@ -66,6 +66,7 @@
 | 0.51 | 2026-11-06 | Depends on FRD v0.25 (FR-GEN-09: the app update check on About; FR-NET-01, FR-NET-03 amended for it); no change: nothing of it goes over the air. |
 | 0.52 | 2026-11-06 | Depends on FRD v0.26 (FR-LIB-05, FR-LIB-08, FR-LIB-09: library packages carry a format 1.1 view; the UUID form is no longer reserved). No change: a package and its view share one library id, so the song reference of section 5 is unchanged. |
 | 0.53 | 2026-11-29 | 10.10 step 2: the 60 s after the end stop at once when the same device starts or joins another gathering. Written with the fix of a defect found that day on a Samsung S9, where the ended gathering's stop took the next gathering's advertising sets and GATT server (`design/test-results/2026-11-29-ios-singer.md`); the fix is in the source, not in a release. Put to the owner with it. |
+| 0.54 | 2026-11-30 | 15.1, scanning (the owner's decision of 2026-11-30): the one scan is started again once each time the Bluetooth adapter reports that it is on, because Android ends every scan when Bluetooth is switched off and starts none when it returns; found on a Samsung S9, where a singer then heard nothing more of its gathering (`design/test-results/2026-11-30-phones-0.5.3.md`). No other restart of a running scan; nothing changes on the air. |
 
 ---
 
@@ -935,7 +936,7 @@ Link-layer encryption is deliberately not used: it would require system pairing,
 - Leader capability: `getBluetoothLeAdvertiser()` non-null and `isMultipleAdvertisementSupported()` for the broadcast channel; `isLeExtendedAdvertisingSupported()` and `getLeMaximumAdvertisingDataLength()` for the extended carrier. Without multiple-advertisement support the device leads in degraded mode (7.8).
 - Advertising sets: `BluetoothLeAdvertiser.startAdvertisingSet` with `AdvertisingSetParameters` (`setLegacyMode(true)`, `setConnectable(false)`, `setScannable(true)` for legacy data sets; `setLegacyMode(false)`, `setPrimaryPhy(LE_1M)`, `setSecondaryPhy(LE_2M)` for the extended set; `setInterval(INTERVAL_LOW)` = 160 units = 100 ms; `INTERVAL_HIGH` is 1 s). Frame content is replaced with `AdvertisingSet.setAdvertisingData` / `setScanResponseData` every 100 ms per set; the first radio check measured 6–17 ms per update on two phones (`design/test-results/2026-10-25-F-01.md`), and battery cost remains open (Q3).
 - Extended frames: one `addManufacturerData(0xFFFF, frame)` entry and nothing else in the `AdvertiseData`; no device name, no TX power level. On `ADVERTISE_FAILED_DATA_TOO_LARGE` lower `fs` (7.1).
-- Scanning: one continuous scan with `ScanFilter.setManufacturerData(0xFFFF, data, mask)` (two filters: beacon and data frames) plus the service UUID filter; `SCAN_MODE_LOW_LATENCY`, `CALLBACK_TYPE_ALL_MATCHES`, `setLegacy(false)` where supported. Do not restart scans (Android throttles more than 5 starts in 30 s).
+- Scanning: one continuous scan with `ScanFilter.setManufacturerData(0xFFFF, data, mask)` (two filters: beacon and data frames) plus the service UUID filter; `SCAN_MODE_LOW_LATENCY`, `CALLBACK_TYPE_ALL_MATCHES`, `setLegacy(false)` where supported. Do not restart a scan that is running (Android throttles more than 5 starts in 30 s; the leader's listening of 2 s every 30 s, 10.1, is two starts a minute and stays under it), with one exception *(v0.54)*: Android ends every scan when Bluetooth is switched off and starts none when it comes back, so the scan the app still wants is started again once each time the adapter reports that it is on (`BluetoothAdapter.ACTION_STATE_CHANGED`, state on). No guard against repeated switching: five in 30 s is not expected, and the next switch recovers a throttled start.
 - GATT server: notifications serialised on `onNotificationSent`; `cancelConnection` to shed load; expect status 133 on singers when saturated.
 - Foreground service with the "connected device" type on the leader so advertising survives screen-off [FR-GATH-15].
 - Libraries: CBOR via `jackson-dataformat-cbor` or `cbor-java`; Ed25519 signatures and sealed boxes via libsodium (`lazysodium-android`), which gives both primitives from one audited library; DEFLATE via `java.util.zip`.

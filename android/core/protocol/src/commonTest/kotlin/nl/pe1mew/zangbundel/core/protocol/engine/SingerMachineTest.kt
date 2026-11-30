@@ -166,7 +166,7 @@ class SingerMachineTest {
         val m = machine()
         m.handle(Event.Selected(0, gid, Carrier.LEGACY))
         m.handle(Event.StateApplied(10, 1, false, false))            // registers
-        m.handle(Event.ConnectionFailed(20))                         // a retry is set, a few hundred ms on
+        m.handle(Event.ConnectionFailed(20, repair = false))                         // a retry is set, a few hundred ms on
         assertIs<Effect.Register>(m.handle(Event.StateApplied(30, 2, false, false)).single { it is Effect.Register })
         m.handle(Event.JoinAnswered(100, JoinResponse.WRONG_CODE))
         assertTrue(m.handle(Event.Tick(1_000)).none { it is Effect.Register })     // the waiting retry holds
@@ -185,6 +185,35 @@ class SingerMachineTest {
     }
 
     @Test
+    fun `a repair that fails while a registration is under way keeps both`() {
+        // Seen in a review on 2026-11-30: the failure was taken for the registration - the repair then had no
+        // retry and the answer to the registration was dropped.
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.StateApplied(10, 1, false, false))
+        m.handle(Event.JoinAnswered(100, JoinResponse.WRONG_CODE))
+        m.handle(Event.Tick(100 + SingerMachine.RECONNECTING_AFTER_MS))
+        val back = 200 + SingerMachine.RECONNECTING_AFTER_MS
+        m.handle(Event.BeaconSeen(back, gid, 1, ended = false, busy = false))
+        m.handle(Event.FrameProgress(back, SONG, 5, 1, 125))
+        var now = back
+        repeat(40) { if (m.state != SingerState.REPAIRING) { now += 250; m.handle(Event.BeaconSeen(now, gid, 1, false, false)); m.handle(Event.Tick(now)) } }
+        assertEquals(SingerState.REPAIRING, m.state)
+        assertIs<Effect.Register>(m.handle(Event.CodeEntered(now + 10)).single { it is Effect.Register })
+        m.handle(Event.ConnectionFailed(now + 20, repair = true))
+        // The registration's answer still counts: it comes before any tick could have registered anew.
+        m.handle(Event.JoinAnswered(now + 20, JoinResponse.ACCEPTED))
+        assertTrue(m.registered)
+        // And the repair is tried again by itself.
+        var retry: Effect.Repair? = null
+        for (t in now + 20..now + 1_000 step 10) {
+            retry = m.handle(Event.Tick(t)).filterIsInstance<Effect.Repair>().firstOrNull() ?: continue
+            break
+        }
+        assertEquals(listOf(SONG to 5), retry!!.groups)
+    }
+
+    @Test
     fun `a new code whose connection fails is tried again within seconds`() {
         val m = machine()
         m.handle(Event.Selected(0, gid, Carrier.LEGACY))
@@ -195,7 +224,7 @@ class SingerMachineTest {
         m.handle(Event.BeaconSeen(back, gid, 1, ended = false, busy = false))
         assertEquals(SingerState.LISTENING, m.state)
         m.handle(Event.CodeEntered(back + 100))
-        m.handle(Event.ConnectionFailed(back + 200))
+        m.handle(Event.ConnectionFailed(back + 200, repair = false))
         // Within the backoff's cap and its jitter, not the 30 to 60 s of a background retry.
         val fx = m.handle(Event.Tick(back + 200 + SingerMachine.BACKOFF_CAP_MS * 5 / 4))
         assertIs<Effect.Register>(fx.single { it is Effect.Register })
@@ -208,7 +237,7 @@ class SingerMachineTest {
         m.handle(Event.StateApplied(0, 1, false, false))
         var now = 0L
         for (base in listOf(300L, 600L, 1_200L, 2_000L, 2_000L)) {
-            m.handle(Event.ConnectionFailed(now))
+            m.handle(Event.ConnectionFailed(now, repair = false))
             var at: Long? = null
             for (t in now..now + 3_000 step 5) {
                 m.handle(Event.BeaconSeen(t, gid, 1, false, false))
@@ -336,7 +365,7 @@ class SingerMachineTest {
         val m = listening()
         m.handle(Event.FrameProgress(2_000, SONG, 5, 1, 125))
         m.handle(Event.Tick(5_000))
-        m.handle(Event.ConnectionFailed(5_100))
+        m.handle(Event.ConnectionFailed(5_100, repair = true))
         var retry: Effect.Repair? = null
         for (t in 5_100L..5_600L step 10) {
             retry = m.handle(Event.Tick(t)).filterIsInstance<Effect.Repair>().firstOrNull() ?: continue
@@ -403,7 +432,7 @@ class SingerMachineTest {
         assertTrue(m.handle(Event.Tick(1_400)).none { it is Effect.Register })
         assertIs<Effect.Register>(m.handle(Event.Tick(1_500)).single())
         assertTrue(m.handle(Event.Tick(1_750)).none { it is Effect.Register })          // asked once
-        m.handle(Event.ConnectionFailed(1_800))
+        m.handle(Event.ConnectionFailed(1_800, repair = false))
         val retry = (1_900L..4_000L step 250).flatMap { m.handle(Event.Tick(it)) }
         assertEquals(1, retry.count { it is Effect.Register })                           // after the backoff
     }

@@ -5,11 +5,11 @@
 | Document | Song file format and library repository layout |
 | Project | Zangbundel – campfire songbook app |
 | Format version | 1.1 (draft; 1.0 plus setlists, section 13) |
-| Document version | 0.30 (draft) |
-| Date | 2026-11-29 |
+| Document version | 0.31 (draft) |
+| Date | 2026-11-30 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.53 |
+| Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.54 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -43,6 +43,7 @@
 | 0.28 | 2026-11-07 | 4.2: which tag label is shown, decided by the owner: the app's language, then its main language, then English, then the label whose language code sorts first, then the tag id. It holds for `zangbundel.json` and for a package's manifest (12.11). The app before this version came close but differed: it skipped the exact language tag (it matched the primary subtag only), compared codes case-sensitively, and took the remaining label in file order; it now follows 4.2. The library manager's FDS (APP-27) points here. Written by the library session. No format change. |
 | 0.29 | 2026-11-15 | A hard bound on the canonical line list, against chorus repeats that double a song, from the app's proposal `design/proposals/2026-11-12-chorus-repeat-bound.md` (assessment SP-41). The owner approved the app side on 2026-11-12; the library session agreed the number and the code. 5.5: at most 32 768 lines, checked before each repeat is copied, or the song is refused with the new S013. 7.2: a `{chorus}` inside a chorus definition is part of that chorus, as the app has always read it. 11.3: S013. 7.2 also writes down a reading settled on 2026-11-07 (`design/proposals/2026-11-07-fds-0.8-readings.md`, reading 6): `{chorus: label}` with several choruses of that label repeats the most recent. The line list of every song within the bound is unchanged. Conformance vector `chorus-repeat-bound`. Written by the library session. No format change. |
 | 0.30 | 2026-11-29 | Depends on BLE protocol v0.53 (10.10: the end's 60 s stop when the device starts or joins another gathering); no format change. |
+| 0.31 | 2026-11-30 | Depends on BLE protocol v0.54 (15.1: the scan starts again when Bluetooth returns); no format change. 6.1, the *Redistribute* row: the bar in `yes\|no` is escaped, so the row no longer loses its last cell when rendered; the directive is unchanged. |
 
 ---
 
@@ -335,7 +336,7 @@ Metadata lives in directives, normally at the top of the file. Metadata directiv
 | Tag | `{meta: tag <tag>}` | SHOULD | One tag per directive; repeatable. Tag syntax as a song id (`kampvuur`, `welpen`, `kerst`). Labels come from `zangbundel.json` (section 4.2). | FR-LIB-04, FR-LIB-30 |
 | Melody | `{meta: melody …}` | MAY | "Sung to the tune of …": the title of the melody when it differs from the song, e.g. `Oh My Darling, Clementine`. | FR-LIB-04 |
 | Variant group | `{meta: variant-group <id>}` | MAY | Songs in one library with the same value are translations or variants of each other (same melody, other words). Syntax as a song id. The app offers "show this song in …" among the members. | FR-LANG-06, FR-LEAD-07 |
-| Redistribute | `{meta: redistribute yes|no}` | MAY | Default `yes`. `no` marks the song *display only*: the leader pushes only the song reference, never the file, and singers need the library installed. | FR-LIB-22 |
+| Redistribute | `{meta: redistribute yes\|no}` | MAY | Default `yes`. `no` marks the song *display only*: the leader pushes only the song reference, never the file, and singers need the library installed. | FR-LIB-22 |
 | Key | `{key: …}` | MAY | Musical key, e.g. `G`, `Am`. Shown in the info screen in P1; used by the musician view in P3. | FR-INST-03 |
 | Capo | `{capo: …}` | MAY | Integer fret. P3. | FR-INST-03 |
 | Tempo | `{tempo: …}` | MAY | Beats per minute. | |
