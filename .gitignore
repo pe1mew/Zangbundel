@@ -28,6 +28,8 @@ raw/
 Thumbs.db
 
 # Note: .claude/ is deliberately NOT ignored; .claude/review-profile.md is tracked on purpose.
+# Only Claude Code's per-user permissions file is ignored, on every machine.
+.claude/settings.local.json
 
 # Jazzer working corpus (scripts/fuzz.sh); findings live in src/fuzz/resources and are committed.
 .cifuzz-corpus/

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ## [Unreleased]
 
 - 0.5.3 after the tag (2026-11-30): tag `v0.5.3` on `a058b7a`; G-07 passes (the tag's build equals CI's, `803f6521…`); the GitHub release carries `zangbundel-0.5.3.apk` signed with the app signing key (G-08 on the GitHub APK, `23f02af9…`); on Play's internal and closed-testing tracks (the owner). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.3 (`a058b7a`); in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-11-30-fdroid-0.5.3.md`). The README's status of 30 November 2026 says 0.5.3.
+- Agent context trimmed after the framework audit of 2026-11-29 (agent-ready-projects v1.49.2, latest v1.56.0): `memory/MEMORY.md` from 41k to about 30k characters, its history bullets moved verbatim to `memory/archive/index-2026-11.md` and its Key File Paths to `memory/key-paths.md`, the Active Decision on lyrics dropped and the one on Google Play shortened because `CLAUDE.md`'s hard constraints carry both; `CLAUDE.md`'s repository tree moved to `memory/key-paths.md`, its status and intro brought up to date; the gotcha log captures when found and archives into `memory/archive/`; `.claude/settings.local.json` ignored. The framework stamp is unchanged until the skills are reinstalled.
 
 ## [0.5.3] - 2026-11-29
 

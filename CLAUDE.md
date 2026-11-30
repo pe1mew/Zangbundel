@@ -1,6 +1,6 @@
 ---
-stack: Android app in Kotlin and Jetpack Compose (android/, Gradle), iOS later; Markdown design specifications; BLE; git-hosted song libraries in a ChordPro profile
-status: Prototype — specifications complete for phase 1; app scaffolded, protocol core in progress
+stack: Android app in Kotlin and Jetpack Compose (android/, Gradle), iOS app in SwiftUI (ios/) on a Kotlin Multiplatform core; Markdown design specifications; BLE; git-hosted song libraries in a ChordPro profile
+status: Phase 1 Android app in closed testing on Google Play; iOS singer in progress
 repo: github.com/pe1mew/Zangbundel
 framework: agent-ready-projects v1.49.2
 ---
@@ -10,7 +10,7 @@ framework: agent-ready-projects v1.49.2
 <!-- Canonical project file for Claude Code. No AGENTS.md exists; if one is
      added later, this file stays canonical and AGENTS.md should say so. -->
 
-Zangbundel is a campfire songbook app for scouting groups. One phone is the **leader**: it starts a gathering, advertises a BLE beacon and broadcasts the lyrics of the current song to every **singer** phone around the fire, with no internet involved. Lyrics come from external git-hosted libraries so copyright stays outside the app. Phase 1 is the songbook over BLE, phase 2 karaoke, phase 3 chords and notation. The specifications are complete for phase 1. The Android project in `android/` is scaffolded as the architecture prescribes (modules, build, manifest, resources, a first test per core module); the protocol, parsers, storage and screens are being written against it.
+Zangbundel is a campfire songbook app for scouting groups. One phone is the **leader**: it starts a gathering, advertises a BLE beacon and broadcasts the lyrics of the current song to every **singer** phone around the fire, with no internet involved. Lyrics come from external git-hosted libraries so copyright stays outside the app. Phase 1 is the songbook over BLE, phase 2 karaoke, phase 3 chords and notation. The specifications are complete for phase 1. The Android app in `android/` implements most of phase 1 and is in closed testing on Google Play; an iOS app on the shared Kotlin Multiplatform core is being built in `ios/`.
 
 ## Before You Start
 
@@ -31,10 +31,11 @@ Zangbundel is a campfire songbook app for scouting groups. One phone is the **le
 | Changing deployment or infra, or anything about Google Play (account, tracks, signing, listing, releases) | `docs/RUNBOOK.md` — operational how-to; the fixed Play decisions (application ID, SDK levels, version scheme) live there. |
 | Anything about the App Store, TestFlight, the Apple account or iOS signing | `docs/IOS-RUNBOOK.md` (draft); building on the Mac is `ios/README.md`. |
 | Anything about F-Droid, adding a dependency to the app, or choosing the app signing key | `docs/FDROID-RUNBOOK.md` — what F-Droid requires, the signing decision that must precede the first Play upload, anti-features, metadata, submission. |
-| Stuck or debugging something weird | `memory/gotcha-log.md` — problem-fix archive |
+| Looking for a file or a folder and what it holds | `memory/key-paths.md` — the important files, design sections and code paths, and the repository tree. |
+| Stuck or debugging something weird | `memory/gotcha-log.md` — problem-fix archive; log a fix when found |
 | **Before committing** | Diff-driven review, lenses chosen by what changed — `/review-changes` where your tool has skills, otherwise paste `templates/review-changes.md` <!-- placeholder --> as a prompt. This row is what fires it: nothing else prompts either party mid-flow. ⚠️ Since v1.40.0 it needs a per-repo **review profile** at `.claude/review-profile.md` — the same path whatever your tool, per `templates/README.md` <!-- placeholder -->. Copy `templates/review-profile.md` <!-- placeholder --> and fill it in; without one it STOPS rather than reviewing at LOW. |
 | Ending a session | `memory/gotcha-log.md` — review, promote patterns, retire stale entries. Then `/curate`, or paste `templates/curate.md` <!-- placeholder -->. |
-| Periodic — monthly, after restructuring, and when cutting a release | `/audit-context` (structural health across the layers), or paste `templates/audit-context.md` <!-- placeholder -->. No `/release` skill is installed: the project cuts no versioned releases yet. |
+| Periodic — monthly, after restructuring, and when cutting a release | `/audit-context` (structural health across the layers), or paste `templates/audit-context.md` <!-- placeholder -->. No `/release` skill is installed: releases follow `docs/RUNBOOK.md` and the release gate in `design/test-plan.md`. |
 
 ## Hard Constraints
 
@@ -65,53 +66,9 @@ The product, as specified:
              (register, song request, delegate command, repair of missed frames)
 ```
 
-The repository, today:
-
-```
-Zangbundel/
-├── CLAUDE.md                     ← this file (Layer 1)
-├── design/
-│   ├── prompts.md                ← the original ask, verbatim
-│   ├── functional-requirements.md  ← FRD: what the app must do (canonical)
-│   ├── ble-protocol.md           ← how leader and singers talk (depends on FRD)
-│   ├── song-format.md            ← song file, library, release archive and setlist spec (depends on FRD and protocol)
-│   ├── guiDesign.md              ← GUI decisions D-nn for every screen (depends on FRD)
-│   ├── architecture.md           ← how the app is built: decisions A-nn, modules, storage, build, tests
-│   ├── test-plan.md              ← what is tested, how, pass criteria, field tests, release gate
-│   ├── security-privacy-assessment.md ← findings SP-nn, accepted risks
-│   ├── test-results/             ← one file per test run, YYYY-MM-DD-<id>.md
-│   ├── proposals/                ← dated change proposals awaiting the owner's approval
-│   ├── gui/                      ← backdrop photograph and exports, singer-mode flowchart (.puml/.svg/.png)
-│   ├── ble/                      ← BLE sequence diagrams per scenario (.puml/.svg/.png)
-│   ├── icon/                     ← app icon master, launcher layers, feature graphic
-│   └── icon-proposals/           ← the six icon proposals and their contact sheet
-├── scripts/check-design.sh       ← cross-document consistency check; store-metadata.sh writes fastlane/ from docs/store-listing/; fdroid-container-test.sh builds as F-Droid does; check-translation.py checks the app's languages, test-check-translation.py checks that check
-├── fastlane/metadata/android/    ← F-Droid's store texts and graphics, generated; never edit by hand
-├── docs/
-│   ├── RUNBOOK.md                ← Google Play setup, signing, tracks, release flow
-│   ├── FDROID-RUNBOOK.md         ← F-Droid requirements, signing decision, metadata, submission
-│   ├── TRANSLATING.md            ← for translators and reviewers: rules, the check script, pull requests
-│   ├── privacy-policy.md         ← published for the Play listing (EN + NL)
-│   ├── privacy/, j/              ← GitHub Pages: rendered privacy policy, join-and-install page
-│   ├── app-links/                ← assetlinks template and intent filters for App Links
-│   ├── fdroid/                   ← F-Droid build metadata, copied into a fork of fdroiddata at submission
-│   └── store-listing/            ← listing texts and graphics for Play, the source of fastlane/
-├── wiki/                         ← sources of the GitHub wiki: Home, Handleiding (nl), Manual (en); the owner pushes them to the wiki repo
-├── memory/                       ← MEMORY.md index, gotcha-log.md, machine-*.md, session records (committed, shared)
-├── .claude/                      ← review-profile.md, launch.json (preview servers)
-├── raw/                          ← owner's scratch folder, ignored by git
-├── README.md, changelog.md, contributing.md, code_of_conduct.md, license.md, LICENSE, NOTICE
-├── .gitattributes                ← LF for scripts; conformance vectors byte-exact (-text)
-├── .github/workflows/android.yml ← CI: design check, unit tests, lint, unsigned release APK
-├── ios/                          ← the iOS app's Xcode project (A-29, `ios/README.md`)
-└── android/                      ← the Gradle project: core/{model,songformat,protocol,testing,framework}, platform/{ble,crypto,storage,net,apple}, app
-```
+The repository: `design/` the specifications, `android/` the Gradle project (`core/`, `platform/`, `app`), `ios/` the Xcode project, `docs/` runbooks and published pages, `memory/` the shared memory, `scripts/` the checks. The full tree, folder by folder, is in `memory/key-paths.md` (Before You Start, "Looking for a file or a folder").
 
 Dependency order among the specs: FRD → protocol → song format → GUI design. Change upstream first. The song library itself lives in a separate repository, `github.com/pe1mew/Zangbundel-bibliotheek`, with the validator and release tool that implement song-format sections 11 to 13.
-
-## Key Paths
-
-The table of important files and what each holds is in `memory/key-paths.md` (moved there verbatim on 2026-10-25). The design documents are also routed by Before You Start and shown in the tree above.
 
 ## How to Work Here
 

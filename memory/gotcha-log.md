@@ -4,7 +4,10 @@
      Part of the self-learning loop: Capture → Surface → Promote → Retire.
 
      PROMOTION LIFECYCLE:
-     - New entries start here (Capture phase)
+     - New entries start here (Capture phase), when the problem is found:
+       a context compaction before session end loses it. Write pending
+       entries before one, and ask its summary to keep the user's
+       corrections verbatim (Claude Code: `PreCompact` hook, `/compact <text>`).
      - At end-of-session, review for patterns (Surface phase)
      - When an entry recurs 2-3 times, promote it to the relevant topic file
        as an "if X, then Y" pattern (Promote phase). Word it without the
@@ -24,14 +27,14 @@
 
      ARCHIVE WHEN IT GROWS; STILL DON'T DELETE. Once most of what a grep
      returns is resolved, MOVE entries that are resolved AND dated before the
-     current month to gotcha-log-archive.md beside this file:
+     current month to gotcha-log-archive.md in the memory/archive/ folder:
      - Select on the `[RESOLVED` PREFIX. Read the kept side, not only the count.
      - Never move `[OPEN]` or `[PARKED]` entries, however old.
      - The Promoted and Mechanized tables stay here.
      - End an entry at the next `##` OR `###` heading.
      - Move, never summarise: afterwards every heading is in exactly one of
        the two files and no body line is missing from both.
-     - Point each file at the other, and point the project file's
+     - Point each file at the other by repo-root path, and point the project file's
        stuck-or-debugging row at both.
 
      This file is tracked in git, so its history is available: questions
