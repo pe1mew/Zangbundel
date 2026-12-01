@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.5 after the tag (2026-12-01, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.5` on `23d1d00` builds the same APK as CI and the Mac, `0f368f91…`); the bundle is signed with the upload key; the GitHub release carries `zangbundel-0.5.5.apk` signed with the app signing key (G-08 on the GitHub APK, `bc5fda62…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.5; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-01-fdroid-0.5.5.md`). The owner uploaded the bundle to Play's internal and closed-testing tracks on 2026-12-01; G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.5.
+
 ## [0.5.5] - 2026-12-01
 
 Prepared for Google Play (versionCode 2026120101), for the internal and closed-testing tracks: **the app of 0.5.4 under a new version number.** Testers could not update to 0.5.4 from Play, for a reason not found (the owner, 2026-12-01); a new submission is expected to clear it. No code of the app changed since tag `v0.5.4` (`git diff v0.5.4 -- android ios`: empty); only `versionCode` and `versionName`. So what reaches the testers with 0.5.5 is what 0.5.4 held: the five fixes for singers and the changes of ble-protocol v0.54 and v0.55. Release checks: `design/test-results/2026-12-01-release-checks-0.5.5.md`.
