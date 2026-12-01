@@ -2,6 +2,8 @@
 
 Draft, 2026-11-29. How Zangbundel gets onto iPhones: the Apple account, signing, TestFlight and the App Store. It is the iOS counterpart of `docs/RUNBOOK.md`. Building and running on the Mac is in `ios/README.md`; how the app is put together is architecture A-27 to A-29.
 
+Scope (the owner's decision of 2026-12-01, architecture A-34): the iOS app only sings; it does not lead and has no libraries. What goes to Apple is a singer's app.
+
 Status: no Apple Developer Program enrolment. The app runs on the owner's iPhone XR from Xcode with a free Apple ID (the owner's decision 5 of `design/proposals/2026-11-28-ios-preparation.md`). Nothing has been uploaded to Apple. **Prices, review times and the exact wording of Apple's forms below are from memory and must be checked on Apple's pages at the time; they change.**
 
 ## Principles

@@ -118,8 +118,8 @@ Each step ends in something that runs on the XR and is recorded.
 1. **The probe** (section 3). Needs: the Bluetooth permission, SP-46. No protocol code.
 2. **A singer that joins an open gathering and shows the lyrics**, without a library and without storing anything: the transport, the singer engine from the shared core, one screen. Needs the crypto binding, because the singer verifies the leader's signed state.
 3. **The join code, the QR link and requests**: sealed payloads, the universal link.
-4. **Libraries and the gathering memory**: storage, HTTPS, the songbook.
-5. **The leader**, if decided, in degraded mode.
+4. **Libraries and the gathering memory**: storage, HTTPS, the songbook. *Dropped 2026-12-01 (architecture A-34).*
+5. **The leader**, if decided, in degraded mode. *Dropped 2026-12-01 (architecture A-34).*
 6. **TestFlight**, then the App Store: the developer account, the runbook.
 
 ## 7. The three technical choices
@@ -149,7 +149,7 @@ Recommended: A. The form of the dependency needs its own look at the free-softwa
 ## 8. Decisions for the owner
 
 1. **Approve the probe** (section 3) as the next piece of work, under SP-46's conditions. Recommended: yes. *Approved 2026-11-29.*
-2. *Decided 2026-11-29: yes, an iPhone may lead in phase 1.* **May an iPhone lead at all in phase 1?** It can only lead in degraded mode, in front, with the screen on, and possibly while showing its owner's name to singers (SP-46). Recommended: decide after the probe; build the singer first either way.
+2. *Decided 2026-11-29: yes, an iPhone may lead in phase 1. **Superseded 2026-12-01 by the owner (architecture A-34): an iPhone does not lead until it can broadcast as an Android phone does; the iOS app only sings.*** **May an iPhone lead at all in phase 1?** It can only lead in degraded mode, in front, with the screen on, and possibly while showing its owner's name to singers (SP-46). Recommended: decide after the probe; build the singer first either way.
 3. **The transport in Kotlin (A) or Swift (B).** Recommended: A. *Decided 2026-11-29: Kotlin (architecture A-30).*
 4. **libsodium on iOS (A) or CryptoKit with own code (B).** Recommended: A, with the form of the dependency proposed separately. *Decided 2026-11-29: libsodium (architecture A-31), with the binding named there accepted by the owner the same day.*
 5. **The strings:** generated from the Android files, or kept by hand. Recommended: generated, so one check covers both apps. *Decided 2026-12-01 (the owner left decisions 5 and 6 to the session: "take decisions 5 to 6"): generated (architecture A-33). Not built yet; it comes with the first iOS screen that takes its texts from the catalog.*
