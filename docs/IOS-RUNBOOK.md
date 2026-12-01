@@ -53,10 +53,10 @@ Needed for TestFlight, the App Store and the join link from the camera. Not need
 |---|---|
 | Privacy labels | "Data not collected", if the app then still collects nothing; check against `docs/privacy-policy.md` and the Play Data safety form at that moment. |
 | Privacy policy URL | The page under `docs/privacy/`, with an iOS paragraph added. |
-| Age rating | Fill in the questionnaire from what the app shows: lyrics come from libraries the user adds, so the app itself contains none. The under-18 audience is a reason to be exact, not a reason to choose the Kids category, which brings extra rules. **Open: the owner decides with the questionnaire at hand.** |
+| Age rating | Fill in the questionnaire from what the app shows: lyrics come from the leader's phone during a campfire, so the app itself contains none (the iOS app has no libraries, architecture A-34). The under-18 audience is a reason to be exact, not a reason to choose the Kids category, which brings extra rules. **Open: the owner decides with the questionnaire at hand.** |
 | Encryption (export compliance) | The app signs and seals with libsodium-style cryptography (ble-protocol 8.4). Apple asks whether the app uses encryption beyond what the system provides; the answer and whether an exemption applies must be worked out from Apple's questions at the time. **Open.** |
 | Bluetooth usage text | The sentence of `NSBluetoothAlwaysUsageDescription`, in Dutch and English, per assessment SP-46: what Bluetooth is for, that nothing is located or collected. |
-| Review notes | The app needs two phones to show anything. Explain that, and give the reviewer a way to see lyrics alone (a demo library, or a video); reviews fail on apps the reviewer cannot exercise. |
+| Review notes | The app needs two phones to show anything. Explain that, and give the reviewer a way to see lyrics alone (a video, or a demonstration mode that shows a sample page; the iOS app has no libraries to load); reviews fail on apps the reviewer cannot exercise. |
 
 ## Step 5 – TestFlight
 

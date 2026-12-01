@@ -4,11 +4,11 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.70 (draft) |
-| Date | 2026-11-28 |
+| Document version | 0.71 (draft) |
+| Date | 2026-12-01 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.26, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
+| Depends on | `design/functional-requirements.md` v0.27, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
 
 | Version | Date | Change |
 |---|---|---|
@@ -82,6 +82,7 @@
 | 0.68 | 2026-11-06 | D-44 amended, the owner's request on issue #7: the name field gets a check-mark button while it has the focus; it and the keyboard's *Klaar* key close the keyboard, and *Opgeslagen.* confirms. The name is still saved as it is typed. No FRD change (FR-SING-01). |
 | 0.69 | 2026-11-06 | Depends on FRD v0.26. D-87 and D-88 added, approved by the owner the same day: the library row's version, signing status (fingerprint, or *Niet ondertekend* for every unsigned library, W013), maintainer as plain text and change note; and a package import's one question (FDS M-70 to M-74), refusals (M-36 to M-38, and the app's wording for MAN-08) and W013, with Dutch texts. D-79 gets *ondertekend door*, *niet ondertekend* and *vingerafdruk*, with drafts in the other languages. |
 | 0.70 | 2026-11-28 | D-26 amended (assessment SP-43, the owner's go-ahead the same day): with a join code the singer page shows nothing of the songs until the leader accepts the code, so a refused singer sees no lyrics behind the dialog. Found on two phones after a user report. |
+| 0.71 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; architecture A-34). D-19 says so in one clause. No other decision changes: the screens for leading, libraries and setlists are the Android app's, and D-24 is not extended to the iPhone, since the iOS app offers no leading. |
 
 ---
 
@@ -150,7 +151,7 @@ The app has two kinds of screens that look deliberately different, so a user can
 
 ### 4.1 Leader and singer
 
-**D-19 — At the top level the app is in one of two modes, leader (*kampvuurleider*) or singer (*zanger*), or in neither.** Every installation can take either role [FR-GEN-01]; a device is never in both at once [FR-GEN-02]. The state the app shows at all times [FR-GEN-04] is one of: *idle* (home screen, no gathering), *searching* (home screen, scanning), *leading*, *joined*, *reconnecting* [FR-SING-04], *importing a library*. The rest of this document, and every screen flow added to it later, is written per mode: a gathering screen exists in a **leader variant** and a **singer variant**. The two variants share the lyric view [FR-LEAD-04], the setlist and the theme, text-size and brightness controls (D-17); they differ in the controls that act on the gathering. The leader variant adds push, next, skip, requests and the singer count [FR-LEAD-03, FR-GATH-12]; the singer variant adds leave [FR-GATH-07] and the request form. *Why:* one mental model for users and one navigation tree per role for implementers; a screen that is "almost the same" in both roles is one screen with role-dependent controls, never two screens.
+**D-19 — At the top level the app is in one of two modes, leader (*kampvuurleider*) or singer (*zanger*), or in neither.** Every installation of the Android app can take either role [FR-GEN-01]; the iOS app only sings *(v0.71, FRD v0.27)*; a device is never in both at once [FR-GEN-02]. The state the app shows at all times [FR-GEN-04] is one of: *idle* (home screen, no gathering), *searching* (home screen, scanning), *leading*, *joined*, *reconnecting* [FR-SING-04], *importing a library*. The rest of this document, and every screen flow added to it later, is written per mode: a gathering screen exists in a **leader variant** and a **singer variant**. The two variants share the lyric view [FR-LEAD-04], the setlist and the theme, text-size and brightness controls (D-17); they differ in the controls that act on the gathering. The leader variant adds push, next, skip, requests and the singer count [FR-LEAD-03, FR-GATH-12]; the singer variant adds leave [FR-GATH-07] and the request form. *Why:* one mental model for users and one navigation tree per role for implementers; a screen that is "almost the same" in both roles is one screen with role-dependent controls, never two screens.
 
 **D-20 — The mode is always visible.** Every gathering screen carries a one-line header strip in the secondary text colour: in leader mode the gathering name and the number of singers (`Kampvuur 18 okt · 12 zangers`), in singer mode the gathering name and the connection state (`Kampvuur 18 okt · verbonden` / `· opnieuw verbinden…` / `· beëindigd`) [FR-SING-04, FR-GATH-09, FR-GATH-10]. In the lyric view this strip is the header of FR-DISP-11. The strip is the only place the mode is spelled out; the role is otherwise shown by which controls exist.
 

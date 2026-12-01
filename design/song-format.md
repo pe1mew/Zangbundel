@@ -5,11 +5,11 @@
 | Document | Song file format and library repository layout |
 | Project | Zangbundel – campfire songbook app |
 | Format version | 1.1 (draft; 1.0 plus setlists, section 13) |
-| Document version | 0.32 (draft) |
-| Date | 2026-11-30 |
+| Document version | 0.33 (draft) |
+| Date | 2026-12-01 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.55 |
+| Depends on | `design/functional-requirements.md` v0.27, `design/ble-protocol.md` v0.56 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -45,6 +45,7 @@
 | 0.30 | 2026-11-29 | Depends on BLE protocol v0.53 (10.10: the end's 60 s stop when the device starts or joins another gathering); no format change. |
 | 0.31 | 2026-11-30 | Depends on BLE protocol v0.54 (15.1: the scan starts again when Bluetooth returns); no format change. 6.1, the *Redistribute* row: the bar in `yes\|no` is escaped, so the row no longer loses its last cell when rendered; the directive is unchanged. |
 | 0.32 | 2026-11-30 | Depends on BLE protocol v0.55 (10.4: a longer pause for repairs that keep failing); no format change. |
+| 0.33 | 2026-12-01 | Depends on FRD v0.27 and BLE protocol v0.56 (an iOS device takes part as a singer only); no format change. |
 
 ---
 

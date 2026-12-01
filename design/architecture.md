@@ -4,11 +4,11 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.40 (draft) |
+| Document version | 0.41 (draft) |
 | Date | 2026-12-01 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
-| Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
+| Depends on | `design/functional-requirements.md` v0.27, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
 |---|---|---|
@@ -52,6 +52,7 @@
 | 0.38 | 2026-11-29 | A-28's open point closed: the engine and simulation tests of `core/protocol` also run natively, from `src/engineTest`, with the simulated radio compiled from `core/testing`'s source and the crypto of `platform/apple`. `core/testing` stays a JVM module. No decision changed. |
 | 0.39 | 2026-12-01 | A-33: the iOS app's texts are generated from the Android string files (decision 5 of `design/proposals/2026-11-29-ios-specification.md`, left by the owner to the session). Decided, not built. |
 | 0.40 | 2026-12-01 | A-34 (owner): the iOS app only sings. An iPhone does not lead until it can broadcast as an Android phone does, and the iOS app has no libraries and nothing else a singer does not need. Supersedes decision 2 of 2026-11-29 ("an iPhone may lead in phase 1"), which A-30 quotes. |
+| 0.41 | 2026-12-01 | Depends on FRD v0.27, which carries A-34 into the requirements (FR-BLE-08 amended); no other change. |
 
 ---
 
@@ -229,7 +230,7 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 - **One thread.** CoreBluetooth calls back on the main queue and the engine's scope uses the main dispatcher, so the transport's tables need no lock. Decoding and the erasure code run there too; to be moved off the main thread if a measurement shows the screen stalling.
 - **Bounds on what comes from the air (assessment SP-46, point 4).** Advertisements without the Zangbundel service or the protocol's manufacturer data are dropped unread; manufacturer data longer than an extended frame is refused; at most 32 connectable devices are remembered; a characteristic value over 512 bytes is refused; a connection whose notifications pile up past 4 096 is closed.
 - **The app's side of a campfire is Kotlin too.** `SingerSession` in `core/framework` runs the shared `SingerEngine` on that transport and gives Swift plain properties and one change callback, so no flow or suspending function crosses into Swift. SwiftUI draws; it holds no protocol logic.
-- **An iPhone may lead in phase 1** (the owner, the same message; decision 2 of the proposal). That needs the leader's half here and a change to encoding B, of which only 3 name bytes arrive (ble-protocol 6.3; the measurement above). Neither is built.
+- **An iPhone may lead in phase 1** *(superseded 2026-12-01 by A-34: the iOS app only sings)* (the owner, the same message; decision 2 of the proposal). That needs the leader's half here and a change to encoding B, of which only 3 name bytes arrive (ble-protocol 6.3; the measurement above). Neither is built.
 
 *Why:* the `Transport` interface is suspending functions and flows, which are native in Kotlin and awkward across the border to Swift; and with the transport in Kotlin the engine and the transport are one program that can be tested together. *Not covered by a test:* the transport itself, which needs a radio; it is exercised by the device runs in `design/test-results/`.
 

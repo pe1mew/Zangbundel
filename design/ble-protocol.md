@@ -5,11 +5,11 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.55 (draft) |
-| Date | 2026-11-30 |
+| Document version | 0.56 (draft) |
+| Date | 2026-12-01 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.26 |
+| Depends on | `design/functional-requirements.md` v0.27 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -68,6 +68,7 @@
 | 0.53 | 2026-11-29 | 10.10 step 2: the 60 s after the end stop at once when the same device starts or joins another gathering. Written with the fix of a defect found that day on a Samsung S9, where the ended gathering's stop took the next gathering's advertising sets and GATT server (`design/test-results/2026-11-29-ios-singer.md`); the fix is in the source, not in a release. Put to the owner with it. |
 | 0.54 | 2026-11-30 | 15.1, scanning (the owner's decision of 2026-11-30): the one scan is started again once each time the Bluetooth adapter reports that it is on, because Android ends every scan when Bluetooth is switched off and starts none when it returns; found on a Samsung S9, where a singer then heard nothing more of its gathering (`design/test-results/2026-11-30-phones-0.5.3.md`). No other restart of a running scan; nothing changes on the air. |
 | 0.55 | 2026-11-30 | 10.4: from the seventh repair connection that fails in a row the 2 s cap no longer holds; the pause doubles to 30 s at most, and returns to 300 ms at the first repair that succeeds or when contact is lost (`design/proposals/2026-11-30-repair-backoff.md`, decided 2026-11-30). A singer facing a leader that could not serve connected about every 4 s, 18 times in the 75 s it was watched, with nothing to end it (`design/test-results/2026-11-30-phones-0.5.3.md`). The numbers are a first choice, to be confirmed in the field like the timers of Q9. Nothing changes on the air. |
+| 0.56 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; the owner's decision of 2026-12-01, architecture A-34). 1.1: the purpose says Android in either role and iOS as a singer. 6.3 and 15.2: encoding B and the iOS leader are **not built and not in use**; the text stays as the record of what was specified, with what the radio probe found; the platform fact in 2.2 and the recommendation in 4.1 are marked the same way. 7.8: degraded mode is for an Android device that can open no data set. 16: FR-BLE-08's row. Nothing changes on the air. |
 
 ---
 
@@ -75,7 +76,7 @@
 
 ### 1.1 Purpose
 
-This document specifies how the leader and the singers of a Zangbundel gathering communicate over Bluetooth Low Energy (BLE). It covers discovery (the beacon), the broadcast data channel, joining, song requests, delegate commands, recovery of missed data, reconnection, the end of a gathering, versioning and security. It is written so that an Android and an iOS implementation built from it interoperate in either role (FR-BLE-08).
+This document specifies how the leader and the singers of a Zangbundel gathering communicate over Bluetooth Low Energy (BLE). It covers discovery (the beacon), the broadcast data channel, joining, song requests, delegate commands, recovery of missed data, reconnection, the end of a gathering, versioning and security. It is written so that an Android and an iOS implementation built from it interoperate, Android in either role and iOS as a singer *(v0.56)*, (FR-BLE-08).
 
 ### 1.2 Scope
 
@@ -125,7 +126,7 @@ In scope: everything that travels over the air during a gathering. Out of scope:
 | Android devices that support multiple advertising sets (API 26+, most phones since 2018) can run several independent advertisements at once; each set carries its own 31 + 31 bytes. | The leader runs one discovery beacon set plus one or more data sets. Throughput scales with the number of sets the chip allows. |
 | Extended advertising (BLE 5) carries up to 1650 bytes per advertisement, but one advertising data structure holds at most 255 bytes, Android's `AdvertiseData` takes one manufacturer-data entry per company identifier, and at least one Android 14 phone refuses any single structure above 251 bytes (`design/test-results/2026-10-25-F-01.md`). Sending requires a BLE 5 chip and Android 8+; receiving requires Android 8+ or iOS 13+ with supporting hardware. It is not universal and an iOS app cannot send it. | Extended advertising is the preferred carrier when available; a legacy carrier MUST always run alongside it for singers that cannot receive it. An extended frame fits one manufacturer-data structure (7.1). |
 | Android cannot put an app-chosen local name in an advertisement without renaming the user's Bluetooth adapter. It can send manufacturer-specific data. | Android leaders carry all beacon and data frames in manufacturer data. |
-| An iOS app can advertise only a local name and service UUIDs, and only while in the foreground. | An iOS leader cannot run the broadcast data channel. It runs the discovery beacon in text form (encoding B) and serves everything over GATT (degraded mode, section 7.8). |
+| An iOS app can advertise only a local name and service UUIDs, and only while in the foreground. | An iOS leader cannot run the broadcast data channel. It runs the discovery beacon in text form (encoding B) and serves everything over GATT (degraded mode, section 7.8). *v0.56: so an iOS device does not lead; 6.3.* |
 | The number of simultaneous GATT connections an Android device accepts as a server is set by its Bluetooth stack and is not exposed to apps. In practice it ranges from about 4 to 15. | Connections are the scarce resource. The protocol uses them only for upstream traffic and recovery, never for routine delivery. |
 | A GATT characteristic value is at most 512 bytes; notifications carry at most MTU − 3 bytes (MTU typically 247 Android-to-Android, 185 with iOS, minimum 23). | Anything larger than a few hundred bytes goes through a chunked transfer when fetched over GATT. |
 | BLE device addresses on modern phones are random and rotate roughly every 15 minutes; each advertising set may use its own address. | Gathering identity and frame identity are carried in the payload, never derived from the address. |
@@ -207,7 +208,7 @@ BLE offers a phone app exactly one one-to-many primitive: **advertising**, which
 
 Multicast *semantics* (only the singers of this gathering act on the data) are provided at the application layer: every frame carries `gid16`, scanners filter on it in hardware (Android manufacturer-data filter) and discard the rest. Two gatherings in range therefore coexist on the same broadcast medium without interfering logically; they only share air time. Confidentiality is not a goal (lyrics are public), so broadcasting in clear is acceptable; authenticity is provided by the signed state.
 
-**Recommendation:** **C is the mandatory baseline, D is used automatically when the leader supports it, B remains as the degraded mode** for leaders that cannot broadcast data (iOS leaders, Android devices with a single advertising instance), and **E is an optional extension** (section 11). GATT is kept for registration, requests, delegate control and repair only. Section 12 shows that C meets the 2-second target for singers with the library on any group size and that D meets the 5-second target for singers without it; with C alone the 5-second target for library-less singers depends on the number of advertising sets the leader's chip allows.
+**Recommendation:** **C is the mandatory baseline, D is used automatically when the leader supports it, B remains as the degraded mode** for leaders that cannot broadcast data (Android devices with a single advertising instance; iOS leaders were meant here too and are not built, 6.3), and **E is an optional extension** (section 11). GATT is kept for registration, requests, delegate control and repair only. Section 12 shows that C meets the 2-second target for singers with the library on any group size and that D meets the 5-second target for singers without it; with C alone the 5-second target for library-less singers depends on the number of advertising sets the leader's chip allows.
 
 ---
 
@@ -258,6 +259,8 @@ The beacon carries 12 bytes of fields plus the gathering name (10 before v0.43):
 Company identifier `0xFFFF` is reserved by the Bluetooth SIG for internal use and testing. The project keeps it, since its own identifier is out of reach (Q1, closed 2026-10-28; assessment SP-33).
 
 ### 6.3 Encoding B – iOS leader (text)
+
+*Not built and not in use (v0.56): an iOS device does not lead (FRD v0.27 FR-BLE-08, architecture A-34). Measured on an iPhone XR with iOS 18.7.7: of the 29 bytes below 26 arrive, which leaves 3 bytes of the name, and no singer reads this form when joining (`design/test-results/2026-11-29-ios-radio-probe.md`, `design/proposals/2026-12-01-ios-leader.md`). A leader on iOS, if it ever comes, starts from that proposal and not from the text below.*
 
 - **Advertisement:** the Zangbundel service UUID as the only advertised service.
 - **Scan response:** local name = `"ZB"` + Base32 (RFC 4648, no padding, upper case) of the 12 field bytes (20 characters) + `" "` + up to 6 bytes of `name` (16 characters and 10 bytes before v0.43). Total ≤ 29 bytes.
@@ -432,7 +435,7 @@ The song column is for a burst, in which all legacy sets share the frames (7.4 r
 
 ### 7.8 Degraded mode (no broadcast data channel)
 
-A leader that cannot run any data set (iOS, or an Android device with a single advertising instance) sets `BCAST` = 0 and `EXT` = 0. Singers then behave as in document v0.1: on every beacon `seq` change they connect after a random delay, read State, fetch changed documents by Transfer, and disconnect. The leader manages its slots with `BUSY` (section 10.8). This mode meets the FRD only for small groups and is reported to the leader as "limited capacity on this device".
+A leader that cannot run any data set (an Android device with a single advertising instance; an iOS device does not lead, v0.56) sets `BCAST` = 0 and `EXT` = 0. Singers then behave as in document v0.1: on every beacon `seq` change they connect after a random delay, read State, fetch changed documents by Transfer, and disconnect. The leader manages its slots with `BUSY` (section 10.8). This mode meets the FRD only for small groups and is reported to the leader as "limited capacity on this device".
 
 ---
 
@@ -944,6 +947,8 @@ Link-layer encryption is deliberately not used: it would require system pairing,
 
 ### 15.2 iOS (future)
 
+*v0.56: an iOS device takes part as a singer only (architecture A-34); the Leader line below is not built. The Singer line is as built in `platform/apple` (architecture A-30, A-31), except that the MTU measured is at least 515 and the crypto comes through a Kotlin binding of libsodium.*
+
 - Leader: `CBPeripheralManager`, encoding B, foreground only, degraded mode (no manufacturer data, no extended advertising): all delivery over GATT as in document v0.1.
 - Singer: `CBCentralManager`; foreground scanning without a service filter and with duplicates allowed receives manufacturer data of non-connectable advertisements; background scanning requires a service UUID filter and therefore only sees the beacon, so a backgrounded iOS singer repairs over GATT when foregrounded. Extended advertising reception on iOS 13+ with supporting hardware (`CBCentralManager.supports(.extendedScanAndConnect)`).
 - MTU typically 185; Ed25519 and sealed boxes via Swift-Sodium (libsodium), so the bytes match Android; CryptoKit covers Ed25519 and X25519 but has no sealed box, and the BLAKE2b nonce derivation would have to be hand-written. DEFLATE via the `Compression` framework; CBOR via SwiftCBOR.
@@ -976,7 +981,7 @@ The protocol layer is implemented against four primitives: *advertise(setId, byt
 | FR-BLE-05 | DEFLATE and framing (7.2, 7.3) |
 | FR-BLE-06 | Documents (9.5), Request (9.6), Control (9.8) |
 | FR-BLE-07 | Versioning (14), Join result 3, `0x87` |
-| FR-BLE-08 | Two beacon encodings (6.2, 6.3), degraded mode (7.8), CBOR |
+| FR-BLE-08 | The beacon in encoding A (6.2) and the broadcast are received by Android and iOS singers alike; CBOR; an iOS singer per 15.2. Encoding B (6.3) is not in use |
 | FR-BLE-10 | Broadcast delivery independent of group size (3.2, 7, 12.1); slots (10.8) |
 | FR-BLE-11 | Relay rebroadcast (11) |
 | FR-BLE-12 | Content hash matching (5, 10.3) |

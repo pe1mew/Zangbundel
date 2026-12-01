@@ -131,7 +131,7 @@ Requests, delegates and karaoke on iOS (phase 2); TestFlight and the App Store l
 
 ## 11. What the decision of 2026-12-01 asks of the other documents
 
-Added after the decision; proposed texts, none applied. The FRD is the owner's.
+Added after the decision as proposed texts. *Applied the same day at the owner's word ("write it into FRD"): FRD v0.27 (1.2, 2.2, 2.4, FR-BLE-08, FR-GEN-01) and ble-protocol v0.56 (6.3, 15.2, 7.8). Not applied: the texts of 2026-11-29 that are additions, and the assessment's SP-46.*
 
 - **FRD 1.2 / 2.4** say the design must allow an iOS version "with the same functionality". Proposed: *an iOS version that takes part in a gathering as a singer; leading, libraries and everything a singer does not need stay on Android until iOS can broadcast.*
 - **FR-BLE-08** (MUST: Android and iOS devices take part in the same gathering "in either role"). Proposed: *… can take part in the same gathering: an Android device in either role, an iOS device as a singer.* The protocol stays platform-neutral in what a singer needs.

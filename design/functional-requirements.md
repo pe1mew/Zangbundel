@@ -4,8 +4,8 @@
 |---|---|
 | Document | Functional Requirements Document (FRD) |
 | Project | Zangbundel – campfire songbook app |
-| Version | 0.26 (draft) |
-| Date | 2026-11-06 |
+| Version | 0.27 (draft) |
+| Date | 2026-12-01 |
 | Author | Remko Welling |
 | Status | Draft for review |
 
@@ -36,6 +36,7 @@
 | 0.24 | 2026-11-04 | Library packages from the library manager, approved by the owner (`design/proposals/2026-11-04-library-package-id-and-file-type.md`; the manager's FDS draft 0.4, D-29 to D-33). Added: FR-LIB-08 (import the package format, told apart by content), FR-LIB-09 (the package's `libraryId` is its library id; the UUID form is reserved for packages), FR-LIB-18 (SHOULD: a library handed over by another app, installed only after the user confirms). Amended: FR-LIB-05 (for a package the maintainer contact is optional and the format version serves as the minimum app version), FR-LIB-07 (reporting bad songs applies to release archives and snapshots; a package is accepted whole or not at all), FR-LIB-17 (a package records its library id and version). |
 | 0.25 | 2026-11-06 | The app update check, decided by the owner on issue #6. Added: FR-GEN-09 (SHOULD: on a tap on About, the app reads its latest release from GitHub, the single source of truth, says which version it has and which was released, and offers the place it was installed from). Amended: FR-NET-01 (network also for that check) and FR-NET-03 (GitHub's API for that check only). Assessment SP-38. |
 | 0.26 | 2026-11-06 | Library packages that format 1.1 apps can read, the owner's decision (`design/proposals/2026-11-06-backward-compatible-packages.md`, section 8; the library manager's FDS draft 0.5, D-34 to D-40). Amended: FR-LIB-05 (the maintainer contact is required for a package too), FR-LIB-08 (a package carries a format 1.1 view, read only by older apps and checked against the manifest by new ones; every unsigned library imports with one warning that it is not signed), FR-LIB-09 (the reservation of the UUID form is withdrawn). |
+| 0.27 | 2026-12-01 | The owner's decision of 2026-12-01 (architecture A-34): the iOS app only sings; an iPhone does not lead until iOS lets an app broadcast as Android does, and the iOS app has no libraries or anything else a singer does not need. 1.2 and 2.4 say so; **FR-BLE-08 amended**: an Android device in either role, an iOS device as a singer; **FR-GEN-01 amended** to match (every Android installation is leader or singer); 2.2 likewise; 2.4 says which requirements hold on iOS. No requirement added or withdrawn. The other texts proposed for iOS on 2026-11-29 (`design/proposals/2026-11-29-ios-specification.md` section 4: the Bluetooth question, the screen kept on, receiving the broadcast, a constraint) are not in this version and still wait for the owner. |
 | 0.10 | 2026-10-20 | Q8 closed: no UI languages beyond Dutch and English for now, no right-to-left support; Dutch is primary and English the fallback (`design/guiDesign.md` D-76, D-80). FR-LEAD-40 names the helper code *assistentcode* (guiDesign Q15). No requirement changed in substance. |
 
 ---
@@ -50,7 +51,7 @@ This document describes **what** the Zangbundel app must do. It is the reference
 
 Zangbundel is a mobile songbook app for singing together around a campfire, for example at scouting events. One device acts as the **leader** and distributes lyrics over Bluetooth Low Energy (BLE) to the devices of the **singers** sitting around the fire. The app works without internet access. Lyrics come from an external, version-controlled library (a git repository) so that copyrights and licences are managed outside the app.
 
-The first target platform is Android. The design must allow an iOS version later with the same functionality and interoperability over BLE.
+The first target platform is Android. The design must allow an iOS version that takes part in a gathering as a singer, interoperable over BLE *(v0.27; was: an iOS version later with the same functionality)*. Leading a gathering, libraries and everything else a singer does not need stay on Android until iOS lets an app broadcast as Android does (architecture A-34).
 
 ### 1.3 Document conventions
 
@@ -93,7 +94,7 @@ Everyone around the fire sees the same lyrics at the same moment on their own ph
 | **Delegate** | A singer appointed by the leader during the gathering. Handles requests and pushes songs as the leader would, so the leader can sing or play. Cannot end the gathering or appoint other delegates. |
 | **Library maintainer** | A person (outside the app) who edits the git repository with songs, metadata and licence information. Not an app user role, but the app's import rules are written for them. |
 
-A device is not permanently a leader or a singer. Any installation can start a gathering (becoming leader) or join one (becoming singer). A device is never both at the same time.
+A device is not permanently a leader or a singer. Any installation on Android can start a gathering (becoming leader) or join one (becoming singer); an installation on iOS can join one *(v0.27, FR-BLE-08)*. A device is never both at the same time.
 
 ### 2.3 Key scenario (happy path)
 
@@ -109,7 +110,9 @@ A device is not permanently a leader or a singer. Any installation can start a g
 ### 2.4 Platforms
 
 - **P1:** Android phones and tablets. The minimum Android version is fixed in the architecture document. BLE peripheral (advertising) mode is required on the leader's device and BLE central (scanning/connecting) mode on singer devices.
-- **Later:** iOS (iPhone/iPad). The BLE protocol and the song format must not depend on Android-only features, so that Android and iOS devices can take part in the same gathering.
+- **Later:** iOS (iPhone/iPad), as a singer only *(v0.27)*. The BLE protocol and the song format must not depend on Android-only features in what a singer needs, so that Android and iOS devices can take part in the same gathering.
+
+**Which requirements hold on iOS** *(v0.27; the owner's decision of 2026-12-01, architecture A-34).* The iOS app only sings. Of this document, what a singer needs to take part holds for it: finding and joining a gathering, the singer's name, receiving and showing what the leader sends, leaving, and the security and privacy requirements. The requirements on leading (the leader's part of sections 6 and 7, FR-LEAD), on libraries and their distribution (FR-LIB, FR-NET), on setlists and on the campfire memory are requirements on the Android app. A song the leader marks display only [FR-LIB-22] cannot be shown on iOS, since there is no library; its title is shown.
 
 ### 2.5 Phases
 
@@ -132,7 +135,7 @@ Many users are **under 18**. The app must be safe to hand to a child without any
 
 ## 3. General requirements
 
-**FR-GEN-01** (MUST, P1) — Every installation of the app MUST be able to act as leader or as singer; the user chooses the role when starting or joining a gathering. No separate "leader app" is installed.
+**FR-GEN-01** (MUST, P1) — Every installation of the app MUST be able to act as leader or as singer; the user chooses the role when starting or joining a gathering. No separate "leader app" is installed. *(Amended in v0.27: this holds for the Android app. The iOS app acts as a singer only, FR-BLE-08.)*
 
 **FR-GEN-02** (MUST, P1) — A device MUST NOT be leader and singer at the same time.
 
@@ -304,7 +307,7 @@ These are functional requirements on the behaviour the user experiences. The pro
 
 **FR-BLE-07** (MUST, P1) — The protocol MUST be versioned. A singer with an older protocol version MUST get a clear message ("update the app to join this gathering") instead of failing silently.
 
-**FR-BLE-08** (MUST, P1) — The protocol MUST be platform-neutral so that Android and (future) iOS devices can take part in the same gathering, in either role.
+**FR-BLE-08** (MUST, P1) — The protocol MUST be platform-neutral so that Android and iOS devices can take part in the same gathering: an Android device in either role, an iOS device as a singer. *(Amended in v0.27: was "in either role" for both. An iPhone can advertise only a name and service identifiers, so it cannot run the broadcast a leader needs; the owner's decision of 2026-12-01, architecture A-34.)*
 
 **FR-BLE-10** (MUST, P1) — The app MUST support at least 25 simultaneously joined singers per gathering. The design SHOULD aim for 50. If the leader device cannot serve more singers, additional singers MUST get a clear message rather than an unexplained failure.
 
