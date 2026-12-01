@@ -320,45 +320,60 @@
 **Root cause**: the Huawei's stack (Android 10) sometimes reports the MTU and discovery answers for another address of the leader, often the one of the previous connection (the S9 takes a new random address after each connection); `BluetoothGatt` drops callbacks whose address is not its device's, so the app never sees them. A release build logs nothing of the app (`Log.d` is stripped), so only the debug build showed `singer leave sent=false ms=10013`.
 **Fix**: diagnose with the debug build and Android's own `BluetoothGatt` lines (connect address versus `onConfigureMTU` / `onSearchComplete` address; the scratchpad `conns.py` compares them per connection). Shorter MTU and discovery waits (`38912b2`) let a retry fit; retrying the same stale address still fails, a fresh address from a scan is the open step.
 
-### A second campfire shows no songs on any phone (2026-11-29)
-**Problem:** the S9 led, songs arrived; after ending and starting again, no singer received anything (XR, S23, Huawei), and `dumpsys bluetooth_manager` showed one Zangbundel advertiser instead of four.
-**Cause:** `Gathering.end` returns to Idle at once while the old `LeaderSession` lingers 60 s (`END_LINGER_MS`) and then calls `transport.stopAdvertising()`, `stopServer()` and `GatheringService.stop`; a campfire started inside that minute shares the transport and loses its sets, server and service.
-**Fix:** in the source since 2026-11-29 (`EndTail`, `LeaderSession.end` stops when cancelled; `EndLingerTest`, `EndTailTest`; seen holding on the S9 with a debug build), not in 0.5.2. Workaround for 0.5.2: wait a minute after *Afsluiten* or close the app. When testing with adb, count the advertisers before blaming the singer: `adb shell dumpsys bluetooth_manager | grep -c 'AdvertiserInfo.*zangbundel'` should be 4 on the S9.
+### A second campfire shows no songs on any phone (2026-11-29) [RESOLVED]
+**Problem**: the S9 led, songs arrived; after ending and starting again, no singer received anything (XR, S23, Huawei), and `dumpsys bluetooth_manager` showed one Zangbundel advertiser instead of four.
+**Root cause**: `Gathering.end` returns to Idle at once while the old `LeaderSession` lingers 60 s (`END_LINGER_MS`) and then calls `transport.stopAdvertising()`, `stopServer()` and `GatheringService.stop`; a campfire started inside that minute shares the transport and loses its sets, server and service.
+**Fix**: in the source since 2026-11-29 (`EndTail`, `LeaderSession.end` stops when cancelled; `EndLingerTest`, `EndTailTest`; seen holding on the S9 with a debug build), not in 0.5.2. Workaround for 0.5.2: wait a minute after *Afsluiten* or close the app. When testing with adb, count the advertisers before blaming the singer: `adb shell dumpsys bluetooth_manager | grep -c 'AdvertiserInfo.*zangbundel'` should be 4 on the S9.
 
-### The iPhone app stops with ConcurrentModificationException where Android runs fine (2026-11-29)
-**Problem:** the iOS singer ended with `The backing map has been modified after this entry was obtained` when it joined a campfire that was already singing.
-**Cause:** shared code kept `map.entries.toList()`, cleared the map and then read the entries. A JVM `LinkedHashMap` entry outlives the clear; a Kotlin/Native `HashMap` entry checks the map and throws.
-**Fix:** copy out what is needed before changing the map (`map.map { (k, v) -> k to v }`). The JVM tests cannot show this; a native run does, and since the same day the engine tests in `core/protocol/src/engineTest` run natively (`:core:protocol:macosArm64Test`), where a stopped engine shows as a singer that misses a push. When shared code touches a map while holding its entries, keys or an iterator, assume the iPhone is stricter.
+### The iPhone app stops with ConcurrentModificationException where Android runs fine (2026-11-29) [RESOLVED]
+**Problem**: the iOS singer ended with `The backing map has been modified after this entry was obtained` when it joined a campfire that was already singing.
+**Root cause**: shared code kept `map.entries.toList()`, cleared the map and then read the entries. A JVM `LinkedHashMap` entry outlives the clear; a Kotlin/Native `HashMap` entry checks the map and throws.
+**Fix**: copy out what is needed before changing the map (`map.map { (k, v) -> k to v }`). The JVM tests cannot show this; a native run does, and since the same day the engine tests in `core/protocol/src/engineTest` run natively (`:core:protocol:macosArm64Test`), where a stopped engine shows as a singer that misses a push. When shared code touches a map while holding its entries, keys or an iterator, assume the iPhone is stricter.
 
-### An iOS app's last words are never said: SwiftUI drops the model before "will terminate" (2026-11-29)
-**Problem:** a leave notice sent on `UIApplication.willTerminateNotification` never ran when the app was swiped away.
-**Cause:** at a swipe iOS disconnects the scene 8 ms before it posts "will terminate", and SwiftUI releases a view's `@StateObject` at the disconnect; an observer with `[weak self]`, or `.onReceive` on a view, finds nothing left.
-**Fix:** register the observer on the model and capture it strongly. To see what iOS really sends, start the app from the Mac with `devicectl … launch --console` and print each lifecycle notification with its time; an app opened by hand has no console. Also: the S9's singer count rises by one for every start from the Mac, because `--terminate-existing` kills the old copy and a killed app stays counted (ble-protocol 10.9).
+### An iOS app's last words are never said: SwiftUI drops the model before "will terminate" (2026-11-29) [RESOLVED]
+**Problem**: a leave notice sent on `UIApplication.willTerminateNotification` never ran when the app was swiped away.
+**Root cause**: at a swipe iOS disconnects the scene 8 ms before it posts "will terminate", and SwiftUI releases a view's `@StateObject` at the disconnect; an observer with `[weak self]`, or `.onReceive` on a view, finds nothing left.
+**Fix**: register the observer on the model and capture it strongly. To see what iOS really sends, start the app from the Mac with `devicectl … launch --console` and print each lifecycle notification with its time; an app opened by hand has no console. Also: the S9's singer count rises by one for every start from the Mac, because `--terminate-existing` kills the old copy and a killed app stays counted (ble-protocol 10.9).
 
 ### The Windows PC's release APK is signed, so its hash never matches CI's (2026-11-29)
-**Problem:** asked for the SHA-256 of `app-release-unsigned.apk` after `./gradlew assembleRelease` on the Windows PC; the file did not exist, only `app-release.apk`, 4 096 bytes larger.
-**Cause:** this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).
-**Fix:** take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
+**Problem**: asked for the SHA-256 of `app-release-unsigned.apk` after `./gradlew assembleRelease` on the Windows PC; the file did not exist, only `app-release.apk`, 4 096 bytes larger.
+**Root cause**: this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).
+**Fix**: take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
 
-### A state machine acts on an event in one state only, and another path leaves that state (2026-11-30)
-**Problem:** after a wrong join code the singer's page stayed empty although the right code was typed; the log had no registration after it.
-**Cause:** `SingerMachine` handled `CodeEntered` only in REGISTERING, while ten seconds of silence and a beacon move a refused singer to LISTENING. The one test of a wrong code never left REGISTERING.
-**Fix:** act on the user's event whenever its purpose still holds (in the gathering, not registered), not in one state. When a phone's log lacks a line that should be there, look for the guard that swallowed the event, and write the test that walks the other path first.
+### A state machine acts on an event in one state only, and another path leaves that state (2026-11-30) [RESOLVED]
+**Problem**: after a wrong join code the singer's page stayed empty although the right code was typed; the log had no registration after it.
+**Root cause**: `SingerMachine` handled `CodeEntered` only in REGISTERING, while ten seconds of silence and a beacon move a refused singer to LISTENING. The one test of a wrong code never left REGISTERING.
+**Fix**: act on the user's event whenever its purpose still holds (in the gathering, not registered), not in one state. When a phone's log lacks a line that should be there, look for the guard that swallowed the event, and write the test that walks the other path first.
 
 ### After Bluetooth is switched off and on, a scan does not come back by itself (2026-11-30)
-**Problem:** a singer stayed on "opnieuw verbinden…" for good after Bluetooth on the phone was off for a quarter of a minute.
-**Cause:** Android stops every app's scans when the adapter goes off (`stopAllScan` in the log) and starts none when it returns; nothing tells the app except `BluetoothAdapter.ACTION_STATE_CHANGED`.
-**Fix:** remember the wanted scan and start it again on state on (`AndroidTransport`). The same holds for advertising sets and the GATT server, which are not yet restarted. From the shell an S9 on Android 10 refuses `svc bluetooth disable`: switch by hand.
+**Problem**: a singer stayed on "opnieuw verbinden…" for good after Bluetooth on the phone was off for a quarter of a minute.
+**Root cause**: Android stops every app's scans when the adapter goes off (`stopAllScan` in the log) and starts none when it returns; nothing tells the app except `BluetoothAdapter.ACTION_STATE_CHANGED`.
+**Fix**: remember the wanted scan and start it again on state on (`AndroidTransport`). The same holds for advertising sets and the GATT server, which are not yet restarted. From the shell an S9 on Android 10 refuses `svc bluetooth disable`: switch by hand.
 
-### A bounded queue fed with everything loses the few things that matter (2026-11-30)
-**Problem:** a singer accepted a few minutes after a wrong join code saw "Wachten op het eerste lied…" although songs had arrived while it was refused.
-**Cause:** the gate (`Admission`, cap 64) was offered every engine event, and the engine reports each frame heard, several a second; the documents were the oldest items and went first. The phone test that passed had the right code within a minute.
-**Fix:** hold only what the page uses (`SingerEngine.Event.forThePage`). A count in the debug log at acceptance (`held=64 songs=1`) showed it at once: when something is silently missing, log how many there were. And test a wait with a realistic length, not the shortest one that passes.
+### A bounded queue fed with everything loses the few things that matter (2026-11-30) [RESOLVED]
+**Problem**: a singer accepted a few minutes after a wrong join code saw "Wachten op het eerste lied…" although songs had arrived while it was refused.
+**Root cause**: the gate (`Admission`, cap 64) was offered every engine event, and the engine reports each frame heard, several a second; the documents were the oldest items and went first. The phone test that passed had the right code within a minute.
+**Fix**: hold only what the page uses (`SingerEngine.Event.forThePage`). A count in the debug log at acceptance (`held=64 songs=1`) showed it at once: when something is silently missing, log how many there were. And test a wait with a realistic length, not the shortest one that passes.
 
 ### `gh pr create --fill` fails for a branch this checkout never fetched (2026-11-30)
-**Problem:** on the Windows PC, `gh pr create --base main --head ios-name-code --fill` stopped with *ambiguous argument 'origin/main...ios-name-code'*.
-**Cause:** `--fill` computes the title and body from the local refs; the branch was pushed from the Mac and never fetched here.
-**Fix:** give `--title` and `--body` (read the commit message with `gh api repos/<owner>/<repo>/commits/<sha> --jq .commit.message`), or fetch the branch first.
+**Problem**: on the Windows PC, `gh pr create --base main --head ios-name-code --fill` stopped with *ambiguous argument 'origin/main...ios-name-code'*.
+**Root cause**: `--fill` computes the title and body from the local refs; the branch was pushed from the Mac and never fetched here.
+**Fix**: give `--title` and `--body` (read the commit message with `gh api repos/<owner>/<repo>/commits/<sha> --jq .commit.message`), or fetch the branch first.
+
+### A phone test planned for the phone that does not run the changed code (2026-11-30)
+**Problem**: to try the join-code gate after the Android app took the shared `Admission`, the plan was the S9 leading and the iPhone singing; the gate runs in the singer, so that run would have shown nothing about the change.
+**Root cause**: the plan was copied from the day before, when the iPhone's gate was the thing under test.
+**Fix**: before asking for phones, name the phone that runs the changed code and its role in the run. Caught before the run, after the owner had already unlocked both phones.
+
+### A status read from a proxy: "verbonden" is not "accepted", `delay=0` is not "no pause" (2026-11-30)
+**Problem**: reported that a right join code "got the S9 in" because the page said *verbonden*, and that a repair was retried "without a pause" because the log said `delay=0`. Both were wrong and had to be taken back.
+**Root cause**: *verbonden* is set from the machine hearing the beacon, not from the leader's answer; `delay=0` is the delay after the wait, not the wait. Neither was the thing claimed.
+**Fix**: put the thing itself in the log (`singer Joined result=<code>`, `singer admitted held=<n> songs=<n>`) and read that; read the code before naming a cause. The page still says *verbonden* for a refused singer that hears the leader: the app's wording, open.
+
+### A background watcher that found nothing still printed a result (2026-11-30)
+**Problem**: a background command waited for CI's run on a commit and then printed an APK hash; the run was never found, and the hash came from a file of an earlier download in the same scratch folder.
+**Root cause**: `gh run list --commit <short sha>` returned nothing, the script went on with an empty run id, and a `*.apk` glob in a reused folder matched an old file.
+**Fix**: give `--commit` the full SHA or look the run up by its id; stop a script when its lookup is empty; download into a new folder per run. Noticed because the hash was one already seen, before it was reported as CI's.
 
 ## Promoted
 
@@ -384,8 +399,8 @@
 
 | Date | Gotcha | Occurrences | Promoted to |
 |------|--------|-------------|-------------|
-| 2026-10-19 | A GUI wish contradicts a MUST in the FRD | **4** — 2026-10-19 download instruction (FR-LEAD-30); 2026-10-19 singer list (FR-LEAD-40); 2026-10-19 statistics server (FR-GEN-08); 2026-11-03 after promotion, caught by the rule: an update check on About against FR-NET-01/03, written into issue #6 as a point to settle | `memory/MEMORY.md` Recently Promoted |
-| 2026-10-25 | A size limit stated with its reason is false when computed | **6** - 2026-10-25 extended frame (v0.14); 2026-10-25 state body (v0.17); 2026-10-25 op 8 chunk (v0.16); 2026-10-25 after promotion: join-link size and QR version (v0.19); 2026-10-25 after promotion: GATT DATA chunk over 512 bytes and HEADER over MTU 23 (v0.22, v0.23); 2026-10-26 after promotion: a proposal's 1.3 s that summed to 3 s | `memory/MEMORY.md` Recently Promoted |
+| 2026-10-19 | A GUI wish contradicts a MUST in the FRD | **5** — 2026-10-19 download instruction (FR-LEAD-30); 2026-10-19 singer list (FR-LEAD-40); 2026-10-19 statistics server (FR-GEN-08); 2026-11-03 after promotion, caught by the rule: an update check on About against FR-NET-01/03, written into issue #6 as a point to settle; 2026-12-01 after promotion, not caught by the rule: the decision that the iOS app only sings was written into FR-BLE-08 while FR-GEN-01 (MUST: every installation leads or sings) still said otherwise, found by the pre-commit review | `memory/MEMORY.md` Recently Promoted |
+| 2026-10-25 | A size limit stated with its reason is false when computed | **7** - 2026-10-25 extended frame (v0.14); 2026-10-25 state body (v0.17); 2026-10-25 op 8 chunk (v0.16); 2026-10-25 after promotion: join-link size and QR version (v0.19); 2026-10-25 after promotion: GATT DATA chunk over 512 bytes and HEADER over MTU 23 (v0.22, v0.23); 2026-10-26 after promotion: a proposal's 1.3 s that summed to 3 s; 2026-11-30 after promotion: SP-50's "less than a long evening" for 10 000 codes at 5 to 11 s each, which is 14 to 31 hours, found by the pre-commit review | `memory/MEMORY.md` Recently Promoted |
 | 2026-10-26 | Shell heredocs with mixed quotes fail before anything runs | **7** - 2026-10-25 three inline edit scripts in one session (protocol docs, test screen, decisions); 2026-10-26 report strings (parse error) and a `python -c` whose backticks were substituted silently; 2026-10-26 after promotion: a heredoc edit of `SingerScreen.kt` and a `sed` that dropped a backslash | `memory/MEMORY.md` Recently Promoted; 2026-10-26 also Claude Code's auto-loaded user memory, since the index is not read every session |
 | 2026-11-06 | A command given to the owner relies on a variable or folder from elsewhere | **3** - 2026-11-03 apksigner sign without `ANDROID_HOME`; 2026-11-06 apksigner verify without `ANDROID_HOME`; 2026-11-06 `gh release create` with a relative APK path from the repository folder | `memory/MEMORY.md` Recently Promoted; FDROID-RUNBOOK Step 6 commands made self-contained |
 | 2026-10-26 | JVM test names cannot carry ':', ';' or '.' | **4** - 2026-10-25 ';' and ':'; 2026-10-26 ':' (`LibraryRepositoryTest`); 2026-10-26 '.' | Claude Code's auto-loaded user memory |
@@ -415,7 +430,7 @@
 
 | Date | Finding shape | Check | Status | Occurrences |
 |------|---------------|-------|--------|-------------|
-| 2026-10-18 | A requirement ID cited in a design document that no FRD entry defines, or defined twice | `scripts/check-design.sh` | live | 0 |
+| 2026-10-18 | A requirement ID cited in a design document that no FRD entry defines, or defined twice | `scripts/check-design.sh` | live | 1 (2026-12-01: caught three IDs of a proposal cited in the FRD's own change row) |
 | 2026-10-18 | A "section N.M" reference in `design/ble-protocol.md` pointing at a heading that no longer exists after renumbering | `scripts/check-design.sh` | live | 1 (2026-10-25: caught "section 9.9" in a change row) |
 | 2026-10-25 | A bare "(N.M)" reference in `design/ble-protocol.md` pointing at a heading that does not exist (the "(9.9)" of error `0x8A`) | `scripts/check-design.sh`, extended to parenthesised numbers | proposed | 1 |
 | 2026-10-18 | A downstream spec whose "Depends on" header names an FRD version other than the FRD's current one | `scripts/check-design.sh` | live | 0 |
