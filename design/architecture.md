@@ -4,8 +4,8 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.38 (draft) |
-| Date | 2026-11-29 |
+| Document version | 0.39 (draft) |
+| Date | 2026-12-01 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
 | Depends on | `design/functional-requirements.md` v0.26, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
@@ -50,6 +50,7 @@
 | 0.36 | 2026-11-29 | A-31: the binding accepted by the owner ("Accept the binding"). No change to its content. |
 | 0.37 | 2026-11-29 | A-32, accepted by the owner the same day ("Accept A-32"): on an iPhone the singer's name is a file in the app's own folder that is kept out of backups, and the join code is stored nowhere (assessment SP-49). Section 6 gets the iOS row. A-10 to A-12 are unchanged. |
 | 0.38 | 2026-11-29 | A-28's open point closed: the engine and simulation tests of `core/protocol` also run natively, from `src/engineTest`, with the simulated radio compiled from `core/testing`'s source and the crypto of `platform/apple`. `core/testing` stays a JVM module. No decision changed. |
+| 0.39 | 2026-12-01 | A-33: the iOS app's texts are generated from the Android string files (decision 5 of `design/proposals/2026-11-29-ios-specification.md`, left by the owner to the session). Decided, not built. |
 
 ---
 
@@ -240,6 +241,8 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 *Why:* the same C library on both platforms means a signature or a sealed box is judged the same on both, also where it is malformed; CryptoKit has no sealed box, so that would have been cryptography written by hand. A binding from Maven Central keeps the dependency rule as it is, where a Swift package would have needed a second way of pinning. *Cost of changing later:* small; the binding is behind one class.
 
 **A-32 — On an iPhone the singer's name is a file the app keeps out of backups; the join code is kept nowhere.** *Decided 2026-11-29 (owner): "Accept A-32", after the alternatives were set out (the preferences, the keychain, iCloud, no storage); written with the first code that stores anything on an iPhone (assessment SP-49).* Extends A-29; the storage of A-10 to A-12 stays Android's.
+
+**A-33 — The iOS app's texts are generated from the Android string files.** *Decided 2026-12-01 (the owner left the decision to the session that prepared it; the alternative was a catalog kept by hand).* The Android files `android/app/src/main/res/values*/strings.xml` stay the one source of every text both apps show, in every language of the build (guiDesign D-75 to D-80). A script in `scripts/` writes the iOS string catalog from them, the keys unchanged and the placeholders rewritten for iOS; like `scripts/store-metadata.sh` it has a `--check` that fails when the catalog is out of step, and CI runs it. So the rules that `scripts/check-translation.py` enforces hold for both apps without a second check, and a text is translated once. Texts only the iOS app has (the Bluetooth question's explanation, the notice to keep the app in front) go in a file of the same format beside the iOS project, read by the same script and held to the same rules; nothing is added to the Android app for them. The generated catalog is committed, so the iOS build needs no extra step. *Not built:* the iOS screens of 2026-11-29 still carry their Dutch texts in the code; the script comes with the first screen that takes its texts from the catalog, and plurals and the language setting on iOS are worked out then.
 
 - **The name** (FR-SING-01) is one UTF-8 file, `Application Support/private/singer-name.txt` in the app's own container. The folder is marked as excluded from backups, so its contents go to neither iCloud nor a computer, and the file is written with data protection (readable once the phone has been unlocked after it was switched on). An empty name removes the file.
 - **Not the preferences** (`UserDefaults`): iOS copies those into every backup and offers no way to leave one value out. **Not the keychain:** an entry there outlives the removal of the app. **Not iCloud.** On Android the same setting is in app-private storage with backups switched off (section 6), and this is the nearest iOS has to that.

@@ -31,6 +31,8 @@ Works with a free Apple ID; see `ios/README.md`. Limits: a build runs seven days
 
 ## Step 2 – Apple Developer Program
 
+**When (decided 2026-12-01, decision 6 of `design/proposals/2026-11-29-ios-specification.md`):** not yet. Enrol when the first of these is due: the app goes to a tester other than the owner (TestFlight), or the join link from the camera is built (it needs an associated domain, which the free team does not have). Until then: the free Apple ID, builds that last seven days, the owner's own iPhone.
+
 Needed for TestFlight, the App Store and the join link from the camera. Not needed for the radio probe or the first singer.
 
 1. Enrol at developer.apple.com with the Apple ID that is to own the app. A yearly fee applies (99 USD at the time of writing; check).

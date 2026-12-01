@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-01
+
+Prepared for Google Play (versionCode 2026120101), for the internal and closed-testing tracks: **the app of 0.5.4 under a new version number.** Testers could not update to 0.5.4 from Play, for a reason not found (the owner, 2026-12-01); a new submission is expected to clear it. No code of the app changed since tag `v0.5.4` (`git diff v0.5.4 -- android ios`: empty); only `versionCode` and `versionName`. So what reaches the testers with 0.5.5 is what 0.5.4 held: the five fixes for singers and the changes of ble-protocol v0.54 and v0.55. Release checks: `design/test-results/2026-12-01-release-checks-0.5.5.md`.
+
+- iOS proposal, decisions 5 and 6 (2026-12-01, left by the owner to the session): the iOS app's texts are generated from the Android string files (architecture v0.39 A-33; decided, not built), and the Apple Developer Program waits until the app goes to a tester other than the owner or the join link from the camera is built (`docs/IOS-RUNBOOK.md` Step 2). Decision 7, the bundle identifier for the App Store, stays the owner's.
 - 0.5.4 after the tag (2026-11-30, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.4` on `bd677b8` builds the same APK as CI and the Mac, `22534f2d…`); the bundle is signed with the upload key; the GitHub release carries `zangbundel-0.5.4.apk` signed with the app signing key (G-08 on the GitHub APK, `31c90a46…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.4; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-11-30-fdroid-0.5.4.md`). On Play's internal and closed-testing tracks (the owner). The README's status says 0.5.4.
 
 ## [0.5.4] - 2026-11-30
