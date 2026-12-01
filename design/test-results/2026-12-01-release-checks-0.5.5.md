@@ -38,7 +38,9 @@ Test plan section 6 for version 0.5.5 (versionCode 2026120101), on the Mac, on t
 | 22:16:29 | Right code, 117 s after the refusal |
 | 22:16:39 | The page shows "verbonden" and the second song as the current one |
 
-That is the fault 0.5.4 was made for (a singer accepted more than half a minute after a wrong code saw an empty page), seen fixed in the release build: a song that arrived during the refusal was hidden while refused and shown within ten seconds of the right code. **Not done:** Bluetooth switched off and on with the release build; the Huawei and the iPhone in this campfire; more than these two runs; the leader's side, where 0.5.5 changed nothing.
+That is the fault 0.5.4 was made for (a singer accepted more than half a minute after a wrong code saw an empty page), seen fixed in the release build: a song that arrived during the refusal was hidden while refused and shown within ten seconds of the right code. **A second singer, and a leave** (the same campfire, a few minutes later). The owner's Huawei joined the campfire; the owner pushed a third song and reports that it was received, and that when the Huawei left, the S23's singer count went down by one. At 22:21:38 the S9's page showed "verbonden" and that third song as the current one, so the release build served two singers at once. The Huawei was not connected to the Mac: its app version, how it joined and what its screen showed are the owner's report, not read. The leave is the one that was lost in 3 of 15 rounds on this phone with 0.5.2; one leave that arrived shows nothing about that rate.
+
+**Not done:** Bluetooth switched off and on with the release build; the iPhone in this campfire; more than these runs; the leader's side, where 0.5.5 changed nothing.
 
 **Known and not fixed:** as listed for 0.5.4.
 
