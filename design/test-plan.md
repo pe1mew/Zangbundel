@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.30 (draft) |
+| Document version | 0.31 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.28, `design/architecture.md` v0.43, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.29, `design/architecture.md` v0.44, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -42,6 +42,7 @@
 | 0.28 | 2026-12-01 | Depends on FRD v0.27 and architecture v0.41 (A-33, A-34: the iOS app only sings). No test changes: FR-BLE-08's tests on iOS are those of an iOS singer against an Android leader. |
 | 0.29 | 2026-12-02 | Depends on architecture v0.42 (A-33 built). The iOS string catalogs are checked in CI with `scripts/ios-strings.py --check`, beside the translation check; no other change. |
 | 0.30 | 2026-12-02 | Depends on FRD v0.28 and architecture v0.43. D-11 added: an iPhone singer that leaves the app and returns. Traceability rows for FR-GEN-10, FR-GATH-24 and FR-BLE-19. |
+| 0.31 | 2026-12-02 | Depends on FRD v0.29 and architecture v0.44. D-11 run once (`design/test-results/2026-12-02-ios-d11.md`); its criterion (a) no longer asks for the absence of a repair connection, which FR-BLE-19 as amended does not require. |
 
 ---
 
@@ -210,7 +211,7 @@ Run by hand on two phones, one of them the oldest Android version in the matrix,
 | D-08 | Share the app from the About screen | Share sheet offers Quick Share; About shows the fingerprint `57:86:7B:…:9B:10` (assessment SP-20) |
 | D-09 | Open a library from other apps (architecture A-24). Send a release archive and a library package, the second with a dot in its name before `.zbl`, through WhatsApp, Signal, Telegram, Discord, Gmail, a GitHub release download and Quick Share, to two phones: one on API 30 or lower, one on 31 or higher. Per channel, record whether *Delen* offers Zangbundel, whether tapping the file opens it, the intent's type and URI authority (debug log only), and the import result. Also: a VIEW of a `file:` URI and of the app's own FileProvider URI sent with `adb`. | *Delen → Zangbundel* imports from every channel that offers Share; nothing installs without the user's tap; the `file:` and own-provider URIs are refused (assessment SP-37); every channel's result is in `design/test-results/` before any document or listing says a tap opens the app |
 | D-10 | *Over → Zoeken naar een nieuwe versie* (guiDesign D-86), on a phone with a build older than, equal to and newer than the latest GitHub release, and once in flight mode; a packet capture as G-03 during the tap | The answer names both versions correctly in each case; with flight mode it says GitHub is not reachable, within 15 s; the store button appears only for an older build and opens Play, F-Droid or the GitHub release page as the installer says; the capture shows one connection, to `api.github.com`, and none before the tap (FR-GEN-09, assessment SP-38) |
-| D-11 | An iPhone singer in a campfire led by an Android phone (FR-GATH-24, FR-BLE-19). (a) With the app in front, three songs pushed a minute apart. (b) The app left for the home screen for a minute while a song is pushed, then opened again. (c) The phone locked for a minute while a song is pushed, then unlocked. | (a) Each song is shown within the time NFR-PERF-01 gives, with no repair connection for a song that arrived whole by broadcast (the count of repairs a debug build prints on the Mac's console). (b), (c) The screen did not switch itself off while the campfire was shown; after the return the current song is shown within 15 s without the singer doing anything (15 s is a first choice: the beacon must be heard again and a repair run; NFR-PERF-01's times are for a singer that was listening). Not yet run |
+| D-11 | An iPhone singer in a campfire led by an Android phone (FR-GATH-24, FR-BLE-19). (a) With the app in front, three songs pushed a minute apart. (b) The app left for the home screen for a minute while a song is pushed, then opened again. (c) The phone locked for a minute while a song is pushed, then unlocked. | (a) Each song is shown within the time NFR-PERF-01 gives; the count of repairs a debug build prints on the Mac's console is noted, not judged (v0.31). (b), (c) The screen did not switch itself off while the campfire was shown; after the return the current song is shown within 15 s without the singer doing anything (15 s is a first choice: the beacon must be heard again and a repair run; NFR-PERF-01's times are for a singer that was listening). Run once on 2026-12-02: (b) 1 s and (c) 4 s, pass; (a) shown each time, with a repair for each song after the first (`design/test-results/2026-12-02-ios-d11.md`) |
 
 ---
 

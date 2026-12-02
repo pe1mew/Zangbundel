@@ -4,11 +4,11 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.72 (draft) |
+| Document version | 0.73 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.28, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
+| Depends on | `design/functional-requirements.md` v0.29, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
 
 | Version | Date | Change |
 |---|---|---|
@@ -84,6 +84,7 @@
 | 0.70 | 2026-11-28 | D-26 amended (assessment SP-43, the owner's go-ahead the same day): with a join code the singer page shows nothing of the songs until the leader accepts the code, so a refused singer sees no lyrics behind the dialog. Found on two phones after a user report. |
 | 0.71 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; architecture A-34). D-19 says so in one clause. No other decision changes: the screens for leading, libraries and setlists are the Android app's, and D-24 is not extended to the iPhone, since the iOS app offers no leading. |
 | 0.72 | 2026-12-02 | Depends on FRD v0.28 (FR-GEN-10, FR-GATH-24, FR-BLE-19: the iOS singer). D-89 added: the iPhone's first screen says why Bluetooth is asked and that the app must stay open, before the system's question. Traceability rows for FR-GEN-10 and FR-GATH-24. |
+| 0.73 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended); no decision changes. |
 
 ---
 

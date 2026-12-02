@@ -4,11 +4,11 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.43 (draft) |
+| Document version | 0.44 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
-| Depends on | `design/functional-requirements.md` v0.28, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
+| Depends on | `design/functional-requirements.md` v0.29, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
 |---|---|---|
@@ -55,6 +55,7 @@
 | 0.41 | 2026-12-01 | Depends on FRD v0.27, which carries A-34 into the requirements (FR-BLE-08 amended); no other change. |
 | 0.42 | 2026-12-02 | A-33 built: `scripts/ios-strings.py` writes the iOS string catalogs from the Android string files and `ios/strings/`, CI checks them, and the iOS screens take their texts by key. As-built note under A-33. |
 | 0.43 | 2026-12-02 | Depends on FRD v0.28 (three requirements for the iOS singer); no decision changes. |
+| 0.44 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended); no decision changes. |
 
 ---
 

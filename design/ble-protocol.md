@@ -5,11 +5,11 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.58 (draft) |
+| Document version | 0.59 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.28 |
+| Depends on | `design/functional-requirements.md` v0.29 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -71,6 +71,7 @@
 | 0.56 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; the owner's decision of 2026-12-01, architecture A-34). 1.1: the purpose says Android in either role and iOS as a singer. 6.3 and 15.2: encoding B and the iOS leader are **not built and not in use**; the text stays as the record of what was specified, with what the radio probe found; the platform fact in 2.2 and the recommendation in 4.1 are marked the same way. 7.8: degraded mode is for an Android device that can open no data set. 16: FR-BLE-08's row. Nothing changes on the air. |
 | 0.57 | 2026-12-02 | 6.4: a singer accepts encoding A; the rule that it MUST accept both encodings goes with encoding B, which is not in use (6.3, v0.56). The Android app no longer lists a gathering from a text beacon, which it could not have joined. Nothing changes on the air. |
 | 0.58 | 2026-12-02 | Depends on FRD v0.28 (FR-GEN-10, FR-GATH-24, FR-BLE-19: the iOS singer). 15.2: the Singer line says what an iPhone in the background receives, and that it catches up by repair when the app is in front again (FR-GATH-24). 16: rows for FR-BLE-19 and FR-GATH-24. Nothing changes on the air. |
+| 0.59 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended: an iOS singer receives the broadcast as an Android singer does, repairs included). 16: FR-BLE-19's row says so. No other change. |
 
 ---
 
@@ -984,7 +985,7 @@ The protocol layer is implemented against four primitives: *advertise(setId, byt
 | FR-BLE-06 | Documents (9.5), Request (9.6), Control (9.8) |
 | FR-BLE-07 | Versioning (14), Join result 3, `0x87` |
 | FR-BLE-08 | The beacon in encoding A (6.2) and the broadcast are received by Android and iOS singers alike; CBOR; an iOS singer per 15.2. Encoding B (6.3) is not in use |
-| FR-BLE-19 | An iOS singer scans in the foreground and receives the legacy carrier of 7.1 as an Android singer does (15.2); measured on one iPhone, about nine in ten frames on a desk (`design/test-results/2026-11-29-ios-radio-probe.md`) |
+| FR-BLE-19 | An iOS singer scans in the foreground and receives the legacy carrier of 7.1 as an Android singer does (15.2), and like it repairs what does not arrive in time (7.6, 10.4); measured on one iPhone, about nine in ten frames on a desk (`design/test-results/2026-11-29-ios-radio-probe.md`), a repair for each song after the first in `design/test-results/2026-12-02-ios-d11.md` |
 | FR-GATH-24 | 15.2: an iOS singer that was not in front follows the beacon's `seq` and repairs (7.6, 10.4) |
 | FR-BLE-10 | Broadcast delivery independent of group size (3.2, 7, 12.1); slots (10.8) |
 | FR-BLE-11 | Relay rebroadcast (11) |
