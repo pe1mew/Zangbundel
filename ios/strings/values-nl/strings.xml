@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Teksten die alleen de iOS-app heeft (architectuur A-33). -->
+<resources>
+    <string name="ios_bluetooth_usage">Zangbundel gebruikt Bluetooth om kampvuren in de buurt te vinden en de liedteksten te ontvangen. Er wordt niets over jou verzameld en je locatie wordt niet gebruikt.</string>
+    <string name="ios_search">Kampvuren zoeken</string>
+    <string name="ios_bluetooth_off">Bluetooth staat uit. Zet Bluetooth aan om kampvuren te vinden.</string>
+    <string name="ios_bluetooth_denied">Zangbundel mag Bluetooth niet gebruiken. Sta het toe in Instellingen → Zangbundel.</string>
+    <string name="ios_bluetooth_unsupported">Deze telefoon heeft geen Bluetooth die Zangbundel kan gebruiken.</string>
+    <string name="ios_name_save_failed">Opslaan is niet gelukt.</string>
+    <string name="ios_status_needs_code">deelnamecode nodig</string>
+    <string name="ios_status_refused">de leider liet je niet toe</string>
+    <string name="ios_name_clear">Maak het veld leeg om je naam van deze telefoon te verwijderen.</string>
+</resources>

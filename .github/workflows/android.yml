@@ -22,6 +22,8 @@ jobs:
         run: python3 scripts/check-translation.py all
       - name: Translation check catches its mistakes
         run: python3 scripts/test-check-translation.py
+      - name: iOS string catalogs in step with the string files (architecture A-33)
+        run: python3 scripts/ios-strings.py --check
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

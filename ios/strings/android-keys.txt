@@ -1,0 +1,27 @@
+# The Android texts the iOS app shows (architecture A-33), one key per line.
+# scripts/ios-strings.py takes these from android/app/src/main/res/values*/strings.xml.
+app_name
+cancel
+code_join
+code_label
+code_text
+code_title
+code_wrong
+home_nearby
+home_searching
+settings_name
+settings_name_done
+settings_name_hint
+settings_name_note
+settings_name_saved
+singer_connected
+singer_connecting
+singer_ended
+singer_leave
+singer_waiting
+song_bridge
+song_chorus
+song_verse
+song_verse_n
+start_code
+summary_title

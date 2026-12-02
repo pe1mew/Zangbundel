@@ -1,6 +1,6 @@
 # Zangbundel for iOS
 
-The iOS app (architecture A-27, A-29 to A-32). A singer can find campfires nearby, join one, with its join code when it has one, give the leader a name (*Je naam*, kept in a file that stays out of backups) and read the song the leader sends; the protocol, the Bluetooth transport and the cryptography are the shared Kotlin core. Not built yet: joining from a QR code, requests, libraries, leading. Debug builds also have a *Test* menu with the conformance corpus and the radio probe. The texts on screen are Dutch placeholders until the iOS strings are taken from the Android ones.
+The iOS app (architecture A-27, A-29 to A-32). A singer can find campfires nearby, join one, with its join code when it has one, give the leader a name (*Je naam*, kept in a file that stays out of backups) and read the song the leader sends; the protocol, the Bluetooth transport and the cryptography are the shared Kotlin core. Not built yet: joining from a QR code, requests, libraries, leading. Debug builds also have a *Test* menu with the conformance corpus and the radio probe. The texts on screen come from the Android string files, in Dutch, English and German (*The texts* below).
 
 ## What is here
 
@@ -32,6 +32,22 @@ On an iPhone, with a free Apple ID in Xcode (Settings → Accounts):
 1. Create `Local.xcconfig` with one line, `DEVELOPMENT_TEAM = <your team id>`, or pick the team in Xcode under *Signing & Capabilities* and move the line Xcode writes into `Local.xcconfig` before staging.
 2. Choose the iPhone as destination and run. The first time, the phone asks to trust the developer under *Settings → General → VPN & Device Management*, and Developer Mode must be on.
 3. A build signed with a free Apple ID runs for seven days.
+
+## The texts
+
+The app's texts are not written in the Swift code. `L("key")` (`Zangbundel/Strings.swift`) looks a key up in `Zangbundel/Localizable.xcstrings`, and that catalog is generated (architecture A-33):
+
+```bash
+python3 scripts/ios-strings.py            # writes Localizable.xcstrings and InfoPlist.xcstrings
+python3 scripts/ios-strings.py --check    # what CI runs: fails when a catalog is out of step
+```
+
+- The texts both apps show come from `android/app/src/main/res/values*/strings.xml`; `ios/strings/android-keys.txt` lists the keys the iOS app uses.
+- Texts only the iOS app has are in `ios/strings/values*/strings.xml`, in the Android format, with keys that start with `ios_`.
+- Never edit a `.xcstrings` file by hand or in Xcode: change the string file, run the script, commit both.
+- A new language of the Android app needs its folder under `ios/strings/` and its code in the project's known regions; the script stops when the languages differ.
+
+The phone's language decides which is shown, English when the phone's language is none of them. To see another language in the simulator: `xcrun simctl launch <device> nl.pe1mew.zangbundel.app.debug -AppleLanguages "(de)"`.
 
 ## The radio probe
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Texts only the iOS app has (architecture A-33). English, the fallback; Dutch is in values-nl.
+     Same format and rules as the Android string files; scripts/ios-strings.py reads both. -->
+<resources>
+    <!-- The system's Bluetooth question shows this sentence, and so does the app's first screen, before the question
+         (assessment SP-46 point 1). One key for both, so that they cannot drift apart. -->
+    <string name="ios_bluetooth_usage">Zangbundel uses Bluetooth to find campfires nearby and to receive the lyrics. Nothing about you is collected and your location is not used.</string>
+    <string name="ios_search">Find campfires</string>
+    <string name="ios_bluetooth_off">Bluetooth is off. Switch Bluetooth on to find campfires.</string>
+    <string name="ios_bluetooth_denied">Zangbundel is not allowed to use Bluetooth. Allow it in Settings → Zangbundel.</string>
+    <string name="ios_bluetooth_unsupported">This phone has no Bluetooth that Zangbundel can use.</string>
+    <string name="ios_name_save_failed">Saving did not work.</string>
+    <string name="ios_status_needs_code">join code needed</string>
+    <string name="ios_status_refused">the leader did not let you in</string>
+    <string name="ios_name_clear">Empty the field to remove your name from this phone.</string>
+</resources>

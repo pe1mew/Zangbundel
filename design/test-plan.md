@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.28 (draft) |
-| Date | 2026-12-01 |
+| Document version | 0.29 (draft) |
+| Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.27, `design/architecture.md` v0.41, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.27, `design/architecture.md` v0.42, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -40,6 +40,7 @@
 | 0.26 | 2026-11-29 | Depends on architecture v0.33 (A-29). 3.2: the corpus check is one source folder that also runs in the iOS app, on the simulator and on a phone. |
 | 0.27 | 2026-11-29 | Depends on architecture v0.38. 3.1 and 3.3: the engine and simulation tests of `core/protocol` are in `src/engineTest` and run on the JVM and natively, after an iPhone stopped on a fault the JVM does not show (`design/test-results/2026-11-29-ios-name-code.md`); the rule for test names covers that folder. |
 | 0.28 | 2026-12-01 | Depends on FRD v0.27 and architecture v0.41 (A-33, A-34: the iOS app only sings). No test changes: FR-BLE-08's tests on iOS are those of an iOS singer against an Android leader. |
+| 0.29 | 2026-12-02 | Depends on architecture v0.42 (A-33 built). The iOS string catalogs are checked in CI with `scripts/ios-strings.py --check`, beside the translation check; no other change. |
 
 ---
 

@@ -57,6 +57,10 @@ The files are Android string resources: XML that the build turns into the app. A
 
 **Why this format.** One file per language means a language is added or improved without touching the app's code (FR-LANG-02), and one person who speaks it can review exactly that file (D-80). The build compares every language with English: a missing text or a text that is not in English stops the build (D-78). Placeholders and plural forms are the platform's own way to let a sentence be translated whole, instead of being glued together from pieces, which no translation can get right (D-78). Dutch is the source because the app is made for Dutch scouting groups; English is the fallback because it is the language a German, French or Polish phone in a Dutch camp most likely understands (D-76).
 
+### The iOS app's texts
+
+The iPhone app takes its texts from the same files (architecture A-33): a translation of an Android text is the iPhone's translation too. The few texts only the iPhone has are in `ios/strings/values-<language>/strings.xml`, in the same format and under the same rules; `scripts/check-translation.py` reads them with the rest once the language has that folder. After changing a string file, `python3 scripts/ios-strings.py` rewrites the iPhone's catalogs; a reviewer need not run it, the maintainer does.
+
 ## 4. Mandatory rules
 
 These are not style preferences: breaking one makes the build fail, the app misbehave, or the app say something untrue. `scripts/check-translation.py` checks those it can (section 7).

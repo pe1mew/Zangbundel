@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Texte, die nur die iOS-App hat (Architektur A-33). -->
+<resources>
+    <string name="ios_bluetooth_usage">Zangbundel nutzt Bluetooth, um Lagerfeuer in der Nähe zu finden und die Liedtexte zu empfangen. Über dich wird nichts gesammelt und dein Standort wird nicht verwendet.</string>
+    <string name="ios_search">Lagerfeuer suchen</string>
+    <string name="ios_bluetooth_off">Bluetooth ist aus. Schalte Bluetooth ein, um Lagerfeuer zu finden.</string>
+    <string name="ios_bluetooth_denied">Zangbundel darf Bluetooth nicht verwenden. Erlaube es in Einstellungen → Zangbundel.</string>
+    <string name="ios_bluetooth_unsupported">Dieses Telefon hat kein Bluetooth, das Zangbundel verwenden kann.</string>
+    <string name="ios_name_save_failed">Speichern hat nicht geklappt.</string>
+    <string name="ios_status_needs_code">Teilnahmecode nötig</string>
+    <string name="ios_status_refused">die*der Leiter*in hat dich nicht hereingelassen</string>
+    <string name="ios_name_clear">Leere das Feld, um deinen Namen von diesem Telefon zu entfernen.</string>
+</resources>

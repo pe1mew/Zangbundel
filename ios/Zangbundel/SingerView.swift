@@ -109,8 +109,8 @@ final class SingerModel: ObservableObject {
     }
 }
 
-/// The first screen: campfires nearby, and joining one. Dutch is the app's first language (guiDesign D-76);
-/// the texts here are placeholders until the iOS strings are taken from the Android ones.
+/// The first screen: campfires nearby, and joining one. The texts come from the Android string files by their
+/// keys (`L`, architecture A-33): Dutch, English and German, following the phone's language.
 struct SingerHomeView: View {
     @StateObject private var model = SingerModel()
     @State private var asking: Campfire?
@@ -122,20 +122,20 @@ struct SingerHomeView: View {
             Group {
                 if !model.searching {
                     VStack(spacing: 24) {
-                        Text("Zangbundel").font(.largeTitle.bold())
-                        Text("Zangbundel gebruikt Bluetooth om kampvuren in de buurt te vinden en de liedteksten te ontvangen. Er wordt niets over jou verzameld en je locatie wordt niet gebruikt.")
+                        Text(L("app_name")).font(.largeTitle.bold())
+                        Text(L("ios_bluetooth_usage"))
                             .multilineTextAlignment(.center)
-                        Button("Kampvuren zoeken") { model.search() }.buttonStyle(.borderedProminent)
+                        Button(L("ios_search")) { model.search() }.buttonStyle(.borderedProminent)
                     }
                     .padding(32)
                 } else {
                     campfires
                 }
             }
-            .navigationTitle("Zangbundel")
+            .navigationTitle(L("app_name"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Je naam") { naming = true } }
+                ToolbarItem(placement: .topBarLeading) { Button(L("settings_name")) { naming = true } }
                 #if DEBUG
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("Test") {
@@ -148,12 +148,12 @@ struct SingerHomeView: View {
         }
         .sheet(isPresented: $naming) { NameView() }
         // guiDesign D-26: a campfire with a join code asks for it first.
-        .alert("Meedoen met \(asking?.name ?? "")", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { campfire in
-            TextField("Deelnamecode", text: $code).keyboardType(.numberPad)
-            Button("Meedoen") { model.join(campfire, code: code); code = "" }
-            Button("Annuleren", role: .cancel) { code = "" }
+        .alert(L("code_title", asking?.name ?? ""), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { campfire in
+            TextField(L("code_label"), text: $code).keyboardType(.numberPad)
+            Button(L("code_join")) { model.join(campfire, code: code); code = "" }
+            Button(L("cancel"), role: .cancel) { code = "" }
         } message: { _ in
-            Text("Dit kampvuur heeft een deelnamecode. Vraag de leider erom, of scan de QR-code van de leider.")
+            Text(L("code_text"))
         }
         .fullScreenCover(isPresented: Binding(get: { model.session.joined != nil }, set: { if !$0 { model.session.leave() } })) {
             LyricsView(model: model)
@@ -184,14 +184,14 @@ struct SingerHomeView: View {
         let session = model.session
         List {
             switch session.bluetooth {
-            case "off": Text("Bluetooth staat uit. Zet Bluetooth aan om kampvuren te vinden.")
-            case "not_allowed": Text("Zangbundel mag Bluetooth niet gebruiken. Sta het toe in Instellingen → Zangbundel.")
-            case "not_supported": Text("Dit toestel heeft geen Bluetooth die Zangbundel kan gebruiken.")
+            case "off": Text(L("ios_bluetooth_off"))
+            case "not_allowed": Text(L("ios_bluetooth_denied"))
+            case "not_supported": Text(L("ios_bluetooth_unsupported"))
             default:
                 if session.campfires.isEmpty {
-                    HStack { ProgressView(); Text("Zoeken naar kampvuren…") }
+                    HStack { ProgressView(); Text(L("home_searching")) }
                 } else {
-                    Section("Kampvuren in de buurt") {
+                    Section(L("home_nearby")) {
                         ForEach(session.campfires, id: \.id) { campfire in
                             Button {
                                 if campfire.needsCode { code = ""; asking = campfire } else { model.join(campfire, code: nil) }
@@ -199,7 +199,7 @@ struct SingerHomeView: View {
                                 VStack(alignment: .leading) {
                                     Text(campfire.name).font(.headline)
                                     if campfire.needsCode {
-                                        Text("Met een deelnamecode").font(.footnote).foregroundStyle(.secondary)
+                                        Text(L("start_code")).font(.footnote).foregroundStyle(.secondary)
                                     }
                                 }
                             }
@@ -223,27 +223,27 @@ struct NameView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Alleen je voornaam of bijnaam", text: $name)
+                    TextField(L("settings_name_hint"), text: $name)
                         .textContentType(nil)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.words)
                         .submitLabel(.done)
                         .onChange(of: name) { _, typed in
-                            guard let kept = SingerSettings.setName(typed) else { note = "Opslaan is niet gelukt."; return }
+                            guard let kept = SingerSettings.setName(typed) else { note = L("ios_name_save_failed"); return }
                             // The field shows what the leader gets, except a space still being typed at the end.
                             if kept != typed.trimmingCharacters(in: .whitespaces) { name = kept }
-                            note = "Opgeslagen."
+                            note = L("settings_name_saved")
                         }
                 } header: {
-                    Text("Je naam")
+                    Text(L("settings_name"))
                 } footer: {
-                    Text("Niet verplicht. Alleen de leider ziet hem. Zonder naam ben je een zanger met een nummer. Een wijziging geldt vanaf de volgende keer dat je meezingt. Maak het veld leeg om je naam van dit toestel te verwijderen."
+                    Text(L("settings_name_note") + " " + L("ios_name_clear")
                          + (note.isEmpty ? "" : "\n\n" + note))
                 }
             }
-            .navigationTitle("Je naam")
+            .navigationTitle(L("settings_name"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Klaar") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("settings_name_done")) { dismiss() } } }
         }
     }
 }
@@ -255,11 +255,11 @@ struct LyricsView: View {
 
     private var statusText: String {
         switch model.session.status {
-        case "connecting": return "verbinden…"
-        case "connected": return "verbonden"
-        case "wrong_code": return "deelnamecode nodig"
-        case "refused": return "de leider liet je niet toe"
-        case "ended": return "het kampvuur is afgelopen"
+        case "connecting": return L("singer_connecting")
+        case "connected": return L("singer_connected")
+        case "wrong_code": return L("ios_status_needs_code")
+        case "refused": return L("ios_status_refused")
+        case "ended": return L("singer_ended")
         default: return ""
         }
     }
@@ -270,7 +270,7 @@ struct LyricsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     if session.lyrics.isEmpty {
-                        Text(session.status == "ended" ? "Het kampvuur is afgelopen." : "Wachten op het eerste lied…")
+                        Text(session.status == "ended" ? L("summary_title") : L("singer_waiting"))
                             .foregroundStyle(.secondary).padding(.top, 40)
                     } else {
                         Text(session.title).font(.title2.bold()).padding(.bottom, 8)
@@ -284,19 +284,19 @@ struct LyricsView: View {
             }
             .navigationTitle((session.joined?.name ?? "") + (statusText.isEmpty ? "" : " · " + statusText))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Verlaten") { session.leave() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("singer_leave")) { session.leave() } } }
         }
         // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.
-        .alert("Meedoen met \(session.joined?.name ?? "")", isPresented: Binding(get: { session.status == "wrong_code" }, set: { _ in })) {
-            TextField("Deelnamecode", text: $code).keyboardType(.numberPad)
-            Button("Meedoen") {
-                // An empty field cannot be sent, and the alert is gone by now: leave, as *Annuleren* does.
+        .alert(L("code_title", session.joined?.name ?? ""), isPresented: Binding(get: { session.status == "wrong_code" }, set: { _ in })) {
+            TextField(L("code_label"), text: $code).keyboardType(.numberPad)
+            Button(L("code_join")) {
+                // An empty field cannot be sent, and the alert is gone by now: leave, as the cancel button does.
                 if SingerSession.companion.cleanCode(text: code).isEmpty { session.leave() } else { session.enterCode(code: code) }
                 code = ""
             }
-            Button("Annuleren", role: .cancel) { code = ""; session.leave() }
+            Button(L("cancel"), role: .cancel) { code = ""; session.leave() }
         } message: {
-            Text("De leider heeft de code niet aangenomen. Vraag de code nog eens, of scan de QR-code van de leider.")
+            Text(L("code_wrong"))
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -311,13 +311,13 @@ struct LyricsView: View {
         }
     }
 
-    /// A section's own label, or one made here in Dutch (song-format 7.1).
+    /// A section's own label, or one made here in the phone's language (song-format 7.1).
     private func heading(_ item: LyricItem) -> String {
         if !item.text.isEmpty { return item.text }
         switch item.kind {
-        case "chorus": return "Refrein"
-        case "bridge": return "Brug"
-        default: return item.number > 0 ? "Couplet \(item.number)" : "Couplet"
+        case "chorus": return L("song_chorus")
+        case "bridge": return L("song_bridge")
+        default: return item.number > 0 ? L("song_verse_n", Int(item.number)) : L("song_verse")
         }
     }
 }

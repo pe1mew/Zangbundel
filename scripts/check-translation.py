@@ -22,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RES_SETS = ["main", "radiocheck", "review", "debug", "fieldtest", "release"]
 SRC = ROOT / "android" / "app" / "src"
+# Texts only the iOS app has, in the same format and held to the same rules (architecture A-33).
+IOS = ROOT / "ios" / "strings"
 GUI = ROOT / "design" / "guiDesign.md"
 
 # CLDR plural categories Android uses per language; a language not listed needs at least "other".
@@ -59,6 +61,8 @@ def files_of(lang):
         d = SRC / s / "res" / folder
         if d.is_dir():
             found += [(s, p) for p in sorted(d.glob("strings*.xml"))]
+    if (IOS / folder).is_dir():
+        found += [("ios", p) for p in sorted((IOS / folder).glob("strings*.xml"))]
     return found
 
 
@@ -205,7 +209,12 @@ def check_language(lang, base, base_untranslatable, terms):
         check_words(lang, base, report)
         return report
     needed = PLURALS.get(lang, {"other"})
+    # The iOS-only texts are asked of a language once it has its folder under ios/strings; a language still
+    # under review for Android has none yet (scripts/ios-strings.py insists on one for every shipped language).
+    has_ios = (IOS / f"values-{lang}").is_dir()
     for name, (kind, value, rel) in base.items():
+        if rel.startswith("ios/") and not has_ios:
+            continue
         if name not in entries:
             report.error(lang, f"'{name}' is missing (English: {short(value if kind == 'string' else value.get('other', ''))})")
             continue

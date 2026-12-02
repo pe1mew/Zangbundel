@@ -1,0 +1,29 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zangbundel nutzt Bluetooth, um Lagerfeuer in der Nähe zu finden und die Liedtexte zu empfangen. Über dich wird nichts gesammelt und dein Standort wird nicht verwendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zangbundel uses Bluetooth to find campfires nearby and to receive the lyrics. Nothing about you is collected and your location is not used."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zangbundel gebruikt Bluetooth om kampvuren in de buurt te vinden en de liedteksten te ontvangen. Er wordt niets over jou verzameld en je locatie wordt niet gebruikt."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

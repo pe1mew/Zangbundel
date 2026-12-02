@@ -25,6 +25,7 @@ NL = "android/app/src/main/res/values-nl/strings.xml"
 EN = "android/app/src/main/res/values/strings.xml"
 LIST = "android/app/src/main/res/values/languages.xml"
 WORDS = "android/app/src/main/res/values-nl/strings_words.xml"
+IOS_NL = "ios/strings/values-nl/strings.xml"
 ITEM = re.compile(r"<item>([^<]*)</item>")
 
 
@@ -119,6 +120,7 @@ CASES = [
     ("word list one short", WORDS, lambda t, en: re.sub(r"\s*<item>[^<]*</item>", "", t, count=1), "exactly 256", False),
     ("not a single word", WORDS, lambda t, en: swap_word(t, 2, "two words"), "one word of", False),
     ("Dutch words differ from the protocol", WORDS, lambda t, en: swap_word(t, 3, "zzzz"), "appendix A", False),
+    ("iOS-only text missing", IOS_NL, lambda t, en: t.replace(first_plain(t).group(0), "", 1), "is missing", False),
 ]
 
 
@@ -129,6 +131,7 @@ def copy_tree(work):
     src = ROOT / "android" / "app" / "src"
     for res in src.glob("*/res"):
         shutil.copytree(res, work / res.relative_to(ROOT), ignore=shutil.ignore_patterns("*.png", "*.webp", "*.jpg"))
+    shutil.copytree(ROOT / "ios" / "strings", work / "ios" / "strings")     # the texts only the iOS app has
 
 
 def main():

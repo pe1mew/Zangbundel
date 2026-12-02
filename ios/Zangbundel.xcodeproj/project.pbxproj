@@ -92,6 +92,8 @@
 			knownRegions = (
 				en,
 				Base,
+				nl,
+				de,
 			);
 			mainGroup = ZB0000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
@@ -197,7 +199,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Zangbundel;
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Zangbundel gebruikt Bluetooth om kampvuren in de buurt te vinden en de liedteksten te ontvangen. Er wordt niets over jou verzameld en je locatie wordt niet gebruikt.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Zangbundel uses Bluetooth to find campfires nearby and to receive the lyrics. Nothing about you is collected and your location is not used.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -234,7 +236,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Zangbundel;
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Zangbundel gebruikt Bluetooth om kampvuren in de buurt te vinden en de liedteksten te ontvangen. Er wordt niets over jou verzameld en je locatie wordt niet gebruikt.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Zangbundel uses Bluetooth to find campfires nearby and to receive the lyrics. Nothing about you is collected and your location is not used.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
