@@ -1,6 +1,6 @@
 # The iOS app's texts from the Android string files – 2026-12-02
 
-Architecture A-33 (v0.42), on the Mac. **Result: built and seen in the simulator in Dutch, German and English; not yet on the iPhone.**
+Architecture A-33 (v0.42), on the Mac. **Result: built; seen in the simulator in Dutch, German and English, and on the iPhone XR in Dutch (the lyric page and the dialog after a wrong join code).**
 
 ## What was built
 
@@ -23,9 +23,15 @@ Architecture A-33 (v0.42), on the Mac. **Result: built and seen in the simulator
 | On screen, German | The same with `(de)`: the first screen | German: *Dein Name*, the Bluetooth explanation, *Lagerfeuer suchen* |
 | On screen, English | The same with `(en)`: the first screen's buttons and, after *Find campfires*, the text for a phone without Bluetooth (the simulator has none) | English: *Your name*, "This phone has no Bluetooth that Zangbundel can use." |
 
+## On the iPhone XR, in Dutch (the same day, about 14:53)
+
+The build of `288f6ed`, installed from the Mac and started with `-AppleLanguages "(nl)" -singer auto`; the S23 led an open campfire with 0.5.5 from Play. The console: Bluetooth on, the campfire found, joined without a code, `connected`, the song's title, 10 items on the page, 6 documents delivered, 0 repairs. **The owner looked at the lyric page and found it right** ("Looks right"): the campfire's name with *verbonden*, *Verlaten*, the song with its headings, in Dutch. The Mac cannot see the iPhone's screen, so what was on it is the owner's word.
+
+A second campfire, with a join code: the app, started with a wrong code, was refused (`wrong_code`, nothing on the page). **The owner saw the dialog in Dutch, typed the right code into it by hand, and was in** ("Dialog right, I am in"). That is the first time a person has used that dialog; its title, sentence, field and buttons are the Android app's texts.
+
 ## Not done
 
-- **The iPhone XR:** not installed or run there; the simulator has no Bluetooth, so the campfire list, the code dialogs and the lyric page were not seen in any language. Their keys are in the built app.
+- On the iPhone: the dialog that asks for a code before the first try (the app was started with a wrong code, so the refusal dialog was the one shown), and *Je naam*; German and English there; VoiceOver and a large text size.
 - A phone in a fourth language, which gets English, where it got Dutch before.
 - **The German of the nine iOS-only texts is the session's own** and has not been read by a German speaker (guiDesign D-80 asks for that before a language ships; German itself is approved, these nine texts are not).
 - **Four Dutch texts differ from what the screens said before**, all to match the Android app: the status of an ended campfire is *beëindigd* (was *het kampvuur is afgelopen*); the line on an empty page is *Het kampvuur is afgelopen* without its full stop; and *toestel* is *telefoon* in two places (no Bluetooth; removing the name).
