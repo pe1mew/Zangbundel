@@ -196,16 +196,29 @@ internal class AndroidGattServer(
         add(ProtocolConstants.CHAR_DATA, notify, pr, notify = true)
         add(ProtocolConstants.CHAR_REQUEST, write, pw)
         add(ProtocolConstants.CHAR_CONTROL, write, pw)
-        check(s.addService(service)) { "GATT service refused" }
-        val status = withTimeoutOrNull(START_TIMEOUT_MS) { added.await() }
-        check(status == BluetoothGatt.GATT_SUCCESS) { "GATT service not added (status $status)" }
+        // Not left open on any failure, a cancelled caller included: a later start makes a new one.
+        try {
+            val status = if (s.addService(service)) withTimeoutOrNull(START_TIMEOUT_MS) { added.await() } else null
+            check(status == BluetoothGatt.GATT_SUCCESS) { "GATT service not added (status $status)" }
+        } catch (e: Throwable) {
+            runCatching { s.close() }
+            server = null
+            throw e
+        }
     }
 
+    /**
+     * Every client still known is reported as disconnected: Android gives no such callback for a server that is
+     * closed or that died with Bluetooth, and the handler, which may serve the next server too, would keep the
+     * connection slot taken.
+     */
     fun stop() {
-        clients.values.forEach { it.gone = true; it.sent?.complete(BluetoothGatt.GATT_FAILURE) }
-        clients.clear()
-        server?.close()
+        // Closed first, so that nobody connects between the count and the close.
+        runCatching { server?.close() }
         server = null
+        val left = clients.values.toList()
+        clients.clear()
+        left.forEach { it.gone = true; it.sent?.complete(BluetoothGatt.GATT_FAILURE); runCatching { handler.onDisconnected(it) } }
     }
 
     companion object {

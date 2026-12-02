@@ -378,12 +378,16 @@ class Gathering(
             // Diagnostics: the send loop's real rate, and what the stack confirmed per legacy set, every 5 s.
             var t0 = clock(); var ticks0 = l.ticks; var work0 = l.tickWorkMs
             var confirmed0 = (t as? AndroidTransport)?.legacyDataConfirmed().orEmpty()
+            var restores0 = (t as? AndroidTransport)?.restores ?: 0
             while (isActive) {
                 delay(5_000)
                 val t1 = clock(); val ticks = l.ticks - ticks0; val work = l.tickWorkMs - work0
                 val confirmed = (t as? AndroidTransport)?.legacyDataConfirmed().orEmpty()
                 val perSet = confirmed.mapIndexed { i, c -> "%.1f".format((c - (confirmed0.getOrNull(i) ?: 0)) * 1000.0 / (t1 - t0)) }
                 Log.d("leader rate ticks/s=%.1f work/tick=%.1f ms confirmed/s per set=%s".format(ticks * 1000.0 / (t1 - t0), if (ticks > 0) work.toDouble() / ticks else 0.0, perSet))
+                val restores = (t as? AndroidTransport)?.restores ?: 0
+                if (restores != restores0) Log.d("leader radio restored count=$restores failed=${(t as? AndroidTransport)?.restoreFailed}")
+                restores0 = restores
                 t0 = t1; ticks0 = l.ticks; work0 = l.tickWorkMs; confirmed0 = confirmed
             }
         }

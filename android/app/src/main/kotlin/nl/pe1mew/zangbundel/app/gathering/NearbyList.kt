@@ -2,6 +2,7 @@
 package nl.pe1mew.zangbundel.app.gathering
 
 import nl.pe1mew.zangbundel.core.model.GatheringId
+import nl.pe1mew.zangbundel.core.protocol.beacon.GatheringList
 
 /**
  * The list of campfires on the home screen (FR-GATH-03, FR-GATH-04, ble-protocol 6.4, guiDesign D-22):
@@ -11,10 +12,10 @@ import nl.pe1mew.zangbundel.core.model.GatheringId
  * "ended" beacon heard that long after the first. The wait is there because a
  * beacon is not signed (assessment SP-51): a running leader sends several beacons in that time, so
  * someone else's "ended" beacon does not take a running campfire off the list.
- * Pure functions on the list, so that the scan callback and the clock loop can each apply one atomically.
+ * The rule is [GatheringList]'s, shared with the iOS app. Pure functions on the list, so that the scan callback and the clock loop can each apply one atomically.
  */
 internal object NearbyList {
-    const val ENDED_GRACE_MS = 1_000L
+    const val ENDED_GRACE_MS = GatheringList.ENDED_GRACE_MS
 
     fun heard(
         list: List<Gathering.Nearby>,
@@ -26,13 +27,13 @@ internal object NearbyList {
         relay: Boolean,
         now: Long,
     ): List<Gathering.Nearby> {
-        if (relay) return list
-        if (ended) {
-            val entry = list.firstOrNull { it.gid == gid } ?: return list
-            val since = entry.endedAt ?: return list.map { if (it.gid == gid) it.copy(endedAt = now) else it }
-            return if (now - since >= ENDED_GRACE_MS) list.filterNot { it.gid == gid } else list
+        val entry = list.firstOrNull { it.gid == gid }
+        return when (GatheringList.on(ended, relay, entry != null, entry?.endedAt, now)) {
+            GatheringList.Action.IGNORE -> list
+            GatheringList.Action.LIST -> (list.filterNot { it.gid == gid } + Gathering.Nearby(gid, name, rssi, codeRequired, now)).sortedByDescending { it.rssi }
+            GatheringList.Action.MARK -> list.map { if (it.gid == gid) it.copy(endedAt = now) else it }
+            GatheringList.Action.REMOVE -> list.filterNot { it.gid == gid }
         }
-        return (list.filterNot { it.gid == gid } + Gathering.Nearby(gid, name, rssi, codeRequired, now)).sortedByDescending { it.rssi }
     }
 
     fun current(list: List<Gathering.Nearby>, now: Long, timeoutMs: Long): List<Gathering.Nearby> =

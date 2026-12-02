@@ -14,6 +14,7 @@ import nl.pe1mew.zangbundel.core.model.toHexString2
 import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.beacon.Beacon
 import nl.pe1mew.zangbundel.core.protocol.beacon.BeaconCodec
+import nl.pe1mew.zangbundel.core.protocol.beacon.GatheringList
 import nl.pe1mew.zangbundel.core.protocol.engine.Admission
 import nl.pe1mew.zangbundel.core.protocol.engine.SingerEngine
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
@@ -55,7 +56,8 @@ class SingerSession(private val onChange: () -> Unit) {
     private val started = TimeSource.Monotonic.markNow()
     private fun now(): Long = started.elapsedNow().inWholeMilliseconds
 
-    private class Heard(val beacon: Beacon, val rssi: Int, val at: Long)
+    /** [endedAt]: when its beacons began to say "ended" ([GatheringList]); null while they do not. */
+    private class Heard(val beacon: Beacon, val rssi: Int, val at: Long, val endedAt: Long? = null)
     private val heard = LinkedHashMap<String, Heard>()
     private var engine: SingerEngine? = null
     /** The songs received in this campfire, by content hash, oldest first; gone when the campfire is left or ends. */
@@ -116,9 +118,17 @@ class SingerSession(private val onChange: () -> Unit) {
         val beacon = result.manufacturerData?.let(BeaconCodec::decodeA) ?: return
         val id = beacon.gid.bytes.toHexString2()
         val known = heard[id]
-        heard[id] = Heard(beacon, result.rssi, now())
-        if (beacon.ended) heard.remove(id)
-        if (known == null || known.beacon.name != beacon.name || known.beacon.codeRequired != beacon.codeRequired || beacon.ended) publish()
+        val now = now()
+        // The rule the Android list has: one unsigned "ended" beacon removes nothing (assessment SP-51).
+        when (GatheringList.on(beacon.ended, beacon.relay, known != null, known?.endedAt, now)) {
+            GatheringList.Action.IGNORE -> return
+            GatheringList.Action.MARK -> { heard[id] = Heard(known!!.beacon, known.rssi, known.at, now); return }
+            GatheringList.Action.REMOVE -> { heard.remove(id); publish() }
+            GatheringList.Action.LIST -> {
+                heard[id] = Heard(beacon, result.rssi, now)
+                if (known == null || known.beacon.name != beacon.name || known.beacon.codeRequired != beacon.codeRequired) publish()
+            }
+        }
     }
 
     private fun publish() {

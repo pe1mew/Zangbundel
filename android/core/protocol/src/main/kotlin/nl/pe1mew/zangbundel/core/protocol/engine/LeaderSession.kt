@@ -97,6 +97,8 @@ class LeaderSession(
     private var flags = 0
     private var busy = false
     private var ended = false
+    /** Set by [stop]: nothing reaches the radio after it, so that a late event cannot start the beacon again. */
+    private var stopped = false
     var seq: Int = resume?.seq ?: random.nextInt(0x10000)
         private set
     private var ts = resume?.ts ?: 0L
@@ -188,16 +190,27 @@ class LeaderSession(
     suspend fun stop() {
         loop?.cancel()
         mutex.withLock {
+            stopped = true
             transport.stopAdvertising()
             transport.stopServer()
         }
     }
 
     private suspend fun start(first: Built) = mutex.withLock {
-        transport.startServer(service)
-        transport.setBeacon(beaconBytes())
-        legacySets = transport.openLegacyDataSets(Carousel.MAX_LEGACY_DATA_SETS)
-        extendedSet = transport.openExtendedDataSet()
+        try {
+            transport.startServer(service)
+            transport.setBeacon(beaconBytes())
+            legacySets = transport.openLegacyDataSets(Carousel.MAX_LEGACY_DATA_SETS)
+            extendedSet = transport.openExtendedDataSet()
+        } catch (e: Throwable) {
+            // A start that fails half way leaves nothing open: no server without a gathering, no beacon without one.
+            stopped = true
+            withContext(NonCancellable) {
+                runCatching { transport.stopAdvertising() }
+                runCatching { transport.stopServer() }
+            }
+            throw e
+        }
         flags = (if (legacySets > 0 || extendedSet) ProtocolConstants.FLAG_BCAST else 0) or (if (extendedSet) ProtocolConstants.FLAG_EXT else 0) or
             (if (joinCode != null) ProtocolConstants.FLAG_CODE else 0)
         // The carousel needs a legacy lane; on a phone that opens none it is built but never sent.
@@ -267,6 +280,7 @@ class LeaderSession(
     }
 
     private suspend fun publish(b: Built) {
+        if (stopped) return
         last = b
         seq = (seq + 1) and 0xFFFF
         ts = maxOf(ts + 1, clock() - startedAt)          // 9.4: strictly increasing
@@ -302,6 +316,7 @@ class LeaderSession(
     )
 
     private suspend fun busyChanged(b: Boolean) = mutex.withLock {
+        if (stopped) return@withLock      // the server reports its last clients as gone while it stops
         busy = b
         transport.setBeacon(beaconBytes())
     }

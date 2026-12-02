@@ -25,7 +25,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import nl.pe1mew.zangbundel.core.protocol.ProtocolConstants
 import nl.pe1mew.zangbundel.core.protocol.Transport
@@ -69,18 +74,54 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     fun legacyDataConfirmed(): List<Int> = legacySets.map { it.dataSet.get() }
 
     private var beaconSet: SetHandle? = null
-    private val legacySets = ArrayList<SetHandle>()
+    /** Read by [legacyDataConfirmed] from another thread while [restore] refills it. */
+    private val legacySets = CopyOnWriteArrayList<SetHandle>()
     private var extendedSet: SetHandle? = null
     private val advertiser get() = adapter.bluetoothLeAdvertiser ?: throw IllegalStateException("this phone cannot advertise")
 
+    /** Orders the advertising calls and [restore]; the leader's loop and the adapter's broadcast come on different threads. */
+    private val advLock = Mutex()
+    /**
+     * What the leader asked for, apart from the handles that happen to be alive: [restore] opens from this, so
+     * that an attempt that failed half way loses nothing for the next one. Guarded by [advLock].
+     */
+    private var lastBeacon: ByteArray? = null
+    private var wantedLegacy = 0
+    private var wantedExtended = false
+    private val lastFrames = HashMap<Int, ByteArray>()
+    private var serverHandler: Transport.ServerHandler? = null
+    /**
+     * Raised whenever the leader stops something and each time Bluetooth comes back, so that a [restore] asked
+     * for before that does nothing more: one restore at a time, and none for a gathering that was stopped.
+     */
+    private val epoch = AtomicInteger()
+    /** True while this transport advertises or serves; then the adapter is watched as it is for a scan. */
+    @Volatile private var leading = false
+
+    /** Diagnostic: how often the sets and the server were opened again after Bluetooth came back. */
+    @Volatile var restores: Int = 0
+        private set
+    /** Diagnostic: true when the last such attempt did not bring everything back. */
+    @Volatile var restoreFailed: Boolean = false
+        private set
+
     // ---- advertising ----
 
-    override suspend fun setBeacon(beacon: ByteArray) {
+    override suspend fun setBeacon(beacon: ByteArray) = advLock.withLock {
+        val first = lastBeacon == null
+        lastBeacon = beacon
         val running = beaconSet?.set
-        if (running != null) {
-            running.setScanResponseData(manufacturer(beacon))
-            return
+        when {
+            // A set that died with Bluetooth takes the call or throws, depending on the phone; either way [restore] sends these bytes.
+            running != null -> { runCatching { running.setScanResponseData(manufacturer(beacon)) }; Unit }
+            // The start of a gathering: a refusal is the caller's to show.
+            first -> try { beaconSet = startBeaconSet(beacon); lead() } catch (e: Throwable) { lastBeacon = null; throw e }
+            // A running gathering whose beacon is gone (Bluetooth off, or a restore that failed): not an error of this call.
+            else -> runCatching { beaconSet = startBeaconSet(beacon) }.onFailure { restoreFailed = true }.let { }
         }
+    }
+
+    private suspend fun startBeaconSet(beacon: ByteArray): SetHandle {
         val advertisement = AdvertiseData.Builder()
             .addServiceUuid(ParcelUuid(SERVICE_UUID))
             .setIncludeDeviceName(false)
@@ -88,52 +129,127 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
             .build()
         val handle = SetHandle()
         advertiser.startAdvertisingSet(beaconParameters(), advertisement, manufacturer(beacon), null, null, handle)
-        val status = withTimeoutOrNull(START_TIMEOUT_MS) { handle.started.await() }
-        check(status == AdvertisingSetCallback.ADVERTISE_SUCCESS) { "beacon set did not start (status $status)" }
-        beaconSet = handle
+        check(started(handle)) { "beacon set did not start" }
+        return handle
     }
 
-    override suspend fun openLegacyDataSets(max: Int): Int {
-        while (legacySets.size < max) {
-            val handle = SetHandle()
-            advertiser.startAdvertisingSet(legacyParameters(), manufacturer(EMPTY_FRAME), EMPTY, null, null, handle)
-            val status = withTimeoutOrNull(START_TIMEOUT_MS) { handle.started.await() }
-            if (status != AdvertisingSetCallback.ADVERTISE_SUCCESS) {
-                advertiser.stopAdvertisingSet(handle)
-                break
-            }
-            legacySets += handle
+    /**
+     * Waits for the stack's answer to a start. A set that is not confirmed is stopped, also when the caller is
+     * cancelled while waiting: the stack may have started it, and nobody else holds its handle.
+     */
+    private suspend fun started(handle: SetHandle): Boolean {
+        val ok = try {
+            withTimeoutOrNull(START_TIMEOUT_MS) { handle.started.await() } == AdvertisingSetCallback.ADVERTISE_SUCCESS
+        } catch (e: Throwable) {
+            stop(handle)
+            throw e
         }
-        return legacySets.size
+        if (!ok) stop(handle)
+        return ok
     }
 
-    override suspend fun openExtendedDataSet(): Boolean {
-        if (extendedSet != null) return true
-        if (!capabilities.extendedAdvertising) return false
+    override suspend fun openLegacyDataSets(max: Int): Int = advLock.withLock {
+        while (legacySets.size < max) legacySets += startLegacySet(EMPTY_FRAME) ?: break
+        wantedLegacy = legacySets.size
+        legacySets.size
+    }
+
+    private suspend fun startLegacySet(frame: ByteArray): SetHandle? {
         val handle = SetHandle()
-        advertiser.startAdvertisingSet(extendedParameters(), manufacturer(EMPTY_FRAME), null, null, null, handle)
-        val status = withTimeoutOrNull(START_TIMEOUT_MS) { handle.started.await() }
-        if (status != AdvertisingSetCallback.ADVERTISE_SUCCESS) {
-            advertiser.stopAdvertisingSet(handle)
-            return false
-        }
-        extendedSet = handle
-        return true
+        advertiser.startAdvertisingSet(legacyParameters(), manufacturer(frame), EMPTY, null, null, handle)
+        return if (started(handle)) handle else null
     }
 
-    override suspend fun setFrame(set: Int, frame: ByteArray) {
+    override suspend fun openExtendedDataSet(): Boolean = advLock.withLock {
+        if (extendedSet != null) return@withLock true
+        if (!capabilities.extendedAdvertising) return@withLock false
+        extendedSet = startExtendedSet(EMPTY_FRAME)
+        wantedExtended = extendedSet != null
+        wantedExtended
+    }
+
+    private suspend fun startExtendedSet(frame: ByteArray): SetHandle? {
+        val handle = SetHandle()
+        advertiser.startAdvertisingSet(extendedParameters(), manufacturer(frame), null, null, null, handle)
+        return if (started(handle)) handle else null
+    }
+
+    override suspend fun setFrame(set: Int, frame: ByteArray) = advLock.withLock {
+        lastFrames[set] = frame
         val handle = if (set == Transport.EXTENDED_SET) extendedSet else legacySets.getOrNull(set)
-        handle?.set?.setAdvertisingData(manufacturer(frame))
+        // As in [setBeacon]: a set that died with Bluetooth must not end the leader's loop.
+        runCatching { handle?.set?.setAdvertisingData(manufacturer(frame)) }
+        Unit
     }
 
-    override suspend fun stopAdvertising() {
-        (listOfNotNull(beaconSet, extendedSet) + legacySets).forEach { advertiser.stopAdvertisingSet(it) }
+    override suspend fun stopAdvertising() = advLock.withLock {
+        epoch.incrementAndGet()
+        (listOfNotNull(beaconSet, extendedSet) + legacySets).forEach(::stop)
         beaconSet = null
         extendedSet = null
         legacySets.clear()
+        lastBeacon = null
+        wantedLegacy = 0
+        wantedExtended = false
+        lastFrames.clear()
+        idle()
     }
 
-    /** 6.2, 6.4: connectable, scannable, 100 ms, high TX power. */
+    /** Stops one set if there is an advertiser to tell; with Bluetooth off the set is gone already. */
+    private fun stop(handle: SetHandle) {
+        runCatching { adapter.bluetoothLeAdvertiser?.stopAdvertisingSet(handle) }
+    }
+
+    /**
+     * Android drops every advertising set and the GATT server when Bluetooth is switched off, and brings none
+     * back: a leader would show a running campfire that nobody hears. When the adapter is on again, the server,
+     * the beacon and as many data sets as the leader had are opened once more, each set with the bytes it sent
+     * last (ble-protocol 15.1). Singers keep their registration: the table is the leader's, not the server's.
+     * The first try lets go of everything that was open, dead as it is; each try then opens what is missing, and
+     * what still is missing is tried again, [RESTORE_TRIES] times in all, without touching what came back.
+     * [asked]: the [epoch] this restore was started with.
+     */
+    private suspend fun restore(asked: Int) {
+        repeat(RESTORE_TRIES) { attempt ->
+            if (attempt > 0) delay(RESTORE_RETRY_MS)
+            val ok = advLock.withLock {
+                if (epoch.get() != asked) return
+                if (attempt == 0) {
+                    runCatching { server?.stop() }
+                    server = null
+                    (listOfNotNull(beaconSet, extendedSet) + legacySets).forEach(::stop)
+                    beaconSet = null
+                    extendedSet = null
+                    confirmedBefore = legacySets.map { it.dataSet.get() }
+                    legacySets.clear()
+                }
+                val handler = serverHandler
+                if (handler != null && server == null) runCatching { server = AndroidGattServer(context, gattScope, handler).also { it.start() } }
+                val beacon = lastBeacon
+                if (beacon != null && beaconSet == null) runCatching { beaconSet = startBeaconSet(beacon) }
+                while (legacySets.size < wantedLegacy) {
+                    val i = legacySets.size
+                    val handle = runCatching { startLegacySet(lastFrames[i] ?: EMPTY_FRAME) }.getOrNull() ?: break
+                    handle.dataSet.set(confirmedBefore.getOrElse(i) { 0 })      // the diagnostic count goes on where it was
+                    legacySets += handle
+                }
+                if (wantedExtended && extendedSet == null) extendedSet = runCatching { startExtendedSet(lastFrames[Transport.EXTENDED_SET] ?: EMPTY_FRAME) }.getOrNull()
+                val all = (handler == null || server != null) && (beacon == null || beaconSet != null) &&
+                    legacySets.size == wantedLegacy && (!wantedExtended || extendedSet != null)
+                restoreFailed = !all
+                restores++
+                all
+            }
+            if (ok) return
+        }
+    }
+
+    /** The diagnostic counts of the sets a [restore] let go of. Guarded by [advLock]. */
+    private var confirmedBefore: List<Int> = emptyList()
+
+    private fun lead() = synchronized(scanLock) { leading = true; watch() }
+    private fun idle() = synchronized(scanLock) { leading = lastBeacon != null || serverHandler != null; unwatchIfIdle() }
+
     private fun beaconParameters() = AdvertisingSetParameters.Builder()
         .setLegacyMode(true).setConnectable(true).setScannable(true)
         .setInterval(AdvertisingSetParameters.INTERVAL_LOW)
@@ -214,7 +330,8 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     /**
      * Android ends every scan when Bluetooth is switched off and starts none when it comes back, so a singer
      * would hear nothing more of its campfire (FR-GATH-10). When the adapter is on again, the scan the caller
-     * still wants is started once more. The broadcast is the system's own; the receiver is not exported.
+     * still wants is started once more, and so is what a leader had on the air ([restore]). The broadcast is the
+     * system's own; the receiver is not exported.
      */
     private val adapterWatch = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -222,7 +339,21 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
             if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR) != BluetoothAdapter.STATE_ON) return
             // A start the stack refuses shows as [scanFailure] on the diagnostics screen, like any other.
             synchronized(scanLock) { wanted?.let { mode -> runCatching { begin(mode) }.onFailure { scanFailure = RESTART_FAILED } } }
+            if (leading) { val asked = epoch.incrementAndGet(); gattScope.launch { restore(asked) } }
         }
+    }
+
+    /** Both under [scanLock]: the receiver is registered while a scan is wanted or this transport leads. */
+    private fun watch() {
+        if (watching) return
+        ContextCompat.registerReceiver(context, adapterWatch, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        watching = true
+    }
+
+    private fun unwatchIfIdle() {
+        if (!watching || wanted != null || leading) return
+        runCatching { context.unregisterReceiver(adapterWatch) }
+        watching = false
     }
 
     /** One continuous scan; 15.1: never restarted (Android throttles more than 5 starts in 30 s), except once each time Bluetooth comes back on. */
@@ -230,10 +361,7 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
         synchronized(scanLock) {
             begin(mode)
             wanted = mode
-            if (!watching) {
-                ContextCompat.registerReceiver(context, adapterWatch, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
-                watching = true
-            }
+            watch()
         }
     }
 
@@ -257,7 +385,7 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     override suspend fun stopScan() {
         synchronized(scanLock) {
             wanted = null
-            if (watching) { runCatching { context.unregisterReceiver(adapterWatch) }; watching = false }
+            unwatchIfIdle()
             // Inside the lock: a start that came in between would otherwise be stopped while still wanted.
             adapter.bluetoothLeScanner?.stopScan(scanCallback)
         }
@@ -277,19 +405,27 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
         return AndroidGattConnection.open(context, device)
     }
 
-    override suspend fun startServer(handler: Transport.ServerHandler) {
-        stopServer()
+    override suspend fun startServer(handler: Transport.ServerHandler) = advLock.withLock {
+        runCatching { server?.stop() }
+        server = null
         server = AndroidGattServer(context, gattScope, handler).also { it.start() }
+        serverHandler = handler
+        lead()
     }
 
-    override suspend fun stopServer() {
-        server?.stop()
+    override suspend fun stopServer() = advLock.withLock {
+        epoch.incrementAndGet()
+        runCatching { server?.stop() }
         server = null
+        serverHandler = null
+        idle()
     }
 
     companion object {
         val SERVICE_UUID: UUID = UUID.fromString(ProtocolConstants.uuidOf(ProtocolConstants.CHAR_SERVICE))
         private const val START_TIMEOUT_MS = 3_000L
+        private const val RESTORE_TRIES = 3
+        private const val RESTORE_RETRY_MS = 2_000L
         /** [scanFailure] when the scan could not be started again after Bluetooth came back; not one of Android's codes. */
         const val RESTART_FAILED = -1
         /** Placeholder until the first frame: not a frame magic, not a beacon version. */
