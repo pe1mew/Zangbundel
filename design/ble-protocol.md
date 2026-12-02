@@ -5,11 +5,11 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.57 (draft) |
+| Document version | 0.58 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.27 |
+| Depends on | `design/functional-requirements.md` v0.28 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -70,6 +70,7 @@
 | 0.55 | 2026-11-30 | 10.4: from the seventh repair connection that fails in a row the 2 s cap no longer holds; the pause doubles to 30 s at most, and returns to 300 ms at the first repair that succeeds or when contact is lost (`design/proposals/2026-11-30-repair-backoff.md`, decided 2026-11-30). A singer facing a leader that could not serve connected about every 4 s, 18 times in the 75 s it was watched, with nothing to end it (`design/test-results/2026-11-30-phones-0.5.3.md`). The numbers are a first choice, to be confirmed in the field like the timers of Q9. Nothing changes on the air. |
 | 0.56 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; the owner's decision of 2026-12-01, architecture A-34). 1.1: the purpose says Android in either role and iOS as a singer. 6.3 and 15.2: encoding B and the iOS leader are **not built and not in use**; the text stays as the record of what was specified, with what the radio probe found; the platform fact in 2.2 and the recommendation in 4.1 are marked the same way. 7.8: degraded mode is for an Android device that can open no data set. 16: FR-BLE-08's row. Nothing changes on the air. |
 | 0.57 | 2026-12-02 | 6.4: a singer accepts encoding A; the rule that it MUST accept both encodings goes with encoding B, which is not in use (6.3, v0.56). The Android app no longer lists a gathering from a text beacon, which it could not have joined. Nothing changes on the air. |
+| 0.58 | 2026-12-02 | Depends on FRD v0.28 (FR-GEN-10, FR-GATH-24, FR-BLE-19: the iOS singer). 15.2: the Singer line says what an iPhone in the background receives, and that it catches up by repair when the app is in front again (FR-GATH-24). 16: rows for FR-BLE-19 and FR-GATH-24. Nothing changes on the air. |
 
 ---
 
@@ -948,7 +949,7 @@ Link-layer encryption is deliberately not used: it would require system pairing,
 
 ### 15.2 iOS (future)
 
-*v0.56: an iOS device takes part as a singer only (architecture A-34); the Leader line below is not built. The Singer line is as built in `platform/apple` (architecture A-30, A-31), except that the MTU measured is at least 515 and the crypto comes through a Kotlin binding of libsodium.*
+*v0.56: an iOS device takes part as a singer only (architecture A-34); the Leader line below is not built. The Singer line is as built in `platform/apple` (architecture A-30, A-31), except that the MTU measured is at least 515 and the crypto comes through a Kotlin binding of libsodium. v0.58, FR-GATH-24 and FR-BLE-19: with the app in front an iOS singer receives the broadcast as an Android singer does; with the app in the background or the phone locked iOS suspends it within seconds and it receives nothing (measured 2026-11-29, `design/test-results/2026-11-29-ios-leave.md`), and when the app is in front again it follows the beacon's `seq` and repairs what it missed (7.6, 10.4), as any singer that was out of reach does.*
 
 - Leader: `CBPeripheralManager`, encoding B, foreground only, degraded mode (no manufacturer data, no extended advertising): all delivery over GATT as in document v0.1.
 - Singer: `CBCentralManager`; foreground scanning without a service filter and with duplicates allowed receives manufacturer data of non-connectable advertisements; background scanning requires a service UUID filter and therefore only sees the beacon, so a backgrounded iOS singer repairs over GATT when foregrounded. Extended advertising reception on iOS 13+ with supporting hardware (`CBCentralManager.supports(.extendedScanAndConnect)`).
@@ -983,6 +984,8 @@ The protocol layer is implemented against four primitives: *advertise(setId, byt
 | FR-BLE-06 | Documents (9.5), Request (9.6), Control (9.8) |
 | FR-BLE-07 | Versioning (14), Join result 3, `0x87` |
 | FR-BLE-08 | The beacon in encoding A (6.2) and the broadcast are received by Android and iOS singers alike; CBOR; an iOS singer per 15.2. Encoding B (6.3) is not in use |
+| FR-BLE-19 | An iOS singer scans in the foreground and receives the legacy carrier of 7.1 as an Android singer does (15.2); measured on one iPhone, about nine in ten frames on a desk (`design/test-results/2026-11-29-ios-radio-probe.md`) |
+| FR-GATH-24 | 15.2: an iOS singer that was not in front follows the beacon's `seq` and repairs (7.6, 10.4) |
 | FR-BLE-10 | Broadcast delivery independent of group size (3.2, 7, 12.1); slots (10.8) |
 | FR-BLE-11 | Relay rebroadcast (11) |
 | FR-BLE-12 | Content hash matching (5, 10.3) |

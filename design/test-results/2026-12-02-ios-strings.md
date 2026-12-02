@@ -38,3 +38,12 @@ A second campfire, with a join code: the app, started with a wrong code, was ref
 - The iPhone's words for a refused singer differ from Android's in two places that were kept as they were: *deelnamecode nodig* and *de leider liet je niet toe* are iOS-only, where Android shows a dialog.
 - `./gradlew check` was not run: nothing under `android/` changed.
 - Reviewed with `/review-changes` (two independent readers): the converter was not refuted for the 34 texts in use and was refuted in general on white space, `%%` and mixed placeholders, which are handled or refused since; the plural form is as the string catalog format has it, to the reader's knowledge, and no plural is in use to prove it in a build.
+
+## Later the same day: the sentence that the app must stay open (FR-GATH-24, guiDesign D-89)
+
+With FRD v0.28 the iOS singer has three requirements of its own. FR-GEN-10 was met already (one permission, explained first). FR-BLE-19 is supported, not proven by its own test: in the run on the XR above 6 documents arrived with 0 repairs, and the probe of 2026-11-29 counted about nine in ten frames; test plan D-11 (a) is not run. For FR-GATH-24 the first screen got a second sentence, the iOS-only text `ios_stay_open`, in Dutch, English and German: keep the app open; when it is left or the phone is locked no lyrics come in; opened again it catches up by itself. The catalogs are regenerated (35 texts and the Bluetooth sentence for the system's question; 10 of them iOS-only), `python3 scripts/ios-strings.py --check` and `python3 scripts/check-translation.py all` pass, and the app builds for the simulator and for a device.
+
+Seen in the simulator in Dutch: the first screen shows the Bluetooth sentence, then the new sentence, then *Kampvuren zoeken*, all within the screen.
+
+**Not done:** the sentence on the iPhone itself and in German and English on a screen; and what the sentence promises: test plan D-11 (the app left and the phone locked during a campfire, and the song shown after the return) is defined and **not yet run**, so "it catches up by itself" rests on the engine's rules for a singer that was out of reach, not on a run with an iPhone. The German sentence is the session's own, like the other iOS-only German texts.
+

@@ -4,11 +4,11 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.71 (draft) |
-| Date | 2026-12-01 |
+| Document version | 0.72 (draft) |
+| Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.27, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
+| Depends on | `design/functional-requirements.md` v0.28, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
 
 | Version | Date | Change |
 |---|---|---|
@@ -83,6 +83,7 @@
 | 0.69 | 2026-11-06 | Depends on FRD v0.26. D-87 and D-88 added, approved by the owner the same day: the library row's version, signing status (fingerprint, or *Niet ondertekend* for every unsigned library, W013), maintainer as plain text and change note; and a package import's one question (FDS M-70 to M-74), refusals (M-36 to M-38, and the app's wording for MAN-08) and W013, with Dutch texts. D-79 gets *ondertekend door*, *niet ondertekend* and *vingerafdruk*, with drafts in the other languages. |
 | 0.70 | 2026-11-28 | D-26 amended (assessment SP-43, the owner's go-ahead the same day): with a join code the singer page shows nothing of the songs until the leader accepts the code, so a refused singer sees no lyrics behind the dialog. Found on two phones after a user report. |
 | 0.71 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; architecture A-34). D-19 says so in one clause. No other decision changes: the screens for leading, libraries and setlists are the Android app's, and D-24 is not extended to the iPhone, since the iOS app offers no leading. |
+| 0.72 | 2026-12-02 | Depends on FRD v0.28 (FR-GEN-10, FR-GATH-24, FR-BLE-19: the iOS singer). D-89 added: the iPhone's first screen says why Bluetooth is asked and that the app must stay open, before the system's question. Traceability rows for FR-GEN-10 and FR-GATH-24. |
 
 ---
 
@@ -343,6 +344,8 @@ The leader prepares at home, with light and time, and leads at the fire, in the 
 
 **D-88 — A package import asks at most one question, in the app's words.** *(Added in v0.69, approved by the owner 2026-11-06.)* [FR-LIB-07, FR-LIB-08, FR-LIB-09; FDS §8.3, APP-01, APP-04, APP-05]
 
+**D-89 — On an iPhone the first screen explains before the system asks.** *(Added in v0.72; built 2026-11-29 and 2026-12-02 in the iOS app, which only sings: architecture A-34.)* [FR-GEN-10, FR-GATH-24] The iOS app opens on one screen with the app's name, two short texts and one button. The first text says what Bluetooth is used for and that nothing about the user is collected and the location is not used; it is the text the system's own Bluetooth question shows. The second says that the app must stay open: when it is left or the phone is locked, no lyrics come in, and it catches up when it is opened again. The button, *Kampvuren zoeken*, starts the search, and only then does iOS ask its one question. The second text is shown every time the app is opened and not once, because the iOS app keeps nothing but the singer's name and so cannot know that it was read. Unlike the Android home screen (D-22), this screen does not search by itself: nothing touches Bluetooth before the button. While a campfire is shown the screen stays on [FR-GATH-24]; the switch that FR-DISP-07 gives an Android user is not offered, since an iPhone with its screen off receives nothing.
+
 - **Where the question comes.** A package goes through the steps of D-50: checking, then the question when the FDS decision table (§8.3) calls for one, then the licence, then the report.
 - **The question.** It is one dialog with the FDS message in the app's language and these buttons:
 
@@ -569,6 +572,7 @@ The values come from `design/icon/zangbundel-icon.svg` and `design/icon/feature-
 | FR-GEN-06, FR-GEN-08 | First-use sequence (D-07) |
 | FR-GEN-07, NFR-MAINT-01 | Version display (7) |
 | FR-GEN-09 | Update check on *Over* (D-86) |
+| FR-GEN-10 | The iPhone's first screen (D-89) |
 | FR-GATH-01, FR-GATH-05, FR-GATH-21, FR-LEAD-02 | Gathering settings screen before leading (D-25) |
 | FR-GATH-03, FR-GATH-04 | Gathering cards on the home screen (D-22) |
 | FR-GATH-06, FR-SING-01 | Join dialog and first song (D-26) |
@@ -577,6 +581,7 @@ The values come from `design/icon/zangbundel-icon.svg` and `design/icon/feature-
 | FR-GATH-13 | Resume card (D-22) |
 | FR-GATH-16 | Start refused while a gathering is listed (D-23) |
 | FR-GATH-23 | QR hint when nothing is in range (D-22) |
+| FR-GATH-24 | The iPhone's first screen says the app must stay open (D-89); the screen stays on while a campfire is shown |
 | FR-LANG-01, FR-LANG-02, FR-LANG-03 | Dutch primary, English fallback, all text in resource files, language setting and per-app picker (D-76, D-78); no text in the background image (D-09) |
 | FR-LANG-04, FR-LANG-05, FR-LANG-07 | Two language layers, generated labels in the app language, locale formatting and sorting (D-75, D-77, D-78) |
 | FR-DISP-01, FR-DISP-02, FR-DISP-03 | Themes, night default, scrim level (D-02, D-03, D-15) |

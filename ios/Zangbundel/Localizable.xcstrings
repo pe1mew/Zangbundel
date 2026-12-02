@@ -415,6 +415,29 @@
         }
       }
     },
+    "ios_stay_open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass die App offen, während du mitsingst. Wenn du sie verlässt oder dein Telefon sperrst, kommen keine Liedtexte an; öffne sie wieder, dann holt sie von selbst auf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the app open while you sing along. When you leave it or lock your phone, no lyrics come in; open it again and it catches up by itself."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd de app open terwijl je meezingt. Verlaat je de app of vergrendel je je telefoon, dan komen er geen liedteksten binnen; open hem weer en hij haalt het vanzelf in."
+          }
+        }
+      }
+    },
     "settings_name" : {
       "extractionState" : "manual",
       "localizations" : {

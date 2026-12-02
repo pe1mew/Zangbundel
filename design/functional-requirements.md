@@ -4,8 +4,8 @@
 |---|---|
 | Document | Functional Requirements Document (FRD) |
 | Project | Zangbundel – campfire songbook app |
-| Version | 0.27 (draft) |
-| Date | 2026-12-01 |
+| Version | 0.28 (draft) |
+| Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
 
@@ -37,6 +37,7 @@
 | 0.25 | 2026-11-06 | The app update check, decided by the owner on issue #6. Added: FR-GEN-09 (SHOULD: on a tap on About, the app reads its latest release from GitHub, the single source of truth, says which version it has and which was released, and offers the place it was installed from). Amended: FR-NET-01 (network also for that check) and FR-NET-03 (GitHub's API for that check only). Assessment SP-38. |
 | 0.26 | 2026-11-06 | Library packages that format 1.1 apps can read, the owner's decision (`design/proposals/2026-11-06-backward-compatible-packages.md`, section 8; the library manager's FDS draft 0.5, D-34 to D-40). Amended: FR-LIB-05 (the maintainer contact is required for a package too), FR-LIB-08 (a package carries a format 1.1 view, read only by older apps and checked against the manifest by new ones; every unsigned library imports with one warning that it is not signed), FR-LIB-09 (the reservation of the UUID form is withdrawn). |
 | 0.27 | 2026-12-01 | The owner's decision of 2026-12-01 (architecture A-34): the iOS app only sings; an iPhone does not lead until iOS lets an app broadcast as Android does, and the iOS app has no libraries or anything else a singer does not need. 1.2 and 2.4 say so; **FR-BLE-08 amended**: an Android device in either role, an iOS device as a singer; **FR-GEN-01 amended** to match (every Android installation is leader or singer); 2.2 likewise; 2.4 says which requirements hold on iOS. No requirement added or withdrawn. The other texts proposed for iOS on 2026-11-29 (`design/proposals/2026-11-29-ios-specification.md` section 4: the Bluetooth question, the screen kept on, receiving the broadcast, a constraint) are not in this version and still wait for the owner. |
+| 0.28 | 2026-12-02 | Three requirements for the iOS singer, proposed on 2026-11-29 (`design/proposals/2026-11-29-ios-specification.md` section 4) and held until the radio probe and the owner's decision that the iOS app only sings; taken up by the owner on 2026-12-02: **FR-GEN-10** (the Bluetooth permission only, explained first), **FR-GATH-24** (the screen stays on; the singer is told that lyrics stop when the app is left; it catches up on return) and **FR-BLE-19** (an iOS singer receives an Android leader's broadcast). Constraint 14 added. Three differences from the proposed texts. FR-GATH-24 says "tell, before a gathering is joined", not "tell once": telling once would have the app remember that it did, and the iOS app keeps nothing but the singer's name; and it says that FR-DISP-07's switch is not offered on iOS. FR-GEN-10 says "first searches for a gathering" where the proposal had "first joins or starts", since the iOS app starts none and iOS asks at the search; and it rules out the in-app scanner of FR-GATH-23 on iOS. FR-BLE-19's open pass criterion is replaced by what was measured and where it is to be confirmed. Not taken over from the proposal: the requirement for an iPhone that leads, which the decision of 2026-12-01 removed. Section 20 is recomputed from the requirements: it gains the three, and it had missed FR-GEN-09, FR-BLE-18, FR-LANG-08, FR-LIB-08, 09 and 18 and FR-SING-05, and still showed the requests and the delegate requirements in phase 1, which v0.18 moved to phase 2. |
 | 0.10 | 2026-10-20 | Q8 closed: no UI languages beyond Dutch and English for now, no right-to-left support; Dutch is primary and English the fallback (`design/guiDesign.md` D-76, D-80). FR-LEAD-40 names the helper code *assistentcode* (guiDesign Q15). No requirement changed in substance. |
 
 ---
@@ -152,6 +153,8 @@ Many users are **under 18**. The app must be safe to hand to a child without any
 **FR-GEN-08** (MUST, P1) — The app MUST contain a privacy screen in plain language, in the UI language, readable by a 12-year-old, that says what the app sends (to nearby phones during a gathering: gathering state, lyrics, and, encrypted to the leader, the display name and requests), what it never sends (anything to the developer), what it keeps on the phone and how to delete it. It MUST be reachable from the first-use introduction (FR-GEN-06) before any permission is requested, and from the About screen. (Assessment SP-07.)
 
 **FR-GEN-09** (SHOULD, P1) — The About screen SHOULD let the user check whether a newer version of the app has been released, with the note that this needs an internet connection. The check MUST run only when the user taps it: never automatically, never in the background, never while a gathering runs, with no retry. It MUST read the app's latest release from the project's GitHub releases, which are the single source of truth for versions, and MUST send nothing but that request. The app MUST say which version it has and which version was released. When a newer version exists, it MUST offer to open the place the app was installed from (Google Play, F-Droid, or the GitHub release page), because that place decides when the update arrives there. (Added in v0.25, issue #6; assessment SP-38.)
+
+**FR-GEN-10** (MUST, P1) — On iOS the app MUST ask for the Bluetooth permission only, at the moment the user first searches for a gathering, after explaining in plain language why. It MUST NOT ask for location, camera, contacts, notifications or tracking; so the in-app scanner that FR-GATH-23 allows is not offered on iOS, where the phone's own camera app opens a join code. *(Added in v0.28.)*
 
 ---
 
@@ -287,6 +290,8 @@ Many users are **under 18**. The app must be safe to hand to a child without any
 
 **FR-GATH-23** (MUST, P1) — Joining by QR code MUST work with the phone's own camera app, so the app itself needs no camera permission. The app MAY offer an in-app scanner for phones whose camera app does not open links; if it does, the camera permission is requested only at the moment the user chooses to scan, and the image never leaves the device.
 
+**FR-GATH-24** (MUST, P1) — On an iPhone the app MUST keep the screen on while a gathering is shown, and MUST tell the singer, before a gathering is joined, that lyrics stop arriving when the app is left or the phone is locked. On return it MUST catch up by itself. The switch of FR-DISP-07 is not offered on iOS: with the screen off the app receives nothing. *(Added in v0.28; constraint 14.)*
+
 ---
 
 ## 7. Communication over BLE
@@ -326,6 +331,8 @@ These are functional requirements on the behaviour the user experiences. The pro
 **FR-BLE-17** (MUST, P1) — Data that identifies a singer or that a singer writes (the display name, the text of a request, the singer's session credentials) MUST be end-to-end encrypted so that only the intended recipient device, normally the leader's, can read it. Information sent by broadcast MUST contain no personal data. This keeps anyone with a Bluetooth sniffer from learning who is at the fire, and it lets the app state truthfully in app-store privacy declarations that it collects no data (Google Play counts any unencrypted transmission off the device as collection).
 
 **FR-BLE-18** (MUST, P1) — From the start of a gathering, the leader MUST broadcast the songs of the setlist continuously, in the time that the gathering state and the current song leave free, so that singers can hold a song before the leader pushes it and a push only switches the song. A singer MUST NOT show a song, or its title, before the leader pushes it; songs received ahead are discarded with the rest of the gathering's song content (FR-DATA-01). *(Added in v0.16 at the owner's request: the leader walks around before and during the campfire, so continuous broadcasting reaches singers at the edge of range.)*
+
+**FR-BLE-19** (MUST, P1) — An iOS singer MUST receive the broadcast of an Android leader without connecting for each song, as an Android singer does. *(Added in v0.28. Measured on 2026-11-29 on one iPhone, on a desk: about nine in ten frames of the legacy carrier arrive; to be confirmed in the field, test plan.)*
 
 ---
 
@@ -609,6 +616,8 @@ On iOS there is no way to install an app without internet; FR-DIST-01, 03 and 04
 12. **An installed Android app is usually several files.** Apps published through Google Play as an app bundle are installed as a base APK plus device-specific split APKs (screen density, CPU architecture, language). Sharing only the base file yields a package that fails to install or crashes. FR-DIST-05 therefore needs either a bundled set of all installed splits with a receiver that installs them together, or a universal build of the app kept available for sharing. This is a build and release decision for the architecture document (Q11).
 13. **Sideloading needs a user action.** Android asks the receiver to allow installation from the sharing app or file manager once. The app can explain it but cannot skip it.
 
+14. **An iPhone takes part as a singer only, and only while the app is in front.** iOS lets an app advertise a name and service identifiers and nothing else, so an iPhone cannot run the broadcast a leader needs (FR-BLE-08). With the app in the background or the phone locked, iOS suspends it within seconds and it hears nothing (measured on 2026-11-29), so a singer receives nothing until the app is in front again (FR-GATH-24). *(Added in v0.28.)*
+
 ---
 
 ## 18. Open questions
@@ -649,16 +658,16 @@ On iOS there is no way to install an app without internet; FR-DIST-01, 03 and 04
 
 | Area | P1 (MUST) | P1 (SHOULD/MAY) | P2 | P3 |
 |---|---|---|---|---|
-| General (GEN) | 01–05, 07, 08 | 06 | | |
-| Language (LANG) | 01–05 | 06, 07 | | |
-| Library (LIB) | 01–07, 10–12, 14, 15, 17, 20, 21, 23, 30, 31, 33 | 13, 16, 22, 32 | | |
-| Gathering (GATH) | 01–04, 06–12, 15, 16, 19, 20, 23 | 05, 13, 14, 17, 18, 21, 22 | | |
-| BLE (BLE) | 01–08, 10, 12–17 | 11 | | |
-| Leader (LEAD) | 01–04, 06, 10, 11, 32, 40–45 | 05, 07, 12, 13, 46 (30 and 31 withdrawn) | | |
+| General (GEN) | 01–05, 07, 08, 10 | 06, 09 | | |
+| Language (LANG) | 01–05 | 06–08 | | |
+| Library (LIB) | 01–12, 14, 15, 17, 20, 21, 23, 30, 31, 33 | 13, 16, 18, 22, 32 | | |
+| Gathering (GATH) | 01–04, 06–12, 15, 16, 19, 20, 23, 24 | 05, 13, 14, 17, 18, 21, 22 | | |
+| BLE (BLE) | 01–08, 10, 12–19 | 11 | | |
+| Leader (LEAD) | 01–04, 06, 32 | 05, 07 (30 and 31 withdrawn) | 10–13, 40–46 | |
 | Distribution (DIST) | 01–03, 06, 08, 09 | 04, 05 | 07 | |
-| Singer (SING) | 01–04, 10, 11, 13–15 | 12 | | |
+| Singer (SING) | 01–05, 10, 11, 13–15 | 12 | | |
 | Display (DISP) | 01, 03–07, 09, 10 | 02, 08, 11 | | |
-| Requests (REQ) | 01–03, 05 | 04, 06, 07 | | |
+| Requests (REQ) | | | 01–07 | |
 | Network (NET) | 01–03 | 04 | | |
 | Data (DATA) | 01–04, 06–08 | 05, 09 | | |
 | Karaoke (KAR) | | | 01–09 | |

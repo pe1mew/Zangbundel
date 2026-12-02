@@ -3,6 +3,7 @@
 <!-- Teksten die alleen de iOS-app heeft (architectuur A-33). -->
 <resources>
     <string name="ios_bluetooth_usage">Zangbundel gebruikt Bluetooth om kampvuren in de buurt te vinden en de liedteksten te ontvangen. Er wordt niets over jou verzameld en je locatie wordt niet gebruikt.</string>
+    <string name="ios_stay_open">Houd de app open terwijl je meezingt. Verlaat je de app of vergrendel je je telefoon, dan komen er geen liedteksten binnen; open hem weer en hij haalt het vanzelf in.</string>
     <string name="ios_search">Kampvuren zoeken</string>
     <string name="ios_bluetooth_off">Bluetooth staat uit. Zet Bluetooth aan om kampvuren te vinden.</string>
     <string name="ios_bluetooth_denied">Zangbundel mag Bluetooth niet gebruiken. Sta het toe in Instellingen → Zangbundel.</string>

@@ -125,6 +125,9 @@ struct SingerHomeView: View {
                         Text(L("app_name")).font(.largeTitle.bold())
                         Text(L("ios_bluetooth_usage"))
                             .multilineTextAlignment(.center)
+                        // FR-GATH-24, guiDesign D-89: every time, since the app keeps nothing to know it was read.
+                        Text(L("ios_stay_open"))
+                            .multilineTextAlignment(.center)
                         Button(L("ios_search")) { model.search() }.buttonStyle(.borderedProminent)
                     }
                     .padding(32)

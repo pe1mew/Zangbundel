@@ -6,6 +6,8 @@
     <!-- The system's Bluetooth question shows this sentence, and so does the app's first screen, before the question
          (assessment SP-46 point 1). One key for both, so that they cannot drift apart. -->
     <string name="ios_bluetooth_usage">Zangbundel uses Bluetooth to find campfires nearby and to receive the lyrics. Nothing about you is collected and your location is not used.</string>
+    <!-- FR-GATH-24, guiDesign D-89: shown on the first screen every time, not once; the app keeps nothing to know it was read. -->
+    <string name="ios_stay_open">Keep the app open while you sing along. When you leave it or lock your phone, no lyrics come in; open it again and it catches up by itself.</string>
     <string name="ios_search">Find campfires</string>
     <string name="ios_bluetooth_off">Bluetooth is off. Switch Bluetooth on to find campfires.</string>
     <string name="ios_bluetooth_denied">Zangbundel is not allowed to use Bluetooth. Allow it in Settings → Zangbundel.</string>
