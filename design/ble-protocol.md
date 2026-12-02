@@ -5,7 +5,7 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.59 (draft) |
+| Document version | 0.60 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -72,6 +72,7 @@
 | 0.57 | 2026-12-02 | 6.4: a singer accepts encoding A; the rule that it MUST accept both encodings goes with encoding B, which is not in use (6.3, v0.56). The Android app no longer lists a gathering from a text beacon, which it could not have joined. Nothing changes on the air. |
 | 0.58 | 2026-12-02 | Depends on FRD v0.28 (FR-GEN-10, FR-GATH-24, FR-BLE-19: the iOS singer). 15.2: the Singer line says what an iPhone in the background receives, and that it catches up by repair when the app is in front again (FR-GATH-24). 16: rows for FR-BLE-19 and FR-GATH-24. Nothing changes on the air. |
 | 0.59 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended: an iOS singer receives the broadcast as an Android singer does, repairs included). 16: FR-BLE-19's row says so. No other change. |
+| 0.60 | 2026-12-02 | 6.4: a listed gathering leaves the list when its beacons have carried `ENDED` for 1 s with no beacon without it in between; a single such beacon removes nothing, since the beacon is not signed (assessment SP-51, v0.47); the leader's note of another gathering goes at the end of a listen whose last beacon from it carried `ENDED`. 13: the row on impersonating the leader says so, and that the flag ends the gathering on a singer without a verified state (10.11), which is open. As built in the Android app. |
 
 ---
 
@@ -277,7 +278,7 @@ An iOS leader MUST restart advertising whenever `seq`, `flags`, `pos` or `cdv` c
 - Singers MUST request duplicate reports while in a gathering so `seq` and `pos` changes are seen promptly. Outside a gathering a lower duty cycle MAY be used.
 - A change of `pos` alone MUST NOT increment `seq`. Singers apply `pos` directly from the beacon [FR-LEAD-05].
 - A singer treats the beacon as *lost* when nothing from the gathering (beacon or data frame) has been received for 10 s, and the gathering as *ended* after a configurable 5 minutes [FR-GATH-10, FR-GATH-11]. A relay beacon counts.
-- The gathering list [FR-GATH-03, FR-GATH-04] is built from beacons with `ENDED` = 0 and `RELAY` = 0, grouped by `gid`, with RSSI as the distance hint.
+- The gathering list [FR-GATH-03, FR-GATH-04] is built from beacons with `ENDED` = 0 and `RELAY` = 0, grouped by `gid`, with RSSI as the distance hint. A listed gathering leaves the list when no such beacon has been heard from it for 10 s, and sooner when its beacons have carried `ENDED` for 1 s with no beacon without it in between *(v0.60)*. A single `ENDED` beacon removes nothing: the beacon is not signed, and a running leader's own beacons arrive several times in that second (assessment SP-51). A relay's beacon is ignored for the list, whatever its flags. The leader's note of another gathering (10.1 step 6) is weaker: the leader listens 2 s in 30, and the note goes at the end of a listen when the last beacon heard from that gathering carried `ENDED` at least 1 s before; else when it has not been heard for 65 s. One forged `ENDED` beacon can so hide the note until the next listen, which is accepted for a note that is information only.
 
 ### 6.5 Join QR code [FR-GATH-19 to FR-GATH-23]
 
@@ -902,7 +903,7 @@ Singers scan continuously in the foreground; this costs more than the v0.1 desig
 
 | Threat | Mitigation | Residual risk |
 |---|---|---|
-| Impersonating the leader (fake song, fake "ended") | `gid` is a fingerprint of the gathering public key; state is signed; every other document is bound to the state by `dh`; singers pin `pk`. | 5-byte fingerprint ≈ 2^40 key generations to forge: hours on a desktop, not feasible at the fire. Q4 considers 6 bytes. |
+| Impersonating the leader (fake song, fake "ended") | `gid` is a fingerprint of the gathering public key; state is signed; every other document is bound to the state by `dh`; singers pin `pk`. | 5-byte fingerprint ≈ 2^40 key generations to forge: hours on a desktop, not feasible at the fire. Q4 considers 6 bytes. The beacon itself is not signed *(v0.60)*: anyone in range can send one with a gathering's `gid`, and its `ENDED` flag ends the gathering on a singer without a verified state (10.11). Open, assessment SP-51; the lists wait 1 s for a beacon without the flag (6.4). |
 | Injecting frames into a document group | Frames are grouped by `dv`; a completed group must match `dh`. An attacker can at most cause a group to fail verification, after which the carousel refills it. | A persistent jammer can delay delivery; out of scope. |
 | Filling a singer's memory with forged songs ahead (document 9) | Songs ahead are never shown or parsed before a signed manifest names their `dh`; incomplete groups and kept songs are each capped at 1 MiB and 64 versions, oldest dropped first (7.5). | A forger in range can push genuine songs ahead out of the cap, so they come by the normal push instead; nothing wrong is ever shown. See `design/security-privacy-assessment.md` SP-26. |
 | Replaying an old state | `seq` and strictly increasing `ts` inside the signed body. | None of note. |

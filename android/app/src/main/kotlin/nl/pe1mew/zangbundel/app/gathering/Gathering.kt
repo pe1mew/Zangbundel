@@ -16,6 +16,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -93,7 +95,7 @@ class Gathering(
     private val resumeLock = Mutex()
 
     /** A gathering heard nearby (D-22): its name and how strongly it is heard [FR-GATH-04]. */
-    data class Nearby(val gid: GatheringId, val name: String, val rssi: Int, val codeRequired: Boolean, val seenAt: Long) {
+    data class Nearby(val gid: GatheringId, val name: String, val rssi: Int, val codeRequired: Boolean, val seenAt: Long, /** When its beacons began to say "ended" ([NearbyList]). */ val endedAt: Long? = null) {
         /** FR-GATH-18, ble-protocol 6.6: where the two words the leader can say aloud stand in the lists. */
         val fingerprint: Fingerprint.Key get() = Fingerprint.keyOf(gid)
     }
@@ -240,7 +242,7 @@ class Gathering(
 
     // ---- nearby (D-22) ----
 
-    /** Scans while the home screen is shown; beacons of ended gatherings are not listed. */
+    /** Scans while the home screen is shown; what is listed is [NearbyList]'s. */
     fun startScanning() {
         if (scanJob != null || _mode.value != Mode.Idle) return
         val t = transport() ?: return
@@ -254,16 +256,16 @@ class Gathering(
                     // Encoding A only: nothing leads with the text beacon of ble-protocol 6.3 (an iOS device does not lead, architecture A-34),
                     // and a campfire listed from one could not be joined, since the engine reads no text beacon.
                     val beacon = r.manufacturerData?.let(BeaconCodec::decodeA) ?: return@collect
-                    if (beacon.ended) return@collect
-                    val found = Nearby(beacon.gid, beacon.name, r.rssi, beacon.codeRequired, clock())
-                    _nearby.value = (_nearby.value.filterNot { it.gid == beacon.gid } + found).sortedByDescending { it.rssi }
+                    val now = clock()
+                    val before = _nearby.getAndUpdate { NearbyList.heard(it, beacon.gid, beacon.name, r.rssi, beacon.codeRequired, beacon.ended, beacon.relay, now) }
+                    if (beacon.ended && before.firstOrNull { it.gid == beacon.gid }?.endedAt?.let { now - it >= NearbyList.ENDED_GRACE_MS } == true) Log.d("nearby ended, entry removed")
                 }
             }
             launch {
                 while (isActive) {
                     delay(1_000)
-                    val cutoff = clock() - NEARBY_TIMEOUT_MS
-                    _nearby.value = _nearby.value.filter { it.seenAt >= cutoff }
+                    val now = clock()
+                    _nearby.update { NearbyList.current(it, now, NEARBY_TIMEOUT_MS) }
                 }
             }
             t.startScan(Transport.ScanMode.DISCOVERY)

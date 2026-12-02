@@ -34,6 +34,43 @@ class OtherCampfiresTest {
     }
 
     @Test
+    fun `a gathering whose beacons have said ended for a second is no longer near, and the one before it is named again`() {
+        val o = OtherCampfires(own, 65_000, words)
+        o.seen(a, "Bevers", ended = false, relay = false, now = 0)
+        o.seen(b, "Welpen", ended = false, relay = false, now = 1_000)
+        o.seen(b, "Welpen", ended = true, relay = false, now = 2_000)
+        assertEquals("Welpen", o.near(2_999, "Kampvuur 27 okt"))
+        assertEquals("Bevers", o.near(3_000, "Kampvuur 27 okt"))
+        o.seen(a, "Bevers", ended = true, relay = true, now = 4_000)
+        assertEquals("Bevers", o.near(5_000, "Kampvuur 27 okt"), "a relay's beacon is ignored, whatever it says")
+        o.seen(a, "Bevers", ended = true, relay = false, now = 5_000)
+        assertNull(o.near(6_000, "Kampvuur 27 okt"))
+    }
+
+    @Test
+    fun `a running beacon after an ended one keeps the gathering near, and an ended one heard running again is near again`() {
+        val o = OtherCampfires(own, 65_000, words)
+        o.seen(a, "Bevers", ended = false, relay = false, now = 0)
+        o.seen(a, "Bevers", ended = true, relay = false, now = 100)
+        o.seen(a, "Bevers", ended = false, relay = false, now = 200)
+        assertEquals("Bevers", o.near(2_000, "Kampvuur 27 okt"))
+        o.seen(a, "Bevers", ended = true, relay = false, now = 2_100)
+        assertNull(o.near(3_100, "Kampvuur 27 okt"))
+        o.seen(a, "Bevers", ended = false, relay = false, now = 3_200)
+        assertEquals("Bevers", o.near(3_300, "Kampvuur 27 okt"))
+    }
+
+    @Test
+    fun `an ended beacon of this gathering's own or of one never heard changes nothing`() {
+        val o = OtherCampfires(own, 65_000, words)
+        o.seen(own, "wij", ended = true, relay = false, now = 0)
+        o.seen(b, "Welpen", ended = true, relay = false, now = 0)
+        assertNull(o.near(2_000, "wij"))
+        o.seen(a, "Bevers", ended = false, relay = false, now = 2_100)
+        assertEquals("Bevers", o.near(5_000, "wij"))
+    }
+
+    @Test
     fun `a name the same as this campfire's own is replaced by the other's two words`() {
         val o = OtherCampfires(own, 65_000, words)
         o.seen(a, "Kampvuur 27 okt", ended = false, relay = false, now = 0)
