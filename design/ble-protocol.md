@@ -5,8 +5,8 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.56 (draft) |
-| Date | 2026-12-01 |
+| Document version | 0.57 (draft) |
+| Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
 | Depends on | `design/functional-requirements.md` v0.27 |
@@ -69,6 +69,7 @@
 | 0.54 | 2026-11-30 | 15.1, scanning (the owner's decision of 2026-11-30): the one scan is started again once each time the Bluetooth adapter reports that it is on, because Android ends every scan when Bluetooth is switched off and starts none when it returns; found on a Samsung S9, where a singer then heard nothing more of its gathering (`design/test-results/2026-11-30-phones-0.5.3.md`). No other restart of a running scan; nothing changes on the air. |
 | 0.55 | 2026-11-30 | 10.4: from the seventh repair connection that fails in a row the 2 s cap no longer holds; the pause doubles to 30 s at most, and returns to 300 ms at the first repair that succeeds or when contact is lost (`design/proposals/2026-11-30-repair-backoff.md`, decided 2026-11-30). A singer facing a leader that could not serve connected about every 4 s, 18 times in the 75 s it was watched, with nothing to end it (`design/test-results/2026-11-30-phones-0.5.3.md`). The numbers are a first choice, to be confirmed in the field like the timers of Q9. Nothing changes on the air. |
 | 0.56 | 2026-12-01 | Depends on FRD v0.27 (FR-BLE-08 amended: an iOS device takes part as a singer only; the owner's decision of 2026-12-01, architecture A-34). 1.1: the purpose says Android in either role and iOS as a singer. 6.3 and 15.2: encoding B and the iOS leader are **not built and not in use**; the text stays as the record of what was specified, with what the radio probe found; the platform fact in 2.2 and the recommendation in 4.1 are marked the same way. 7.8: degraded mode is for an Android device that can open no data set. 16: FR-BLE-08's row. Nothing changes on the air. |
+| 0.57 | 2026-12-02 | 6.4: a singer accepts encoding A; the rule that it MUST accept both encodings goes with encoding B, which is not in use (6.3, v0.56). The Android app no longer lists a gathering from a text beacon, which it could not have joined. Nothing changes on the air. |
 
 ---
 
@@ -269,7 +270,7 @@ An iOS leader MUST restart advertising whenever `seq`, `flags`, `pos` or `cdv` c
 
 ### 6.4 Rules
 
-- Singers MUST scan with a filter on the Zangbundel service UUID for discovery and MUST accept both encodings.
+- Singers MUST scan with a filter on the Zangbundel service UUID for discovery and MUST accept encoding A *(v0.57; was "both encodings": encoding B is not in use, 6.3, and a singer does not act on it)*.
 - Leaders MUST advertise the beacon connectable, at 100–250 ms interval, at high TX power, and MUST update it within 100 ms of a state change.
 - Singers MUST request duplicate reports while in a gathering so `seq` and `pos` changes are seen promptly. Outside a gathering a lower duty cycle MAY be used.
 - A change of `pos` alone MUST NOT increment `seq`. Singers apply `pos` directly from the beacon [FR-LEAD-05].

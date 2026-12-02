@@ -251,7 +251,9 @@ class Gathering(
             _scanningSince.value = clock()
             launch {
                 t.scanResults().collect { r ->
-                    val beacon = r.manufacturerData?.let(BeaconCodec::decodeA) ?: r.localName?.let(BeaconCodec::decodeB) ?: return@collect
+                    // Encoding A only: nothing leads with the text beacon of ble-protocol 6.3 (an iOS device does not lead, architecture A-34),
+                    // and a campfire listed from one could not be joined, since the engine reads no text beacon.
+                    val beacon = r.manufacturerData?.let(BeaconCodec::decodeA) ?: return@collect
                     if (beacon.ended) return@collect
                     val found = Nearby(beacon.gid, beacon.name, r.rssi, beacon.codeRequired, clock())
                     _nearby.value = (_nearby.value.filterNot { it.gid == beacon.gid } + found).sortedByDescending { it.rssi }
@@ -348,7 +350,7 @@ class Gathering(
             try {
                 launch {
                     t.scanResults().collect { r ->
-                        val b = r.manufacturerData?.let(BeaconCodec::decodeA) ?: r.localName?.let(BeaconCodec::decodeB) ?: return@collect
+                        val b = r.manufacturerData?.let(BeaconCodec::decodeA) ?: return@collect
                         others.seen(b.gid, b.name, b.ended, b.relay, clock())
                     }
                 }

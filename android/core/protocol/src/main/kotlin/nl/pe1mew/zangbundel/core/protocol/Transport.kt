@@ -62,7 +62,7 @@ interface Transport {
 
     /**
      * One received advertisement or scan response. [manufacturerData] is the payload after company
-     * `0xFFFF` (beacon encoding A or a data frame), [localName] the local name (beacon encoding B),
+     * `0xFFFF` (beacon encoding A or a data frame), [localName] the local name (it carried beacon encoding B, which nothing reads since ble-protocol v0.57),
      * [serviceUuid] whether the Zangbundel service UUID was advertised.
      */
     class ScanResult(
