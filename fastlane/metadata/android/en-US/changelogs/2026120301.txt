@@ -1,0 +1,1 @@
+Three improvements. If the leader switches Bluetooth off and on, the campfire is back on the air by itself. A campfire that has ended leaves the list of campfires within a second. And a campfire now ends for the singers only on the leader's signed message, no longer on an unsigned signal that someone else could imitate.

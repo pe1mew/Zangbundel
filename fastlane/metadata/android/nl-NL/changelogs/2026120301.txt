@@ -1,0 +1,1 @@
+Drie verbeteringen. Zet de leider Bluetooth uit en weer aan, dan zendt het kampvuur nu vanzelf weer uit. Een kampvuur dat is afgelopen, verdwijnt binnen een seconde uit de lijst met kampvuren. En een kampvuur eindigt bij de zangers alleen nog door het ondertekende bericht van de leider, niet meer door een signaal zonder ondertekening dat iemand anders zou kunnen nadoen.
