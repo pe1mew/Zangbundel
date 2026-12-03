@@ -452,14 +452,102 @@ class SingerMachineTest {
     }
 
     @Test
-    fun `an ended beacon or an ended state ends the gathering`() {
-        val a = listening()
-        a.handle(Event.BeaconSeen(2_000, gid, 11, ended = true, busy = false))
-        assertEquals(SingerState.ENDED, a.state)
+    fun `a verified ended state ends the gathering`() {
         val b = listening()
         val fx = b.handle(Event.StateApplied(2_000, 11, ended = true, songIsLocal = false))
         assertEquals(SingerState.ENDED, b.state)
         assertTrue(Effect.DeleteGatheringData in fx)
+    }
+
+    @Test
+    fun `an ended beacon ends nothing however often it comes`() {
+        // 10.11 (v0.62), assessment SP-51: the beacon is not signed.
+        val m = listening()
+        for (t in 2_000L..2_900L step 100) {
+            assertTrue(m.handle(Event.BeaconSeen(t, gid, 10, ended = true, busy = false)).isEmpty())
+            assertTrue(m.handle(Event.Tick(t)).isEmpty())
+        }
+        assertEquals(SingerState.LISTENING, m.state)
+        assertEquals(gid, m.gid)
+    }
+
+    @Test
+    fun `an ended beacon with a new seq makes the singer read the state and the verified state then ends it`() {
+        val m = listening()
+        m.handle(Event.BeaconSeen(2_000, gid, 11, ended = true, busy = false))
+        assertTrue(m.handle(Event.Tick(2_900)).isEmpty(), "the state may still come by broadcast")
+        val read = assertIs<Effect.Repair>(m.handle(Event.Tick(3_000)).single())
+        assertTrue(read.readState)
+        assertEquals(listOf(STATE to 11), read.groups)
+        assertEquals(SingerState.REPAIRING, m.state)
+        val fx = m.handle(Event.StateApplied(3_400, 11, ended = true, songIsLocal = false))
+        assertEquals(SingerState.ENDED, m.state)
+        assertTrue(Effect.ShowEnded in fx && Effect.DeleteGatheringData in fx && Effect.WriteGatheringMemory in fx)
+    }
+
+    @Test
+    fun `a read that brings a state that has not ended leaves the singer listening`() {
+        // What a forged ended beacon leads to: the leader's real state, or nothing.
+        val m = listening()
+        m.handle(Event.BeaconSeen(2_000, gid, 11, ended = true, busy = false))
+        assertIs<Effect.Repair>(m.handle(Event.Tick(3_000)).single())
+        m.handle(Event.RepairDone(3_300))
+        assertEquals(SingerState.LISTENING, m.state)
+        m.handle(Event.BeaconSeen(3_400, gid, 10, ended = false, busy = false))
+        assertEquals(SingerState.LISTENING, m.state)
+    }
+
+    @Test
+    fun `while the beacon says ended a repair reads the state first and still names what was being collected`() {
+        // A forged ended beacon must not lose a song that needs a repair: the groups travel with the read.
+        val m = listening()
+        m.handle(Event.FrameProgress(1_900, SONG, 0x4242, 1, 8))
+        m.handle(Event.BeaconSeen(2_000, gid, 11, ended = true, busy = false))
+        val first = m.handle(Event.Tick(3_000)).filterIsInstance<Effect.Repair>().single()
+        assertTrue(first.readState)
+        assertEquals(listOf(STATE to 11, SONG to 0x4242), first.groups)
+        m.handle(Event.ConnectionFailed(3_200, repair = true))
+        val again = (3_300L..6_000L step 100).firstNotNullOf { t -> m.handle(Event.Tick(t)).filterIsInstance<Effect.Repair>().singleOrNull() }
+        assertTrue(again.readState)
+        assertTrue(SONG to 0x4242 in again.groups)
+        // The flag gone again (a forged beacon, the real leader heard after it): the retry is a plain repair.
+        m.handle(Event.BeaconSeen(6_100, gid, 11, ended = false, busy = false))
+        m.handle(Event.ConnectionFailed(6_200, repair = true))
+        val plain = (6_300L..12_000L step 100).firstNotNullOf { t -> m.handle(Event.Tick(t)).filterIsInstance<Effect.Repair>().singleOrNull() }
+        assertTrue(!plain.readState)
+        assertTrue(SONG to 0x4242 in plain.groups)
+    }
+
+    @Test
+    fun `a registering singer that holds a state reads the final state when the beacon says ended`() {
+        // Refused for a wrong code: it stays in REGISTERING, never repairs, and its next Join would be refused.
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.InfoVerified(100, pk, 1))
+        m.handle(Event.StateApplied(200, seq = 10, ended = false, songIsLocal = false))
+        m.handle(Event.JoinAnswered(500, JoinResponse.WRONG_CODE))
+        m.handle(Event.BeaconSeen(1_000, gid, 10, ended = false, busy = false))
+        assertEquals(SingerState.REGISTERING, m.state)
+        m.handle(Event.BeaconSeen(2_000, gid, 11, ended = true, busy = false))
+        assertTrue(m.handle(Event.Tick(2_900)).none { it is Effect.Repair })
+        val read = m.handle(Event.Tick(3_000)).filterIsInstance<Effect.Repair>().single()
+        assertTrue(read.readState && read.groups.isEmpty())
+        assertEquals(SingerState.REGISTERING, m.state)
+        assertTrue((3_100L..3_900L step 100).all { t -> m.handle(Event.Tick(t)).none { it is Effect.Repair } }, "one read at a time")
+        // The read failed: tried again when the state is due again.
+        m.handle(Event.ConnectionFailed(4_000, repair = true))
+        val again = (4_100L..6_000L step 100).firstNotNullOf { t -> m.handle(Event.Tick(t)).filterIsInstance<Effect.Repair>().singleOrNull() }
+        assertTrue(again.readState)
+        m.handle(Event.StateApplied(6_500, 11, ended = true, songIsLocal = false))
+        assertEquals(SingerState.ENDED, m.state)
+    }
+
+    @Test
+    fun `a singer that is still registering does not end on an ended beacon either`() {
+        val m = machine()
+        m.handle(Event.Selected(0, gid, Carrier.LEGACY))
+        m.handle(Event.BeaconSeen(100, gid, 5, ended = true, busy = false))
+        assertEquals(SingerState.REGISTERING, m.state)
     }
 
     @Test
@@ -483,7 +571,7 @@ class SingerMachineTest {
     @Test
     fun `from ended the user goes back to idle or discovers again`() {
         val m = listening()
-        m.handle(Event.BeaconSeen(2_000, gid, 11, ended = true, busy = false))
+        m.handle(Event.StateApplied(2_000, 11, ended = true, songIsLocal = false))
         assertEquals(listOf(Effect.StartScan), m.handle(Event.DiscoveryStarted(3_000)))
         assertEquals(SingerState.IDLE, m.state)
     }

@@ -3,6 +3,7 @@ package nl.pe1mew.zangbundel.core.protocol.engine
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -10,7 +11,10 @@ import nl.pe1mew.zangbundel.core.model.ContentHash
 import nl.pe1mew.zangbundel.core.model.LibraryId
 import nl.pe1mew.zangbundel.core.model.SongId
 import nl.pe1mew.zangbundel.core.model.SongRef
+import nl.pe1mew.zangbundel.core.protocol.ProtocolConstants
 import nl.pe1mew.zangbundel.core.protocol.Transport
+import nl.pe1mew.zangbundel.core.protocol.beacon.Beacon
+import nl.pe1mew.zangbundel.core.protocol.beacon.BeaconCodec
 import nl.pe1mew.zangbundel.core.protocol.frame.Carrier
 import nl.pe1mew.zangbundel.core.protocol.frame.Reassembler
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
@@ -50,8 +54,8 @@ class SingerEngineTest {
         leaderExtended: Boolean = false,
         extendedReception: Double? = null,
         dataReception: Double? = null,
+        air: SimulatedAir = SimulatedAir(backgroundScope),
     ): Pair<LeaderSession, List<Singer>> {
-        val air = SimulatedAir(backgroundScope)
         val clock = { testScheduler.currentTime }
         val ext = Transport.Capabilities(true, true, true, 251)
         val leader = LeaderSession(SimulatedTransport(air, if (leaderExtended) ext else SimulatedTransport.DEFAULT_CAPABILITIES), crypto, backgroundScope, clock, "Testvuur", random = Random(9))
@@ -194,5 +198,71 @@ class SingerEngineTest {
         testScheduler.advanceTimeBy(20_000)
         val after = engine.reception().single { it.doc == DocumentType.SONG }.blocks
         assertTrue(after.isNotEmpty() && after.all { it == Reassembler.Block.RECEIVED }, "$after")
+    }
+
+    // ---- 10.11 (v0.62): the gathering ends on the signed state, not on the beacon's flag (assessment SP-51) ----
+
+    private fun Singer.ended() = events.any { it is SingerEngine.Event.Ended }
+
+    @Test
+    fun `a campfire that ends is ended on a singer that hears it well`() = runTest {
+        val (leader, singers) = gathering(listOf(1.0))
+        testScheduler.advanceTimeBy(20_000)
+        val endedAt = testScheduler.currentTime
+        backgroundScope.launch { leader.end() }
+        testScheduler.advanceTimeBy(5_000)
+        val s = singers.single()
+        assertTrue(s.ended(), "not ended 5 s after the leader's end")
+        println("end at full reception: ended after ${s.events.first { it is SingerEngine.Event.Ended }.at - endedAt} ms")
+    }
+
+    @Test
+    fun `a singer that hears the beacon and no data frame reads the final state and ends`() = runTest {
+        val (leader, singers) = gathering(listOf(1.0), dataReception = 0.0)
+        testScheduler.advanceTimeBy(30_000)
+        assertEquals(1, leader.service.singerCount)
+        val s = singers.single()
+        val endedAt = testScheduler.currentTime
+        backgroundScope.launch { leader.end() }
+        testScheduler.advanceTimeBy(10_000)
+        assertTrue(s.ended(), "not ended 10 s after the leader's end")
+        val read = s.events.filterIsInstance<SingerEngine.Event.Repaired>().last()
+        assertTrue(read.ok && read.at >= endedAt, "$read")
+        println("end heard by beacon only: ended after ${s.events.first { it is SingerEngine.Event.Ended }.at - endedAt} ms")
+    }
+
+    @Test
+    fun `a forged ended beacon ends nothing and the singer still gets the next song`() = runTest {
+        val air = SimulatedAir(backgroundScope)
+        val (leader, singers) = gathering(listOf(1.0), air = air)
+        testScheduler.advanceTimeBy(20_000)
+        val s = singers.single()
+        // Someone else's phone: the gathering's gid and name, the ended flag, a seq of its own. No server behind it.
+        val forger = SimulatedTransport(air, SimulatedTransport.DEFAULT_CAPABILITIES)
+        forger.setBeacon(BeaconCodec.encodeA(Beacon(ProtocolConstants.PROTOCOL_MAJOR, leader.gid, seq = 999, flags = ProtocolConstants.FLAG_ENDED or ProtocolConstants.FLAG_BCAST, pos = 0, name = "Testvuur", cdv = 0)))
+        testScheduler.advanceTimeBy(30_000)
+        assertTrue(!s.ended(), "ended by a forged beacon")
+        val t = pushAndTime(leader, singers, 2, limitMs = 30_000).single()
+        println("forged ended beacon for 30 s: not ended; next song after $t ms, repairs ${s.events.count { it is SingerEngine.Event.Repaired }}")
+        assertTrue(t != null, "the next song did not arrive")
+        assertTrue(!s.ended())
+    }
+
+    @Test
+    fun `a forged ended beacon during a push does not lose the song for a singer that needs repairs`() = runTest {
+        // The singer hears beacons and no data frame, so every song comes by repair. The forged beacon is on the
+        // air for 3 s around the push and then stops: the song must still arrive, by the repair that follows.
+        val air = SimulatedAir(backgroundScope)
+        val (leader, singers) = gathering(listOf(1.0), dataReception = 0.0, air = air)
+        testScheduler.advanceTimeBy(30_000)
+        assertEquals(1, leader.service.singerCount)
+        val s = singers.single()
+        val forger = SimulatedTransport(air, SimulatedTransport.DEFAULT_CAPABILITIES)
+        forger.setBeacon(BeaconCodec.encodeA(Beacon(ProtocolConstants.PROTOCOL_MAJOR, leader.gid, seq = 999, flags = ProtocolConstants.FLAG_ENDED or ProtocolConstants.FLAG_BCAST, pos = 0, name = "Testvuur", cdv = 0)))
+        backgroundScope.launch { delay(3_000); forger.stopAdvertising() }
+        val t = pushAndTime(leader, singers, 2, limitMs = 60_000).single()
+        println("forged ended beacon for 3 s around a push, singer on repairs only: song after $t ms")
+        assertTrue(!s.ended(), "ended by a forged beacon")
+        assertTrue(t != null && t < 30_000, "$t ms")
     }
 }

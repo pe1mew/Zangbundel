@@ -5,7 +5,7 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.61 (draft) |
+| Document version | 0.62 (draft) |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -74,6 +74,7 @@
 | 0.59 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended: an iOS singer receives the broadcast as an Android singer does, repairs included). 16: FR-BLE-19's row says so. No other change. |
 | 0.60 | 2026-12-02 | 6.4: a listed gathering leaves the list when its beacons have carried `ENDED` for 1 s with no beacon without it in between; a single such beacon removes nothing, since the beacon is not signed (assessment SP-51, v0.47); the leader's note of another gathering goes at the end of a listen whose last beacon from it carried `ENDED`. 13: the row on impersonating the leader says so, and that the flag ends the gathering on a singer without a verified state (10.11), which is open. As built in the Android app. |
 | 0.61 | 2026-12-02 | 15.1: a leader's advertising sets and GATT server are opened again when Bluetooth comes back on, as the scan has been since v0.54. Found on a Samsung S9, where a leader stayed silent after Bluetooth off and on while its app showed the campfire as running (`design/test-results/2026-12-02-phones-no-text-beacon.md`). As built in the Android app. |
+| 0.62 | 2026-12-02 | 10.11: a singer no longer ends a gathering on the beacon's `ENDED` flag; it ends on a verified state with `status` 1 or on the 5-minute timeout, and a singer that sees the flag and has not received the final state reads the State characteristic. Approved by the owner (`design/proposals/2026-12-02-ended-by-signed-state.md`; assessment SP-51). The singer's state diagram and the threat table of 13 follow. The leader does not change: the read of State is what a leader of 0.5.5 already serves, as read in `LeaderGattService.onRead`. |
 
 ---
 
@@ -181,7 +182,7 @@ In scope: everything that travels over the air during a gathering. Out of scope:
  LISTENING ──frames incomplete after wait──▶ REPAIRING ──────┘ │
  LISTENING ──no beacon 10 s──▶ RECONNECTING ──beacon──▶ LISTENING
  RECONNECTING ──no beacon 5 min──▶ ENDED
- any ──beacon ENDED flag or verified state status ENDED──▶ ENDED
+ any ──verified state status ENDED──▶ ENDED      (the beacon's ENDED flag ends nothing, 10.11)
  any ──user leaves──▶ IDLE
 ```
 
@@ -817,7 +818,7 @@ Connections now occur for registration, requests, delegate commands and repair. 
 
 ### 10.11 Ended, on the singer
 
-On `ENDED` in the beacon, `status` 1 in a verified state, or the 5-minute timeout: show "gathering ended", delete all documents received during the gathering [FR-DATA-01, FR-DATA-06], write the gathering memory from the last verified setlist [FR-DATA-03].
+On `status` 1 in a verified state, or the 5-minute timeout: show "gathering ended", delete all documents received during the gathering [FR-DATA-01, FR-DATA-06], write the gathering memory from the last verified setlist [FR-DATA-03]. The beacon's `ENDED` flag ends nothing by itself *(v0.62; was a third cause)*: the beacon is not signed (assessment SP-51). The ended gathering's beacon has a new `seq`, so the singer collects the final state from the broadcast as it would any new state; when it has not come after the wait of 7.6 and the beacon carries the flag, the singer connects and reads the State characteristic (9.4) instead of asking for a Transfer, which a leader that has ended refuses with `0x88` (10.10 step 3). The state read is verified like any other. While the beacon carries the flag every repair begins with that read; when the state read does not end the gathering, what the singer was collecting is fetched on the same connection as in 10.4, so that a forged beacon loses it nothing. A singer that is not through its registration and holds a state (refused for a wrong code, say) reads the state in the same way and asks for nothing else. A singer that gets the final state neither way within the leader's 60 s ends by the timeout.
 
 **Leaving voluntarily** [FR-GATH-07] has the same local effect, preceded by a best-effort notice to the leader: after the user confirms, the singer stops listening, cleans up and returns the user to the start at once; in the background it connects, writes Control op 10 (9.8) and disconnects. A connection that fails is retried after 300 ms, for at most 10 s in all *(v0.29; was one attempt within 2 s)*; if the leader answers `0x80` or `0x88`, or 10 s pass, the singer gives up and the leader's 10-minute rule (10.9) catches up. The singer discards its token, `sid`, `xk` and the pinned `pk` afterwards; rejoining later is a fresh registration.
 
@@ -904,7 +905,7 @@ Singers scan continuously in the foreground; this costs more than the v0.1 desig
 
 | Threat | Mitigation | Residual risk |
 |---|---|---|
-| Impersonating the leader (fake song, fake "ended") | `gid` is a fingerprint of the gathering public key; state is signed; every other document is bound to the state by `dh`; singers pin `pk`. | 5-byte fingerprint ≈ 2^40 key generations to forge: hours on a desktop, not feasible at the fire. Q4 considers 6 bytes. The beacon itself is not signed *(v0.60)*: anyone in range can send one with a gathering's `gid`, and its `ENDED` flag ends the gathering on a singer without a verified state (10.11). Open, assessment SP-51; the lists wait 1 s for a beacon without the flag (6.4). |
+| Impersonating the leader (fake song, fake "ended") | `gid` is a fingerprint of the gathering public key; state is signed; every other document is bound to the state by `dh`; singers pin `pk`. | 5-byte fingerprint ≈ 2^40 key generations to forge: hours on a desktop, not feasible at the fire. Q4 considers 6 bytes. The beacon itself is not signed *(v0.60)*: anyone in range can send one with a gathering's `gid`. Its `ENDED` flag ends nothing on a singer *(v0.62, 10.11)* and the lists wait 1 s for a beacon without the flag (6.4). What a forged beacon still does: it names the address a singer connects to for its next repair, which then fails and is tried again, so a song that needs a repair comes later while the forging lasts; and one without the flag, sent during a real end, keeps a singer that missed the final state waiting until the forging stops (assessment SP-51). |
 | Injecting frames into a document group | Frames are grouped by `dv`; a completed group must match `dh`. An attacker can at most cause a group to fail verification, after which the carousel refills it. | A persistent jammer can delay delivery; out of scope. |
 | Filling a singer's memory with forged songs ahead (document 9) | Songs ahead are never shown or parsed before a signed manifest names their `dh`; incomplete groups and kept songs are each capped at 1 MiB and 64 versions, oldest dropped first (7.5). | A forger in range can push genuine songs ahead out of the cap, so they come by the normal push instead; nothing wrong is ever shown. See `design/security-privacy-assessment.md` SP-26. |
 | Replaying an old state | `seq` and strictly increasing `ts` inside the signed body. | None of note. |

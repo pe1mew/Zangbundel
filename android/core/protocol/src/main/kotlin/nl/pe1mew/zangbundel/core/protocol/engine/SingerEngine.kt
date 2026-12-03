@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.core.protocol.engine
 
+import nl.pe1mew.zangbundel.core.model.SingerState
 import nl.pe1mew.zangbundel.core.model.toHexString2
 import nl.pe1mew.zangbundel.core.model.hex
 import kotlin.concurrent.Volatile
@@ -99,7 +100,7 @@ class SingerEngine(
         }
         /** 6.5, guiDesign D-35: a gathering with the code's `gid` sends states its key does not sign: not the campfire of the QR code. */
         data class NotTheCampfire(override val at: Long) : Event
-        /** 10.11: the gathering ended, by the beacon's `ENDED`, a final state, a refused Join, or 5 minutes of silence. */
+        /** 10.11: the gathering ended, by a verified final state or 5 minutes of silence; not by the beacon's `ENDED` flag (v0.62). */
         data class Ended(override val at: Long) : Event
         /** The current song is in the singer's own library (FR-BLE-04 with a local copy, 10.3 step 3); nothing to collect. */
         data class LocalSong(override val at: Long, val ref: SongRef) : Event
@@ -528,7 +529,7 @@ class SingerEngine(
             is SingerMachine.Effect.Register -> scope.launch { delay(e.delayMs); register() }
             is SingerMachine.Effect.Repair -> {
                 _events.tryEmit(Event.RepairDecided(clock(), e.groups, e.delayMs))
-                scope.launch { delay(e.delayMs); repair(e.groups) }
+                scope.launch { delay(e.delayMs); repair(e.groups, e.readState) }
             }
             SingerMachine.Effect.ShowEnded -> _events.tryEmit(Event.Ended(clock()))
             else -> {}        // what the user sees is the app's
@@ -573,15 +574,24 @@ class SingerEngine(
     }
 
     /** 10.4: one connection, one Transfer per document still incomplete, only the ranges still needed. */
-    private suspend fun repair(groups: List<Pair<Int, Int>>) {
+    private suspend fun repair(groups: List<Pair<Int, Int>>, readState: Boolean = false) {
         val started = clock()
         val address = mutex.withLock { leader } ?: return
         val client = try { GattClient(transport.connect(address), crypto) } catch (e: Transport.GattException) { failed(repair = true); return }
         var ok = true
         var failure: String? = null
         try {
-            failure = transferAll(client, groups)
-            ok = failure == null
+            if (readState) {
+                // 10.11 (v0.62): an ended leader refuses a Transfer and still lets its state be read. Verified like
+                // any state, so what a forged "ended" beacon leads to is thrown away or is the leader's real state.
+                val bytes = client.readState()
+                mutex.withLock { if (pk != null && gid != null) state(lastSeq ?: 0, bytes, viaRepair = true) }
+            }
+            // After a read that ended the gathering there is nothing to fetch, and the leader would refuse it.
+            if (!readState || mutex.withLock { machine.state != SingerState.ENDED && machine.gid != null }) {
+                failure = transferAll(client, groups)
+                ok = failure == null
+            }
         } catch (e: Transport.GattException) {
             ok = false
             failure = "status ${e.status}: ${e.message}"

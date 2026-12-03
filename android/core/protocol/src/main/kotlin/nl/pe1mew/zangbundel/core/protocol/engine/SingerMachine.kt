@@ -74,8 +74,14 @@ class SingerMachine(private val random: Random = Random.Default) {
          * has not come by broadcast, the engine reads it on this connection first and verifies it.
          */
         data class Register(val delayMs: Long) : Effect
-        /** Connect after [delayMs] and fetch the missing ranges of these (`doc`, `dv`) groups (10.4). */
-        data class Repair(val groups: List<Pair<Int, Int>>, val delayMs: Long) : Effect
+        /**
+         * Connect after [delayMs] and fetch the missing ranges of these (`doc`, `dv`) groups (10.4).
+         * [readState] (10.11, v0.62): the beacon says the gathering has ended, and a leader that has ended refuses
+         * every write, a Transfer too (10.10); the state is then read from its characteristic first. Only when
+         * that state does not end the gathering are [groups] fetched, on the same connection: a beacon is not
+         * signed, and what the singer was collecting must not be lost to a forged one.
+         */
+        data class Repair(val groups: List<Pair<Int, Int>>, val delayMs: Long, val readState: Boolean = false) : Effect
         data class ShowJoinResult(val result: Int) : Effect
         data object ShowUpdateRequired : Effect
         data object ShowReconnecting : Effect
@@ -105,6 +111,11 @@ class SingerMachine(private val random: Random = Random.Default) {
     private var noBroadcast = false
     private var songIsLocal = false
     private var stateSeen = false
+    /**
+     * The last beacon of the gathering carried `ENDED`. A beacon is not signed, so this ends nothing (10.11,
+     * v0.62; assessment SP-51): it only says how to fetch the state the singer is waiting for.
+     */
+    private var endedHint = false
     private var registerAsked = false
     /** The leader refused the join code; nothing registers until the user enters another ([Event.CodeEntered]). */
     private var codeRefused = false
@@ -172,7 +183,7 @@ class SingerMachine(private val random: Random = Random.Default) {
     private fun beacon(e: Event.BeaconSeen, fx: MutableList<Effect>) {
         if (state == SingerState.IDLE) { state = SingerState.DISCOVERED; return }
         if (!inGathering || e.gid != gid) return
-        if (e.ended) { end(fx); return }
+        endedHint = e.ended
         busy = e.busy
         noBroadcast = !e.broadcast
         if (state == SingerState.RECONNECTING) { state = if (registered || stateSeen) SingerState.LISTENING else SingerState.REGISTERING; fx += Effect.ShowReconnected }
@@ -280,6 +291,8 @@ class SingerMachine(private val random: Random = Random.Default) {
         val delay = jitter(backoffMs)
         backoffMs = minOf(backoffMs * 2, BACKOFF_CAP_MS)
         if (e.repair) {
+            // The read of a registering singer (see [tick]) failed: the state is awaited again, and read again when due.
+            if (state == SingerState.REGISTERING && endedHint && stateSeen) collecting.getOrPut(DocumentType.STATE to (lastSeq ?: 0)) { Collecting(e.now) }
             // The repair's own retry; a registration under way at the same time keeps waiting for its answer.
             if (state == SingerState.REPAIRING) {
                 repairFailures++
@@ -320,6 +333,15 @@ class SingerMachine(private val random: Random = Random.Default) {
         ) {
             fx += register()
         }
+        // 10.11 (v0.62): a singer that is not through its registration and holds a state does not repair, and its
+        // Join would be refused by a leader that has ended. When the beacon says so and the final state has not
+        // come, it reads the state as a listening singer would, and asks for nothing else.
+        if (state == SingerState.REGISTERING && endedHint && stateSeen && !registerAsked &&
+            collecting.any { (g, c) -> g.first == DocumentType.STATE && repairDue(g.first, c, now) }
+        ) {
+            collecting.keys.removeAll { it.first == DocumentType.STATE }
+            fx += Effect.Repair(emptyList(), repairDelay(), readState = true)
+        }
         when (state) {
             SingerState.LISTENING -> {
                 if (collecting.any { (g, c) -> repairDue(g.first, c, now) }) {
@@ -328,11 +350,11 @@ class SingerMachine(private val random: Random = Random.Default) {
                     collecting.clear()
                     repairing.clear(); repairing += groups
                     state = SingerState.REPAIRING
-                    fx += Effect.Repair(groups, repairDelay())
+                    fx += repair(repairDelay())
                 }
             }
             SingerState.REPAIRING -> repairRetryAt?.let { at ->
-                if (now >= at) { repairRetryAt = null; fx += Effect.Repair(repairing.toList(), 0) }
+                if (now >= at) { repairRetryAt = null; fx += repair(0) }
             }
             else -> {}
         }
@@ -365,12 +387,15 @@ class SingerMachine(private val random: Random = Random.Default) {
 
     private fun clear() {
         gid = null; pinnedPk = null; registered = false; registerAsked = false; codeRefused = false; codeWaiting = false; stateSeen = false
-        lastSeq = null; songIsLocal = false; busy = false; noBroadcast = false
+        lastSeq = null; songIsLocal = false; busy = false; noBroadcast = false; endedHint = false
         registrationRetryAt = null; repairRetryAt = null; backoffMs = BACKOFF_START_MS; repairFailures = 0
         collecting.clear(); repairing.clear()
     }
 
     private fun register(): Effect { registerAsked = true; return Effect.Register(repairDelay()) }
+
+    /** The repair of what [repairing] holds; while the beacon says "ended", with a read of the state first. */
+    private fun repair(delayMs: Long): Effect = Effect.Repair(repairing.toList(), delayMs, readState = endedHint)
 
     private fun heard(now: Long) { lastHeard = maxOf(lastHeard, now) }
 

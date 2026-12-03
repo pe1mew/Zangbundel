@@ -35,7 +35,7 @@ opt "stay" connections (delegates)
 end
 
 par Singers in range
-  AIR --> S : beacon ENDED, or verified state with status = 1
+  AIR --> S : verified state with status = 1, from the burst;\nor read from State 0004 when the beacon says ENDED\nand the state has not come (the flag alone ends nothing)
   S -> S : state ENDED  [3.3, 10.11]
   S -> S : delete all documents received in this gathering  [FR-DATA-01, FR-DATA-06]
   S -> S : write the gathering memory from the last verified setlist  [FR-DATA-03]
@@ -44,7 +44,7 @@ par Singers in range
 else A singer out of range at that moment
   S2 -> S2 : sees nothing; "opnieuw verbinden…" after 10 s
   alt back in range within the 60 s window
-    AIR --> S2 : beacon ENDED → as the others
+    AIR --> S2 : beacon ENDED → reads State 0004, verified → as the others
   else back later, or never
     S2 -> S2 : 5 min without the gathering → treated as ended;\nsame local effect  [FR-GATH-11, 10.11]
   end
