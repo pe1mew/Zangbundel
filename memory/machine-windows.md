@@ -21,7 +21,8 @@
 | `C:\Users\drasv\build\` | Fresh clones for G-07 and the release files: `zangbundel-<version>` (the tag's build), `zangbundel-<version>-<versionCode>.aab` (the signed bundle) |
 | `C:\Users\drasv\github\Zangbundel-bibliotheek` | Clone of the library repository (`github.com/pe1mew/Zangbundel-bibliotheek`) |
 | `C:\Users\drasv\github\Zangbundel.wiki` | Clone of the wiki; the owner copies `wiki/` into it and pushes |
-| `C:\Users\drasv\github\greenhouse-Controller\design\plantuml.jar` | PlantUML, for the diagrams (`memory/tooling.md`) |
+| `C:\Apps\plantuml\plantuml.exe` | PlantUML 1.2026.6, native, no Java needed; used for `design/ble/seq-06` on 2026-12-03 (`plantuml.exe -charset UTF-8 -tsvg <file>`, then again with `-tpng`). The Mac has no PlantUML. |
+| `C:\Users\drasv\github\greenhouse-Controller\design\plantuml.jar` | PlantUML jar, the older way to the diagrams (`memory/tooling.md`) |
 | `C:/Users/drasv/AppData/Local/Temp/zbble` | Python venv with bleak, for counting BLE advertising from the PC |
 
 A `C:\…` path anywhere else in `memory/` or in a test record is a path on this machine.
