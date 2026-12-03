@@ -31,7 +31,7 @@ A second campfire, with a join code: the app, started with a wrong code, was ref
 
 ## Not done
 
-- On the iPhone: the dialog that asks for a code before the first try (the app was started with a wrong code, so the refusal dialog was the one shown), and *Je naam*; German and English there; VoiceOver and a large text size.
+- On the iPhone: the dialog that asks for a code before the first try (the app was started with a wrong code, so the refusal dialog was the one shown), and *Je naam*; German and English there; VoiceOver and a large text size. *Seen on 2026-12-03, except VoiceOver and a large text size: `design/test-results/2026-12-03-ios-end-and-list.md`.*
 - A phone in a fourth language, which gets English, where it got Dutch before.
 - **The German of the nine iOS-only texts is the session's own** and has not been read by a German speaker (guiDesign D-80 asks for that before a language ships; German itself is approved, these nine texts are not).
 - **Four Dutch texts differ from what the screens said before**, all to match the Android app: the status of an ended campfire is *beëindigd* (was *het kampvuur is afgelopen*); the line on an empty page is *Het kampvuur is afgelopen* without its full stop; and *toestel* is *telefoon* in two places (no Bluetooth; removing the name).
