@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.6 after the tag (2026-12-03, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.6` on `1003b26` builds the same APK as CI and the Mac, `342f2a83…`); the bundle is signed with the upload key; the GitHub release carries `zangbundel-0.5.6.apk` signed with the app signing key (G-08 on the GitHub APK, `92aeb9bf…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.6; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-03-fdroid-0.5.6.md`). The owner uploaded the bundle to Play's internal and closed-testing tracks on 2026-12-03; G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.6.
+
 ## [0.5.6] - 2026-12-03
 
 Prepared for Google Play (versionCode 2026120301), for the internal and closed-testing tracks. Three changes since 0.5.5 that a campfire notices, all from 2026-12-02: a leader is back on the air by itself when its Bluetooth was switched off and on; a campfire that has ended leaves the lists after a second; a singer ends a campfire only on the leader's signed state (ble-protocol v0.62, assessment SP-51). The Android app also no longer reads the text beacon. Release checks: `design/test-results/2026-12-03-release-checks-0.5.6.md`. The iOS app is not part of a release.
