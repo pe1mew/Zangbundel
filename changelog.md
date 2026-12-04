@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- Curate (2026-12-04): six entries in `memory/gotcha-log.md` from the work of 2026-12-02 and 2026-12-03, the Bluetooth entry marked as recurred and resolved; the memory index back under 30k characters, the bullets on 0.5.5 and 0.5.2 moved word for word to `memory/archive/index-2026-12.md`. Two patterns promoted at the owner's word: a negative claim needs the check that would show the opposite, and a result names the build and the path it was seen on.
+
 - 0.5.6 from Google Play on the phones (2026-12-04, on the Mac; `design/test-results/2026-12-03-release-checks-0.5.6.md`): G-08 passes on the Play installs of the S9 and the S23 (the app signing certificate and Play's source stamp), and the release build ran its first campfire in both roles. Leading on the S9, its four advertisers were started again a tenth of a second after Bluetooth came back from 20 s off, the S23 stayed counted, got the next song and its leave arrived, and nothing of the app advertised after the end's 60 s. Singing on the S9, it joined the S23 with a code, showed the song, showed the campfire as ended and returned to a list without it.
 
 - `design/ble/seq-06-end-gathering.svg` and `.png` rendered again from their `.puml` (2026-12-03, on the Windows PC, PlantUML 1.2026.6, SVG and PNG in two runs as `design/ble/README.md` says): they now show a singer ending only on the verified state, the beacon's flag alone ending nothing (ble-protocol v0.62). They were older than their source since 0.5.6 was prepared.

@@ -345,10 +345,10 @@
 **Root cause**: `SingerMachine` handled `CodeEntered` only in REGISTERING, while ten seconds of silence and a beacon move a refused singer to LISTENING. The one test of a wrong code never left REGISTERING.
 **Fix**: act on the user's event whenever its purpose still holds (in the gathering, not registered), not in one state. When a phone's log lacks a line that should be there, look for the guard that swallowed the event, and write the test that walks the other path first.
 
-### After Bluetooth is switched off and on, a scan does not come back by itself (2026-11-30)
+### After Bluetooth is switched off and on, a scan does not come back by itself (2026-11-30) [x2] [RESOLVED]
 **Problem**: a singer stayed on "opnieuw verbinden…" for good after Bluetooth on the phone was off for a quarter of a minute.
 **Root cause**: Android stops every app's scans when the adapter goes off (`stopAllScan` in the log) and starts none when it returns; nothing tells the app except `BluetoothAdapter.ACTION_STATE_CHANGED`.
-**Fix**: remember the wanted scan and start it again on state on (`AndroidTransport`). The same holds for advertising sets and the GATT server, which are not yet restarted. From the shell an S9 on Android 10 refuses `svc bluetooth disable`: switch by hand.
+**Fix**: remember the wanted scan and start it again on state on (`AndroidTransport`). The same holds for advertising sets and the GATT server, which are not yet restarted. From the shell an S9 on Android 10 refuses `svc bluetooth disable`: switch by hand. **Again 2026-12-02, the leader's side:** a leading S9 showed a running campfire and sent nothing after Bluetooth off and on; fixed by reopening the server, the beacon and the data sets on state on (0.5.6). Seen in the leader's rate line (`confirmed/s per set=[0,0, …]`) and in `dumpsys bluetooth_manager` (the app's `AdvertiserInfo` rows), which also works for a release build.
 
 ### A bounded queue fed with everything loses the few things that matter (2026-11-30) [RESOLVED]
 **Problem**: a singer accepted a few minutes after a wrong join code saw "Wachten op het eerste lied…" although songs had arrived while it was refused.
@@ -365,7 +365,7 @@
 **Root cause**: the plan was copied from the day before, when the iPhone's gate was the thing under test.
 **Fix**: before asking for phones, name the phone that runs the changed code and its role in the run. Caught before the run, after the owner had already unlocked both phones.
 
-### A status read from a proxy: "verbonden" is not "accepted", `delay=0` is not "no pause" (2026-11-30)
+### A status read from a proxy: "verbonden" is not "accepted", `delay=0` is not "no pause" (2026-11-30) [PROMOTED]
 **Problem**: reported that a right join code "got the S9 in" because the page said *verbonden*, and that a repair was retried "without a pause" because the log said `delay=0`. Both were wrong and had to be taken back.
 **Root cause**: *verbonden* is set from the machine hearing the beacon, not from the leader's answer; `delay=0` is the delay after the wait, not the wait. Neither was the thing claimed.
 **Fix**: put the thing itself in the log (`singer Joined result=<code>`, `singer admitted held=<n> songs=<n>`) and read that; read the code before naming a cause. The page still says *verbonden* for a refused singer that hears the leader: the app's wording, open.
@@ -374,6 +374,36 @@
 **Problem**: a background command waited for CI's run on a commit and then printed an APK hash; the run was never found, and the hash came from a file of an earlier download in the same scratch folder.
 **Root cause**: `gh run list --commit <short sha>` returned nothing, the script went on with an empty run id, and a `*.apk` glob in a reused folder matched an old file.
 **Fix**: give `--commit` the full SHA or look the run up by its id; stop a script when its lookup is empty; download into a new folder per run. Noticed because the hash was one already seen, before it was reported as CI's.
+
+### A fix that acts on a field from the air opened a way to forge it (2026-12-02)
+**Problem**: a list fix removed a campfire at the first beacon that said "ended"; the review showed that one forged beacon would hide a running campfire, and that a singer was already ended by one such beacon.
+**Root cause**: the beacon is the one unsigned thing on the air, and the change was designed and built before the assessment entry that CLAUDE.md asks for when received bytes are acted on.
+**Fix**: before acting on a received field, ask who can send it; write the assessment entry first (SP-51 came after the code). For an unsigned hint: require it for a time with nothing contradicting it (1 s, `GatheringList`), or use it only to fetch what is signed (ble-protocol 10.11).
+
+### A restore that reads what is alive loses what was wanted (2026-12-02)
+**Problem**: the first restore of a leader's radio set `beaconSet = null` before starting the new one; one failed start and no later restore brought the beacon back. Each retry also tore down what the try before had opened.
+**Root cause**: the handles served as the record of what the leader had asked for.
+**Fix**: keep the wanted state apart from the live handles (`lastBeacon`, `wantedLegacy`, `wantedExtended`, `serverHandler`); let go of everything once, then fill only what is missing; one restore at a time, and none for something stopped since (an epoch).
+
+### A clean-up added to a stop path fired a callback that started things again (2026-12-02)
+**Problem**: a stopping GATT server now reports its last clients as gone; that could flip the leader out of "busy", which sent a new beacon after the campfire had been stopped.
+**Root cause**: the stop path called into a handler that outlives it and still reacts.
+**Fix**: a `stopped` flag checked by everything that reaches the radio (`LeaderSession`); stop a set whose start was cancelled half way. When a stop path gains a callback, read what every listener of it does.
+
+### "It refuses every write" is not "it cannot be fetched" (2026-12-02) [PROMOTED]
+**Problem**: a proposal said a singer could not fetch the final state from an ended leader, and proposed a leader change; the review showed the state can be read.
+**Root cause**: `onWrite` refuses once ended, and the conclusion was drawn without reading `onRead`.
+**Fix**: before writing that something is impossible, read the other paths to it (reads next to writes, broadcast next to connection). A negative needs the command or the lines that would have shown the opposite.
+
+### A result seen with an earlier build was reported for the final one (2026-12-03) [PROMOTED]
+**Problem**: the release record credited the released rule with a phone result (the leader's note dropping an ended campfire) that was seen with the first build of that day; and its "known and not fixed" list carried over two of the four items of the release before.
+**Root cause**: the summary was written from memory of the day, not from the records; a rework after a review changed the code between runs.
+**Fix**: a result names its build; after a rework say what was run again and what rests on tests. Copy a carried-over list whole and strike what was fixed.
+
+### The iPhone on its list: it locks itself, and a console has no clock (2026-12-03)
+**Problem**: a list test on the iPhone XR found nothing, then could not be timed.
+**Root cause**: outside a campfire the app does not keep the screen on; the phone locked 30 s after launch and iOS stopped the scan. The `devicectl … --console` lines carry no time. The device line of the XR starts with the name "iPhone" and an identifier of 8 and 16 hex digits, so a search for "iPhone XR" or for a UUID picks a simulator or nothing.
+**Fix**: ask the owner to keep the screen awake; stamp the console at capture (`… | perl -MTime::HiRes=time -MPOSIX=strftime -ne …`, as in `design/test-results/2026-12-03-ios-end-and-list.md`); find the phone by `iPhone11,8` and keep its identifier in `ios/build/`, never in a tracked file. With `-singer auto` and no `-code`, a campfire with a join code is listed and not joined. **Observation, open:** after returning to the front the list took 15.5 s to show a campfire on the air, once.
 
 ## Promoted
 
@@ -400,10 +430,12 @@
 | Date | Gotcha | Occurrences | Promoted to |
 |------|--------|-------------|-------------|
 | 2026-10-19 | A GUI wish contradicts a MUST in the FRD | **5** — 2026-10-19 download instruction (FR-LEAD-30); 2026-10-19 singer list (FR-LEAD-40); 2026-10-19 statistics server (FR-GEN-08); 2026-11-03 after promotion, caught by the rule: an update check on About against FR-NET-01/03, written into issue #6 as a point to settle; 2026-12-01 after promotion, not caught by the rule: the decision that the iOS app only sings was written into FR-BLE-08 while FR-GEN-01 (MUST: every installation leads or sings) still said otherwise, found by the pre-commit review | `memory/MEMORY.md` Recently Promoted |
-| 2026-10-25 | A size limit stated with its reason is false when computed | **7** - 2026-10-25 extended frame (v0.14); 2026-10-25 state body (v0.17); 2026-10-25 op 8 chunk (v0.16); 2026-10-25 after promotion: join-link size and QR version (v0.19); 2026-10-25 after promotion: GATT DATA chunk over 512 bytes and HEADER over MTU 23 (v0.22, v0.23); 2026-10-26 after promotion: a proposal's 1.3 s that summed to 3 s; 2026-11-30 after promotion: SP-50's "less than a long evening" for 10 000 codes at 5 to 11 s each, which is 14 to 31 hours, found by the pre-commit review | `memory/MEMORY.md` Recently Promoted |
+| 2026-10-25 | A size limit stated with its reason is false when computed | **8** - 2026-10-25 extended frame (v0.14); 2026-10-25 state body (v0.17); 2026-10-25 op 8 chunk (v0.16); 2026-10-25 after promotion: join-link size and QR version (v0.19); 2026-10-25 after promotion: GATT DATA chunk over 512 bytes and HEADER over MTU 23 (v0.22, v0.23); 2026-10-26 after promotion: a proposal's 1.3 s that summed to 3 s; 2026-11-30 after promotion: SP-50's "less than a long evening" for 10 000 codes at 5 to 11 s each, which is 14 to 31 hours, found by the pre-commit review; 2026-12-02 after promotion, caught by the author before staging: a proposal's "19 bytes" for the beacon, which is 12 field bytes and up to 15 of the name | `memory/MEMORY.md` Recently Promoted |
 | 2026-10-26 | Shell heredocs with mixed quotes fail before anything runs | **7** - 2026-10-25 three inline edit scripts in one session (protocol docs, test screen, decisions); 2026-10-26 report strings (parse error) and a `python -c` whose backticks were substituted silently; 2026-10-26 after promotion: a heredoc edit of `SingerScreen.kt` and a `sed` that dropped a backslash | `memory/MEMORY.md` Recently Promoted; 2026-10-26 also Claude Code's auto-loaded user memory, since the index is not read every session |
 | 2026-11-06 | A command given to the owner relies on a variable or folder from elsewhere | **3** - 2026-11-03 apksigner sign without `ANDROID_HOME`; 2026-11-06 apksigner verify without `ANDROID_HOME`; 2026-11-06 `gh release create` with a relative APK path from the repository folder | `memory/MEMORY.md` Recently Promoted; FDROID-RUNBOOK Step 6 commands made self-contained |
 | 2026-10-26 | JVM test names cannot carry ':', ';' or '.' | **4** - 2026-10-25 ';' and ':'; 2026-10-26 ':' (`LibraryRepositoryTest`); 2026-10-26 '.' | Claude Code's auto-loaded user memory |
+| 2026-12-04 | A negative claim written without the check that would show the opposite | **2** - 2026-11-30 a fuzz record's "no fuzz target reaches `engine/`", wrong; 2026-12-02 a proposal's "cannot be fetched from an ended leader", wrong, found by the review | `memory/MEMORY.md` Recently Promoted |
+| 2026-12-04 | A result reported beyond the build or the path it was seen on | **2** - 2026-11-30 "verbonden" read as accepted and `delay=0` as no pause; 2026-12-03 a release record crediting the released rule with a result of the earlier build, found by the review | `memory/MEMORY.md` Recently Promoted |
 
 ## Mechanized
 
