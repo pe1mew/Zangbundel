@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -238,18 +239,30 @@ fun SingerScreen() {
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         } else {
-            // D-36: only the name gives way when the strip is narrow, never the fingerprint or the state.
-            Row(
-                Modifier.fillMaxWidth().height(24.dp).pointerInput(Unit) { detectTapGestures(onTap = { toolbar = !toolbar }, onLongPress = { requested = true }) }
+            // D-36: only the name gives way when the strip is narrow, never the fingerprint or the state. Centred, as on the
+            // iPhone (D-20 v0.81, the owner): the words and the state are measured first, the name gets the width that is
+            // left, and the two are placed together in the middle.
+            Layout(
+                content = {
+                    Text(m.name, color = colors.secondary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(" · ", color = colors.secondary, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                        // D-36 (v0.56): a tap on the words explains them; elsewhere the strip keeps its tap and long press.
+                        Text(fingerprintText(m.fingerprint), color = colors.secondary, fontSize = 13.sp, maxLines = 1, softWrap = false,
+                            textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { explainWords = true })
+                        Text(" · " + state, color = colors.secondary, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(24.dp).pointerInput(Unit) { detectTapGestures(onTap = { toolbar = !toolbar }, onLongPress = { requested = true }) }
                     .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(m.name, color = colors.secondary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text(" · ", color = colors.secondary, fontSize = 13.sp, maxLines = 1, softWrap = false)
-                // D-36 (v0.56): a tap on the words explains them; elsewhere the strip keeps its tap and long press.
-                Text(fingerprintText(m.fingerprint), color = colors.secondary, fontSize = 13.sp, maxLines = 1, softWrap = false,
-                    textDecoration = TextDecoration.Underline, modifier = Modifier.clickable { explainWords = true })
-                Text(" · " + state, color = colors.secondary, fontSize = 13.sp, maxLines = 1, softWrap = false)
+            ) { parts, c ->
+                val rest = parts[1].measure(c.copy(minWidth = 0, minHeight = 0))
+                val name = parts[0].measure(c.copy(minWidth = 0, minHeight = 0, maxWidth = (c.maxWidth - rest.width).coerceAtLeast(0)))
+                val x = ((c.maxWidth - name.width - rest.width) / 2).coerceAtLeast(0)
+                layout(c.maxWidth, c.maxHeight) {
+                    name.placeRelative(x, (c.maxHeight - name.height) / 2)
+                    rest.placeRelative(x + name.width, (c.maxHeight - rest.height) / 2)
+                }
             }
         }
         // D-81: while the island is shown, the page ends with room for it, so it never covers the line being sung.
