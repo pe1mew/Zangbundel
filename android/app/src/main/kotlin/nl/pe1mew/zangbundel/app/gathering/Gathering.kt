@@ -363,7 +363,8 @@ class Gathering(
                     runCatching { t.stopScan() }
                     listening = false
                     val other = others.near(clock(), (_mode.value as? Mode.Leading)?.name.orEmpty())
-                    if (other != _otherNearby.value) Log.d("leader other gathering nearby: ${other ?: "none"}")
+                    // Not its name: a leader types it. Architecture A-20 keeps a gathering name out of warnings and errors; this debug line follows suit.
+                    if ((other == null) != (_otherNearby.value == null)) Log.d("leader other gathering nearby: ${if (other != null) "yes" else "none"}")
                     _otherNearby.value = other
                     delay(OTHER_EVERY_MS - OTHER_LISTEN_MS)
                 }
