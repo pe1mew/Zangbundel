@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ## [Unreleased]
 
 - 0.5.7 after the tag (2026-12-04, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.7` on `bc98fad` builds the same APK as CI and the Mac, `b023d948…`); the bundle is signed with the upload key and submitted to Play's internal and closed-testing tracks for review by the owner; the GitHub release carries `zangbundel-0.5.7.apk` signed with the app signing key (G-08 on the GitHub APK, `0361477a…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.7; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-04-fdroid-0.5.7.md`). G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.7.
+- **Proposed, for the owner: the iOS singer with the app's own look** (`design/proposals/2026-12-04-ios-singer-look.md`, 2026-12-04, asked by the owner). The iOS app was built with stock SwiftUI to prove the radio and the protocol; it has no app icon and none of the backdrop, palette or lyric page of the GUI design, and it does not yet meet several singer requirements that hold on iOS (FR-SING-02 to 05, FR-SING-11, 13 to 15, FR-DISP-01, 03, 05, FR-GATH-10). Four stages, the first the identity; four open points. Nothing built.
 
 ## [0.5.7] - 2026-12-04
 
