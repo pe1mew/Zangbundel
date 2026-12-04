@@ -1,6 +1,6 @@
 # The lost leave on the Huawei, looked at again – 2026-12-04
 
-Bug 2 of `2026-11-28-join-code.md`: a singer that leaves stays counted on the leader. On the Mac, with the owner at the phones. **Result: no cure. A leaving singer that listens for the beacon before it retries finds the leader's new address when there is one, and it changes little: against a leading S9 most of the Huawei's attempts to tell it fail whatever their address, and against a leading S23 every leave got through. The cause appears to lie below the singer's app. Not separated here: the Huawei, the S9, and what the leader's app does to its advertising after a connection.**
+Bug 2 of `2026-11-28-join-code.md`: a singer that leaves stays counted on the leader. On the Mac, with the owner at the phones. **Result: no cure. A leaving singer that listens for the beacon before it retries finds the leader's new address when there is one, and it changes little: against a leading S9 most of the Huawei's attempts to tell it fail whatever their address, and against a leading S23 every leave got through. The cause appears to lie below both apps: the S9's Android answered every MTU request it logged. Whether the losses are in the Huawei's stack, on the link or in the S9's controller is not separated; no other singer was tried against the S9.**
 
 ## Phones and builds
 
@@ -43,10 +43,30 @@ From the Huawei's log of the eight rounds that kept their Bluetooth lines, with 
 - **Waiting did not help where it was seen:** an attempt 2.9 s after the last connection was closed found no answer, and one 16 s after got a status 133.
 - The S9 takes a new address after nearly every connection (seen on 2026-11-28 and again here). The S23 was not looked at for that, so that the changing address is the cause is a supposition.
 
+## The leader's side, looked at afterwards
+
+The same day, the S9 still leading on 0.5.6 from Google Play and the Huawei on the baseline build. Six more rounds (2 leaves through, 4 lost), with the S9's own system log read next to the Huawei's: Android logs every connection to an app's GATT server and every MTU request on it, also for a release build.
+
+- **The leading app does not choose the address.** Its beacon is a connectable legacy advertising set (`AndroidTransport.beaconParameters`); a connection stops such a set and Android starts it again by itself. The app has no code for that restart and the public interface gives it no say in the address. That Android restarts the set by itself is what the platform is known to do, not something these logs show. So the new address after each connection comes from the S9's Android (Samsung's build of 10), and nothing in the leader's code can keep it.
+- **One GATT server of the app.** The S9's log shows each connection delivered to two server interfaces. The second is in another process, which by its log tag is a Samsung service (`MCFServer`), and `dumpsys bluetooth_manager`, read on the S9 that day, lists it as the system's; the app has one server with the one service.
+- **What became of the Huawei's 46 connection attempts in those six rounds**, as the Huawei logged them:
+
+| | Attempts |
+|---|---|
+| The connection failed with status 133 | 8 |
+| Given up with no connection reported | 3 |
+| Reported connected, and no answer to the MTU request | 13 |
+| Reported connected, and the answer tagged with another address | 7 |
+| Reported connected, and the answer with the right address | 15 |
+
+- **The S9's side of the same rounds.** It saw 29 connections for the Huawei's 35: six of the Huawei's attempts were reported connected at once on a link the S9 had not seen close. Of the 29, 8 brought no MTU request, 20 brought one and one brought two. Every MTU request the S9's Android logged (22) was answered: the Huawei logged 22 answers at matching times, 7 of them under another address. Nothing later in a connection (service discovery, the write of the leave) shows in the S9's log.
+- Of the 13 attempts without an answer, 9 were on the 8 connections on which the S9 saw no request; 2 were on connections whose request came in another attempt; 2 were closed within a fraction of a second.
+- About one attempt in three was usable in these rounds (15 of 46), against two of fourteen for the leave attempts of the eight rounds above; the rounds differ, and both are far from the S23's.
+
 ## What follows
 
-- **Neither thing tried on the singer's side made these attempts work.** In the eight rounds with their log, two attempts of fourteen succeeded; at such odds the two or three attempts that fit in the leave's 10 s do not rescue it, with or without a fresh address. The leader's side was not tried: what the leading app does when a connection has ended its connectable advertising, and whether the S9 on 0.5.6 behaves as it did on 2026-11-28, when more leaves got through. A longer budget would raise the odds and keep the singer's own list of campfires waiting for as long, since its scan starts after the leave.
-- **What would hold is on the leader's side:** a singer that is no longer there should stop being counted without having to say so. The leader has no such expiry (ble-protocol 10.9, the decision of 2026-10-26; the leave notice is 10.11), and a singer that only listens gives the leader nothing to go by. That is a design question for the owner, not answered here.
+- **Neither thing tried on the singer's side made these attempts work.** In the eight rounds with their log, two attempts of fourteen succeeded; at such odds the two or three attempts that fit in the leave's 10 s do not rescue it, with or without a fresh address. On the leader's side nothing was found to change (the section above); why the S9 did better on 2026-11-28, when more leaves got through, is not known. A longer budget would raise the odds and keep the singer's own list of campfires waiting for as long, since its scan starts after the leave.
+- **An expiry on the leader was decided against on 2026-10-26** (`design/proposals/2026-10-26-singer-presence.md`, option B; ble-protocol 10.9): the count is the singers that registered minus those that said they left, an upper bound, labelled *aangemeld*. A lost leave is what that label allows for. Option A of that proposal, a presence notice from every singer each few minutes, stays on record for a later phase; it is itself a connection, so between these two phones it would fail as the leave does.
 - **The listening was taken out again** at the owner's word, the same day: it is right about the address and neutral where connections work, and it did not show that it earns its place; it adds up to three scan starts to a leave that has trouble, where Android throttles an app that starts more than five in 30 s. What it was: in `SingerEngine.leave`, after a connection that failed, start a scan, take the address of the first beacon of the gathering heard within 1.5 s, stop the scan, connect there; at most three times; two engine tests with a singer's transport whose connections fail. It was never committed.
 
 ## Not covered
