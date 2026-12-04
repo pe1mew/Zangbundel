@@ -435,6 +435,21 @@
 **Root cause**: the shell here is zsh, which treats a pattern that matches nothing as an error instead of passing it on.
 **Fix**: quote every pattern meant for the program (`--include='*.kt'`), and do not let a listing that may be empty stand in the middle of a line whose rest matters.
 
+### An SVG rendered on the Mac comes out black (2026-12-04)
+**Problem**: Exporting the app icon's SVG to PNG: `qlmanage -t` wrote no file, AppKit's `NSImage` drew black, a command-line `WKWebView` snapshot was black even for a trivial SVG, and flattening the alpha with AppKit was black too.
+**Root cause**: Not found; the off-screen AppKit and WebKit paths did not draw for a command-line process on this Mac.
+**Fix**: Serve a page from a local Python server on 127.0.0.1, load it in the built-in browser pane, draw the SVG on a canvas and POST `canvas.toBlob()` back to the server; drop the alpha with a pure-Python PNG rewrite. For an Android vector drawable, convert its paths to SVG first. Check the PNG by eye (`sips -Z 300`, then Read) before using it.
+
+### SwiftUI scroll ids made from positions move when rows are inserted above (2026-12-04)
+**Problem**: The iPhone's setlist page did not stay on the current song: ids from list positions named another song once an earlier song was placed above; setting `scrollPosition(id:)` before the rows were laid out scrolled nowhere; a rotation lost the line at the top.
+**Root cause**: Position-based ids are not identities; the scroll-position binding is only read once the target exists; on a size change the scroll view keeps an offset, not a row.
+**Fix**: Ids from the content (library, song and hash); scroll explicitly with a `ScrollViewProxy` after the update (`DispatchQueue.main.async`); remember the row last sent to and scroll back to it when rows are added above or the page's size changes. Seen on the XR after each fix.
+
+### A debug change judged on a phone running the release app (2026-12-04)
+**Problem**: The centred strip looked left-aligned on the S9, and a cause was written into a code comment ("a Row with a weighted name does not centre"); the owner asked "is the debug running on S9?": it was the Play release 0.5.7 in front, not the debug build.
+**Root cause**: The debug and release apps sit side by side (`.debug` suffix); installing the debug build does not bring it to the front, and a screenshot does not show which package is drawn.
+**Fix**: Before judging a change on a phone, read the foreground package (`adb shell dumpsys activity activities | grep mResumedActivity`) or start the debug package yourself (`monkey -p nl.pe1mew.zangbundel.app.debug`). Write a cause only once it is shown; the comment was taken back.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.
@@ -464,8 +479,8 @@
 | 2026-10-26 | Shell heredocs with mixed quotes fail before anything runs | **7** - 2026-10-25 three inline edit scripts in one session (protocol docs, test screen, decisions); 2026-10-26 report strings (parse error) and a `python -c` whose backticks were substituted silently; 2026-10-26 after promotion: a heredoc edit of `SingerScreen.kt` and a `sed` that dropped a backslash | `memory/MEMORY.md` Recently Promoted; 2026-10-26 also Claude Code's auto-loaded user memory, since the index is not read every session |
 | 2026-11-06 | A command given to the owner relies on a variable or folder from elsewhere | **3** - 2026-11-03 apksigner sign without `ANDROID_HOME`; 2026-11-06 apksigner verify without `ANDROID_HOME`; 2026-11-06 `gh release create` with a relative APK path from the repository folder | `memory/MEMORY.md` Recently Promoted; FDROID-RUNBOOK Step 6 commands made self-contained |
 | 2026-10-26 | JVM test names cannot carry ':', ';' or '.' | **4** - 2026-10-25 ';' and ':'; 2026-10-26 ':' (`LibraryRepositoryTest`); 2026-10-26 '.' | Claude Code's auto-loaded user memory |
-| 2026-12-04 | A negative claim written without the check that would show the opposite | **2** - 2026-11-30 a fuzz record's "no fuzz target reaches `engine/`", wrong; 2026-12-02 a proposal's "cannot be fetched from an ended leader", wrong, found by the review | `memory/MEMORY.md` Recently Promoted |
-| 2026-12-04 | A result reported beyond the build or the path it was seen on | **3** - 2026-11-30 "verbonden" read as accepted and `delay=0` as no pause; 2026-12-03 a release record crediting the released rule with a result of the earlier build, found by the review; 2026-12-04 after promotion, the same day, not caught by the rule: four statements of the lost-leave investigation said more than their counts (see the entry), found by the reviews | `memory/MEMORY.md` Recently Promoted |
+| 2026-12-04 | A negative claim written without the check that would show the opposite | **3** - 2026-11-30 a fuzz record's "no fuzz target reaches `engine/`", wrong; 2026-12-02 a proposal's "cannot be fetched from an ended leader", wrong, found by the review; 2026-12-04 after promotion, a code comment's "a Row with a weighted name does not centre", unshown (the phone ran the release app), taken back the same hour | `memory/MEMORY.md` Recently Promoted |
+| 2026-12-04 | A result reported beyond the build or the path it was seen on | **4** - 2026-11-30 "verbonden" read as accepted and `delay=0` as no pause; 2026-12-03 a release record crediting the released rule with a result of the earlier build, found by the review; 2026-12-04 after promotion, the same day, not caught by the rule: four statements of the lost-leave investigation said more than their counts (see the entry), found by the reviews; 2026-12-04 again, the iOS look: the design notes said "seen on the XR" for things only shown or not tried (the back button's question, the left-edge swipe, the empty reception rows), found by the reviews of stages 1 to 4 | `memory/MEMORY.md` Recently Promoted |
 
 ## Mechanized
 
