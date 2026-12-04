@@ -360,10 +360,10 @@
 **Root cause**: `--fill` computes the title and body from the local refs; the branch was pushed from the Mac and never fetched here.
 **Fix**: give `--title` and `--body` (read the commit message with `gh api repos/<owner>/<repo>/commits/<sha> --jq .commit.message`), or fetch the branch first.
 
-### A phone test planned for the phone that does not run the changed code (2026-11-30)
+### A phone test planned for the phone that does not run the changed code (2026-11-30) [x2]
 **Problem**: to try the join-code gate after the Android app took the shared `Admission`, the plan was the S9 leading and the iPhone singing; the gate runs in the singer, so that run would have shown nothing about the change.
 **Root cause**: the plan was copied from the day before, when the iPhone's gate was the thing under test.
-**Fix**: before asking for phones, name the phone that runs the changed code and its role in the run. Caught before the run, after the owner had already unlocked both phones.
+**Fix**: before asking for phones, name the phone that runs the changed code and its role in the run. Caught before the run, after the owner had already unlocked both phones. **Again 2026-12-04, the other way round:** thirty rounds of a singer-side change were run against a leading S23, on which the fault (a lost leave) does not occur; it occurs against the S9, which takes a new address after each connection. Before a run, ask on which phone in which role the fault was seen, and start there.
 
 ### A status read from a proxy: "verbonden" is not "accepted", `delay=0` is not "no pause" (2026-11-30) [PROMOTED]
 **Problem**: reported that a right join code "got the S9 in" because the page said *verbonden*, and that a repair was retried "without a pause" because the log said `delay=0`. Both were wrong and had to be taken back.
@@ -395,10 +395,10 @@
 **Root cause**: `onWrite` refuses once ended, and the conclusion was drawn without reading `onRead`.
 **Fix**: before writing that something is impossible, read the other paths to it (reads next to writes, broadcast next to connection). A negative needs the command or the lines that would have shown the opposite.
 
-### A result seen with an earlier build was reported for the final one (2026-12-03) [PROMOTED]
+### A result seen with an earlier build was reported for the final one (2026-12-03) [x2] [PROMOTED]
 **Problem**: the release record credited the released rule with a phone result (the leader's note dropping an ended campfire) that was seen with the first build of that day; and its "known and not fixed" list carried over two of the four items of the release before.
 **Root cause**: the summary was written from memory of the day, not from the records; a rework after a review changed the code between runs.
-**Fix**: a result names its build; after a rework say what was run again and what rests on tests. Copy a carried-over list whole and strike what was fixed.
+**Fix**: a result names its build; after a rework say what was run again and what rests on tests. Copy a carried-over list whole and strike what was fixed. **Again 2026-12-04, the day it was promoted:** "the listening works every time" (it found a new address in 4 of 8 retries), "28 of 30" (27), "the S9 answered whenever a request reached it" (its log shows requests, not answers), and "each row checked against the code" for two rows carried over unread. All found by the reviews, none before the owner had been told. Write the count next to the claim before saying it.
 
 ### The iPhone on its list: it locks itself, and a console has no clock (2026-12-03)
 **Problem**: a list test on the iPhone XR found nothing, then could not be timed.
@@ -409,6 +409,31 @@
 **Problem**: `:core:protocol:compileTestKotlinJvm` failed with 95 "Unresolved reference 'SimulatedTransport'" after a nested class was added to `Transport.kt`; nothing in the tests or in `core/testing` had changed.
 **Root cause**: an incremental compile of `core/testing` had dropped the classes of `SimulatedTransport.kt` from its output and its jar (`FakeClock.class` was there, the thirteen `Simulated*` classes were not), and reported the task up to date.
 **Fix**: `./gradlew :core:testing:compileKotlin --rerun-tasks`. When many unresolved references name one class of another module and its source is intact, look in that module's `build/classes` before reading the errors one by one.
+
+### Counts from two phones in one table did not add up (2026-12-04)
+**Problem**: a table of what became of 46 connection attempts summed to 47 and was told to the owner as it stood.
+**Root cause**: connections counted on the leader were mixed with attempts counted on the singer, and they are not one to one: six attempts were reported connected on a link the leader had not seen close.
+**Fix**: count on one phone, add the rows up before writing them down, and give the other phone as a cross-check under the table (`design/test-results/2026-12-04-lost-leave-huawei.md`).
+
+### A question the owner had decided was called open (2026-12-04)
+**Problem**: a record, the changelog and the memory index called an expiry for silent singers "a design question for the owner"; it was decided on 2026-10-26 and stands in ble-protocol 10.9.
+**Root cause**: the conclusion was written from the day's findings without looking for an earlier decision.
+**Fix**: before writing that something is open or for the owner to decide, search `design/proposals/`, the spec's section on it and the change history for the word (`grep -rn -i expiry design/`).
+
+### A filter in the pipe lost the lines it was there for (2026-12-04)
+**Problem**: a capture of a phone's log kept the connection lines and none of the MTU lines, so every connection looked unanswered.
+**Root cause**: `adb logcat -v time | grep 'Tag: text'`; with `-v time` the line reads `D/Tag( pid): text`, and the pattern matched one of two kinds by luck.
+**Fix**: capture whole (`adb logcat -d -v time > file`, with `-G 16M` before a long run) and filter the file; a count of zero for something expected is a reason to look at one raw line. Android writes `BluetoothGattServer: onServerConnectionState` and `onMtuChanged` for every app, so a leader's side can be read from a release build.
+
+### A debug app from the other machine cannot be replaced (2026-12-04)
+**Problem**: `adb install -r` of the Mac's debug build on the Huawei failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
+**Root cause**: the installed debug app was built on the Windows PC, and each machine has its own debug key.
+**Fix**: uninstall the debug app first, which deletes its data on that phone: ask the owner, and name which app. The Play install is another package and is not touched.
+
+### An unquoted glob ends a zsh command before it runs (2026-12-04) [x4]
+**Problem**: `grep -rn pattern dir --include=*.kt`, `ls dir/*Test*` and the like stopped with `(eval):1: no matches found`, four times in one day, sometimes after the first half of the line had run.
+**Root cause**: the shell here is zsh, which treats a pattern that matches nothing as an error instead of passing it on.
+**Fix**: quote every pattern meant for the program (`--include='*.kt'`), and do not let a listing that may be empty stand in the middle of a line whose rest matters.
 
 ## Promoted
 
@@ -440,7 +465,7 @@
 | 2026-11-06 | A command given to the owner relies on a variable or folder from elsewhere | **3** - 2026-11-03 apksigner sign without `ANDROID_HOME`; 2026-11-06 apksigner verify without `ANDROID_HOME`; 2026-11-06 `gh release create` with a relative APK path from the repository folder | `memory/MEMORY.md` Recently Promoted; FDROID-RUNBOOK Step 6 commands made self-contained |
 | 2026-10-26 | JVM test names cannot carry ':', ';' or '.' | **4** - 2026-10-25 ';' and ':'; 2026-10-26 ':' (`LibraryRepositoryTest`); 2026-10-26 '.' | Claude Code's auto-loaded user memory |
 | 2026-12-04 | A negative claim written without the check that would show the opposite | **2** - 2026-11-30 a fuzz record's "no fuzz target reaches `engine/`", wrong; 2026-12-02 a proposal's "cannot be fetched from an ended leader", wrong, found by the review | `memory/MEMORY.md` Recently Promoted |
-| 2026-12-04 | A result reported beyond the build or the path it was seen on | **2** - 2026-11-30 "verbonden" read as accepted and `delay=0` as no pause; 2026-12-03 a release record crediting the released rule with a result of the earlier build, found by the review | `memory/MEMORY.md` Recently Promoted |
+| 2026-12-04 | A result reported beyond the build or the path it was seen on | **3** - 2026-11-30 "verbonden" read as accepted and `delay=0` as no pause; 2026-12-03 a release record crediting the released rule with a result of the earlier build, found by the review; 2026-12-04 after promotion, the same day, not caught by the rule: four statements of the lost-leave investigation said more than their counts (see the entry), found by the reviews | `memory/MEMORY.md` Recently Promoted |
 
 ## Mechanized
 
