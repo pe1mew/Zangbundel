@@ -223,15 +223,18 @@ class SingerSession(private val onChange: () -> Unit) {
         val e = SingerEngine(transport, crypto, own, ::now, chooses = { it.gid == gid }, name = name?.let(::cleanName)?.ifEmpty { null }, code = typed)
         engine = e
         singing = job
-        own.launch { e.events.collect(::happened) }
+        // Only this engine's events: one left a moment ago may still end its own campfire while it tells its leader.
+        own.launch { e.events.collect { if (engine === e) happened(it) } }
         // D-81, D-29: the reception view and the song bar, from the engine every half second, as the Android app does.
         own.launch {
             while (isActive) {
                 delay(RECEPTION_EVERY_MS)
                 if (engine !== e) break
                 if (!admission.admitted) continue      // SP-43: nothing of the campfire before the code is accepted
+                if (status == "ended") continue        // nothing is coming any more
                 val rows = e.reception()
                 if (engine !== e) break                // left or rejoined while the engine was busy
+                if (status == "ended") continue        // ended while the engine was busy
                 val titles = entries.associate { it.ref to it.shown.title }
                 val now = rows.map { r ->
                     val kind = when (r.doc) { DocumentType.SONG -> "song"; DocumentType.SETLIST -> "setlist"; else -> "ahead" }
@@ -257,8 +260,7 @@ class SingerSession(private val onChange: () -> Unit) {
                     SingerState.ENDED -> if (status != "ended") "ended" else null
                     else -> null
                 }
-                if (next == "ended") forget()
-                if (next != null) { status = next; onChange() }
+                if (next == "ended") { ended(); onChange() } else if (next != null) { status = next; onChange() }
             }
         }
         e.start()
@@ -275,6 +277,8 @@ class SingerSession(private val onChange: () -> Unit) {
     }
 
     private fun happened(event: SingerEngine.Event) {
+        // Once ended nothing more comes onto the page: the leader's final state would bring back an empty current song.
+        if (status == "ended") return
         when (event) {
             is SingerEngine.Event.Joined -> when (event.result) {
                 JoinResponse.ACCEPTED -> {
@@ -285,9 +289,10 @@ class SingerSession(private val onChange: () -> Unit) {
                 else -> status = "refused"
             }
             is SingerEngine.Event.Ended -> {
-                // What the campfire sent goes when it ends (FR-DATA-01); the gathering memory is not built yet.
-                status = "ended"
-                forget()
+                // As on Android (guiDesign D-37): the page stays readable until the singer leaves, and what the campfire
+                // sent goes then ([leave], FR-DATA-01 as amended in FRD v0.30); the reception view and the song bar stop.
+                // The gathering memory is not built yet.
+                ended()
             }
             else -> {
                 // Nothing to tell the screen when the event is held until the leader accepts the code, or changes nothing.
@@ -398,6 +403,12 @@ class SingerSession(private val onChange: () -> Unit) {
         lyrics = now?.items ?: emptyList()
     }
 
+    private fun ended() {
+        status = "ended"
+        reception = emptyList()
+        collecting = null
+    }
+
     private fun forget() {
         entries.clear()
         currentRef = null
@@ -450,6 +461,8 @@ class SingerSession(private val onChange: () -> Unit) {
         val e = engine
         if (e == null) { whenTold?.invoke(false); return }
         val job = singing
+        // As on Android: a campfire that has ended has no leader left to tell.
+        val wasEnded = status == "ended"
         engine = null
         singing = null
         joined = null
@@ -457,7 +470,7 @@ class SingerSession(private val onChange: () -> Unit) {
         forget()
         onChange()
         scope.launch {
-            val told = try { e.leave() } catch (x: Exception) { false }
+            val told = if (wasEnded) false else try { e.leave() } catch (x: Exception) { false }
             job?.cancel()
             leaves++
             if (told) leavesTold++

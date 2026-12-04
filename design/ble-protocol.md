@@ -5,11 +5,11 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.66 (draft) |
+| Document version | 0.67 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.29 |
+| Depends on | `design/functional-requirements.md` v0.30 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -79,6 +79,7 @@
 | 0.64 | 2026-12-04 | Four places still spoke of a leader's rule that removes a silent singer after 10 minutes, which v0.38 dropped (10.9): 10.11, the row for FR-GATH-12 in 16, and open questions Q7 and Q9. They now say what 10.9 says: a singer whose leave notice does not arrive stays counted until the gathering ends. Q7 also notes that the leave is retried since v0.29. No change to the protocol. |
 | 0.65 | 2026-12-04 | 15.2 rewritten as built: the section, written before the iOS app, still named Swift-Sodium, SwiftCBOR and Apple's `Compression` framework, an MTU of typically 185, and background scanning for the beacon. The iOS singer is the shared Kotlin core with libsodium through a Kotlin binding and zlib, sees an MTU of at least 515 on the phone measured, and receives nothing in the background, for which the section now cites device test D-11 and no longer a record that did not measure it. 2.2 follows for the MTU, and the row for FR-GATH-15 in 16 no longer points to 15.2 for iOS limits. The heading no longer says "future". No change to the protocol. |
 | 0.66 | 2026-12-04 | 7.8: what the leader is told when no advertiser is free follows guiDesign v0.76: that the phone's advertising is in use, not to switch another app off, which did not help on the phone it was seen on. No change to the protocol. |
+| 0.67 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended). 10.11: at the end the page stays readable until the singer leaves, and the documents are deleted and the memory written then, as guiDesign D-37 and both apps have it. |
 
 ---
 
@@ -822,7 +823,7 @@ Connections now occur for registration, requests, delegate commands and repair. 
 
 ### 10.11 Ended, on the singer
 
-On `status` 1 in a verified state, or the 5-minute timeout: show "gathering ended", delete all documents received during the gathering [FR-DATA-01, FR-DATA-06], write the gathering memory from the last verified setlist [FR-DATA-03]. The beacon's `ENDED` flag ends nothing by itself *(v0.62; was a third cause)*: the beacon is not signed (assessment SP-51). The ended gathering's beacon has a new `seq`, so the singer collects the final state from the broadcast as it would any new state; when it has not come after the wait of 7.6 and the beacon carries the flag, the singer connects and reads the State characteristic (9.4) instead of asking for a Transfer, which a leader that has ended refuses with `0x88` (10.10 step 3). The state read is verified like any other. While the beacon carries the flag every repair begins with that read; when the state read does not end the gathering, what the singer was collecting is fetched on the same connection as in 10.4, so that a forged beacon loses it nothing. A singer that is not through its registration and holds a state (refused for a wrong code, say) reads the state in the same way and asks for nothing else. A singer that gets the final state neither way within the leader's 60 s ends by the timeout.
+On `status` 1 in a verified state, or the 5-minute timeout: show "gathering ended" and stop taking anything in; what is on the page stays readable until the singer leaves, and then all documents received during the gathering are deleted [FR-DATA-01, FR-DATA-06] and the gathering memory is written from the last verified setlist [FR-DATA-03] *(v0.67, FRD v0.30; was: deleted and written at once)*. The beacon's `ENDED` flag ends nothing by itself *(v0.62; was a third cause)*: the beacon is not signed (assessment SP-51). The ended gathering's beacon has a new `seq`, so the singer collects the final state from the broadcast as it would any new state; when it has not come after the wait of 7.6 and the beacon carries the flag, the singer connects and reads the State characteristic (9.4) instead of asking for a Transfer, which a leader that has ended refuses with `0x88` (10.10 step 3). The state read is verified like any other. While the beacon carries the flag every repair begins with that read; when the state read does not end the gathering, what the singer was collecting is fetched on the same connection as in 10.4, so that a forged beacon loses it nothing. A singer that is not through its registration and holds a state (refused for a wrong code, say) reads the state in the same way and asks for nothing else. A singer that gets the final state neither way within the leader's 60 s ends by the timeout.
 
 **Leaving voluntarily** [FR-GATH-07] has the same local effect, preceded by a best-effort notice to the leader: after the user confirms, the singer stops listening, cleans up and returns the user to the start at once; in the background it connects, writes Control op 10 (9.8) and disconnects. A connection that fails is retried after 300 ms, for at most 10 s in all *(v0.29; was one attempt within 2 s)*; if the leader answers `0x80` or `0x88`, or 10 s pass, the singer gives up. A leader the notice did not reach goes on counting that singer until the gathering ends *(v0.64; this said "the leader's 10-minute rule (10.9) catches up", a rule that v0.38 dropped)*: its count is an upper bound (10.9). The singer discards its token, `sid`, `xk` and the pinned `pk` afterwards; rejoining later is a fresh registration.
 

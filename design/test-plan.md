@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.33 (draft) |
+| Document version | 0.34 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.29; and, as they stand, `design/architecture.md`, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.30; and, as they stand, `design/architecture.md`, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -45,6 +45,7 @@
 | 0.31 | 2026-12-02 | Depends on FRD v0.29 and architecture v0.44. D-11 run once (`design/test-results/2026-12-02-ios-d11.md`); its criterion (a) no longer asks for the absence of a repair connection, which FR-BLE-19 as amended does not require. |
 | 0.32 | 2026-12-04 | Depends on architecture v0.45 (A-35: a phone with one advertising instance leads in degraded mode). No device test added: a start with no free advertiser needs a phone whose only instance another app holds, which cannot be arranged at will. In the simulation `EndLingerTest` has the leader's side: the failure reaches the caller by its type and the server opened before it is closed. |
 | 0.33 | 2026-12-04 | The header's "Depends on" line names a version for the FRD only, as the architecture's does since its v0.46: the versions it gave for the protocol, the song format, the GUI design and the assessment had not been kept, the architecture's was, by hand, and nothing checks any of them (the owner, 2026-12-04). No test changes. |
+| 0.34 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): S-10's criterion, the lyrics stay readable after the end until the singer leaves. |
 
 ---
 
@@ -151,7 +152,7 @@ The simulated transport of ble-protocol section 15.3 runs a leader and many sing
 | S-07 | Requests and delegates | 10 singers send requests, a delegate is appointed with a helper code, accepts and pushes | Requests reach the leader within 5 s simulated (FR-REQ-03); more than 3 pending gets `0x82` (FR-REQ-06); helper code expires after 120 s and locks after 3 wrong tries |
 | S-08 | Loss of contact | Singers silent for 15 s, 2 min, 6 min | Lost after 10 s, rejoin on return, ended after 5 min (FR-GATH-10, FR-GATH-11) |
 | S-09 | Leader restart | Leader process killed, restarted after 3 min and after 11 min | Resume offered and works within the 10-minute window, with the same `gid`, tokens and delegates (FR-GATH-13); not offered after it; record gone after the sweep (FR-DATA-08) |
-| S-10 | End and leave | Singer leaves with op 10; leader ends | Count drops at once (FR-GATH-07); after end, singers hold no lyrics and have a memory (FR-DATA-01) |
+| S-10 | End and leave | Singer leaves with op 10; leader ends | Count drops at once (FR-GATH-07); after the end the lyrics stay readable; once a singer leaves it holds no lyrics and has a memory (FR-DATA-01, FRD v0.30) |
 
 The short CI set runs S-01, S-02, S-07, S-08 and S-10 with 25 singers. The full set runs everything before a release.
 

@@ -4,8 +4,8 @@
 |---|---|
 | Document | Functional Requirements Document (FRD) |
 | Project | Zangbundel – campfire songbook app |
-| Version | 0.29 (draft) |
-| Date | 2026-12-02 |
+| Version | 0.30 (draft) |
+| Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
 
@@ -39,6 +39,7 @@
 | 0.27 | 2026-12-01 | The owner's decision of 2026-12-01 (architecture A-34): the iOS app only sings; an iPhone does not lead until iOS lets an app broadcast as Android does, and the iOS app has no libraries or anything else a singer does not need. 1.2 and 2.4 say so; **FR-BLE-08 amended**: an Android device in either role, an iOS device as a singer; **FR-GEN-01 amended** to match (every Android installation is leader or singer); 2.2 likewise; 2.4 says which requirements hold on iOS. No requirement added or withdrawn. The other texts proposed for iOS on 2026-11-29 (`design/proposals/2026-11-29-ios-specification.md` section 4: the Bluetooth question, the screen kept on, receiving the broadcast, a constraint) are not in this version and still wait for the owner. |
 | 0.28 | 2026-12-02 | Three requirements for the iOS singer, proposed on 2026-11-29 (`design/proposals/2026-11-29-ios-specification.md` section 4) and held until the radio probe and the owner's decision that the iOS app only sings; taken up by the owner on 2026-12-02: **FR-GEN-10** (the Bluetooth permission only, explained first), **FR-GATH-24** (the screen stays on; the singer is told that lyrics stop when the app is left; it catches up on return) and **FR-BLE-19** (an iOS singer receives an Android leader's broadcast). Constraint 14 added. Three differences from the proposed texts. FR-GATH-24 says "tell, before a gathering is joined", not "tell once": telling once would have the app remember that it did, and the iOS app keeps nothing but the singer's name; and it says that FR-DISP-07's switch is not offered on iOS. FR-GEN-10 says "first searches for a gathering" where the proposal had "first joins or starts", since the iOS app starts none and iOS asks at the search; and it rules out the in-app scanner of FR-GATH-23 on iOS. FR-BLE-19's open pass criterion is replaced by what was measured and where it is to be confirmed. Not taken over from the proposal: the requirement for an iPhone that leads, which the decision of 2026-12-01 removed. Section 20 is recomputed from the requirements: it gains the three, and it had missed FR-GEN-09, FR-BLE-18, FR-LANG-08, FR-LIB-08, 09 and 18 and FR-SING-05, and still showed the requests and the delegate requirements in phase 1, which v0.18 moved to phase 2. |
 | 0.29 | 2026-12-02 | **FR-BLE-19 amended** (the owner, after device test D-11): the words "without connecting for each song" are dropped. In the test an iPhone made a short repair connection for each song after the first, as an Android singer on the legacy carrier does (ble-protocol 7.6); the requirement is that an iOS singer receives the broadcast as an Android singer does. |
+| 0.30 | 2026-12-04 | **FR-DATA-01 amended** (the owner: "lyrics stay readable until leave"): what a gathering sent is deleted when the singer leaves; after the leader ends the gathering, or it is treated as ended, the lyrics on the screen may stay readable until then. FR-DATA-06 follows for a singer's device. guiDesign D-37 and the Android app already did this; the iPhone does since 2026-12-04 (`design/test-results/2026-12-04-ios-phone-run.md`). The privacy policy says so in the same change. |
 | 0.10 | 2026-10-20 | Q8 closed: no UI languages beyond Dutch and English for now, no right-to-left support; Dutch is primary and English the fallback (`design/guiDesign.md` D-76, D-80). FR-LEAD-40 names the helper code *assistentcode* (guiDesign Q15). No requirement changed in substance. |
 
 ---
@@ -505,7 +506,7 @@ On iOS there is no way to install an app without internet; FR-DIST-01, 03 and 04
 
 ## 13. Data retention and the gathering memory
 
-**FR-DATA-01** (MUST, P1) — Song content received over BLE during a gathering MUST be stored only for the duration of that gathering and MUST be deleted from the singer device when the singer leaves, when the leader ends the gathering, or when the gathering is treated as ended (FR-GATH-11).
+**FR-DATA-01** (MUST, P1) — Song content received over BLE during a gathering MUST be stored only for the duration of that gathering and MUST be deleted from the singer device when the singer leaves it. After the leader ends the gathering, or after it is treated as ended (FR-GATH-11), the lyrics already on the screen MAY stay readable until the singer leaves; nothing more is received, and everything is deleted then. *(Amended in v0.30, the owner, 2026-12-04: "lyrics stay readable until leave", as guiDesign D-37 already had it and both apps do; was: deleted when the singer leaves, when the leader ends the gathering, or when the gathering is treated as ended.)*
 
 **FR-DATA-02** (MUST, P1) — Songs that are part of a library the user imported themselves are not affected by FR-DATA-01 and remain on the device.
 
@@ -515,7 +516,7 @@ On iOS there is no way to install an app without internet; FR-DIST-01, 03 and 04
 
 **FR-DATA-05** (SHOULD, P1) — From a gathering memory the user SHOULD be able to open a song if it is in a local library, and SHOULD be able to export the list of titles as plain text (e.g. to share a "what we sang" list).
 
-**FR-DATA-06** (MUST, P1) — Requests, setlists of the gathering and connection data MUST be discarded when the gathering ends, except for the song titles kept in the gathering memory. Prepared setlists (FR-LEAD-02) are kept.
+**FR-DATA-06** (MUST, P1) — Requests, setlists of the gathering and connection data MUST be discarded when the gathering ends, on a singer's device when the singer leaves it (FR-DATA-01), except for the song titles kept in the gathering memory. *(Amended in v0.30 with FR-DATA-01: the clause on a singer's device.)* Prepared setlists (FR-LEAD-02) are kept.
 
 **FR-DATA-07** (MUST, P1) — Data stored on the device (libraries, settings, gathering memories) MUST be removable by the user from within the app ("remove all data").
 

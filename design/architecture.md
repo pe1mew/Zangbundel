@@ -4,11 +4,11 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.50 (draft) |
+| Document version | 0.51 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
-| Depends on | `design/functional-requirements.md` v0.29; and, as they stand, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
+| Depends on | `design/functional-requirements.md` v0.30; and, as they stand, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
 |---|---|---|
@@ -62,6 +62,7 @@
 | 0.48 | 2026-12-04 | A-33 extended, the owner's answer to point 2 of the iOS look proposal: the iOS app's shared assets (icon, launch screen, backdrop, palette, fingerprint words) are generated from the Android and design files by `scripts/ios-assets.py`, as its texts are, with the icon's PNG committed beside its SVG. A-33's text on the strings is unchanged. |
 | 0.49 | 2026-12-04 | A-33's note on the shared assets: the iOS icon and launch artwork are rendered from the Android launcher icon, at the owner's word, no longer from the master SVG. No decision changes. |
 | 0.50 | 2026-12-04 | A-36: on an iPhone the lyric page's theme and text size are kept beside the name (FR-DISP-05), narrowing A-34's "nothing but the singer's name". |
+| 0.51 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): section 6's row for a running gathering says the received documents go when the singer leaves, the page staying readable after an end until then. No decision changes. |
 
 ---
 
@@ -126,7 +127,7 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 **A-11 — Libraries arrive as release archives or snapshots; no git client.** *Decided 2026-10-22 (owner).* The app imports a library from a release archive (`.zbl`) found through the library's `releases.json`, from a file the user picks (`.zbl` or a snapshot `.zip`, FR-LIB-16), or from a URL to either. It does not clone git repositories. FR-LIB-17 is met by the archive manifest's `revision` and `source`; FR-LIB-10 and FR-LIB-11 allow an "equivalent download of a chosen branch or tag" (song-format section 12.1). *Why:* a git client (JGit) is large, brings its own parsers of hostile input, and gives nothing an archive does not for a user who wants the latest release; maintainers who want instant updates cut a release, which the library repository's workflow already does. Answers song-format Q13.
 
-**A-12 — Storage: one database, canonical files, and a separate ephemeral gathering store.** *Decided 2026-10-22 (owner).* Section 6 has the full model. In short: a Room (SQLite) database holds the library index, song metadata and an FTS4 search table, setlists, gathering memories, per-song usage (guiDesign D-52) and the opt-in statistics (D-60). Canonical song files of an installed library revision sit in app-private files; an import or update is written to a staging directory and swapped in one database transaction (FR-LIB-15). Everything that belongs to a running gathering (received documents and songs, the singer table, tokens, keys, requests, resume data) lives only in memory and in `noBackupFilesDir/gathering/`, and is deleted at the end of the gathering and, as a backstop, at every app start once the resume window has passed (FR-DATA-01, FR-DATA-06, FR-DATA-08). Settings are a DataStore preferences file.
+**A-12 — Storage: one database, canonical files, and a separate ephemeral gathering store.** *Decided 2026-10-22 (owner).* Section 6 has the full model. In short: a Room (SQLite) database holds the library index, song metadata and an FTS4 search table, setlists, gathering memories, per-song usage (guiDesign D-52) and the opt-in statistics (D-60). Canonical song files of an installed library revision sit in app-private files; an import or update is written to a staging directory and swapped in one database transaction (FR-LIB-15). Everything that belongs to a running gathering (received documents and songs, the singer table, tokens, keys, requests, resume data) lives only in memory and in `noBackupFilesDir/gathering/`, and is deleted at the end of the gathering (on a singer's phone when the singer leaves, the page staying readable after an end until then; FRD v0.30) and, as a backstop, at every app start once the resume window has passed (FR-DATA-01, FR-DATA-06, FR-DATA-08). Settings are a DataStore preferences file.
 
 **A-13 — No backup and no device transfer of app data.** *Decided 2026-10-22 (owner).* `android:allowBackup="false"`, `android:fullBackupContent="false"` and data-extraction rules that exclude every domain from cloud backup and device-to-device transfer. *Why:* NFR-PRIV-02 allows either exclusion or no backup; excluding selectively is easy to get wrong when a file is added later. The cost is that a new phone re-imports its libraries, which takes a minute and needs no account. Closes assessment SP-05 at the configuration level.
 
@@ -375,7 +376,7 @@ The leader persists a resume record in `noBackupFilesDir/gathering/resume.cbor` 
 | Opt-in statistics records | Room, table `campfire_statistics` | *Wissen* or "remove all data" (FR-DATA-09; guiDesign D-60, D-62) | never |
 | Settings: display name, theme, text size, language, keep-screen-on, vibration | DataStore `settings.preferences_pb` | "remove all data" (FR-DATA-07) | never |
 | Per-device radio figures (`max_conn`, advertising sets that worked) | DataStore | "remove all data" | never |
-| Running gathering: received documents and songs, setlist copy, requests, singer table, tokens, keys | memory, plus `noBackupFilesDir/gathering/` | end of gathering, leave, timeout, or the startup sweep (FR-DATA-01, FR-DATA-06, FR-DATA-08) | never |
+| Running gathering: received documents and songs, setlist copy, requests, singer table, tokens, keys | memory, plus `noBackupFilesDir/gathering/` | leave (after an end or a timeout the page stays readable until the singer leaves, FRD v0.30), or the startup sweep (FR-DATA-01, FR-DATA-06, FR-DATA-08) | never |
 | Leader resume record (AES-GCM, Keystore key) | `noBackupFilesDir/gathering/resume.cbor` | end of gathering or the resume window (5.4) | never |
 | APK copy for sharing, exports for the share sheet | `cacheDir/share/` | deleted when the share sheet returns and at every start | never |
 

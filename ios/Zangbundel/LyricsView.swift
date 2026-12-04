@@ -27,6 +27,10 @@ struct LyricsView: View {
     @State private var proxy: ScrollViewProxy?
     /// The row the page was last sent to, until the singer scrolls by hand: where it stays when songs are placed above.
     @State private var anchor: String?
+    /// Set once the page has been opened at the current song, so that showing the page again does not move it.
+    @State private var opened = false
+    /// The row at the top when the page last had its size: what a rotation keeps in view (FR-DISP-04, D-42).
+    @State private var kept: String?
     /// D-81: the reception view, opened by a long press on the strip and closed by a tap; never by itself.
     @State private var reception = false
     /// The song whose title row is lit for a second after a push (D-43).
@@ -122,7 +126,10 @@ struct LyricsView: View {
         .sheet(item: Binding(get: { info.map(InfoItem.init) }, set: { info = $0?.song })) { SongInfoView(song: $0.song) }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            if !session.song.isEmpty { go(to: Row.title(session.song), animated: false) }
+            if !opened, !session.song.isEmpty { opened = true; go(to: Row.title(session.song), animated: false) }
+            #if DEBUG
+            print("singer: lyric page shown, \(opened ? "opened before" : "first time")")
+            #endif
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
@@ -252,6 +259,15 @@ struct LyricsView: View {
             .coordinateSpace(name: "page")
             .scrollPosition(id: $top, anchor: .top)
             .onAppear { proxy = reader }
+            // FR-DISP-04, D-42: on a rotation the line that was at the top stays at the top.
+            .onChange(of: top) { _, now in if now != nil { kept = now } }
+            .onChange(of: space.size) { _, size in
+                #if DEBUG
+                print("singer: page size \(Int(size.width))x\(Int(size.height)), top kept \(kept == nil ? "none" : "a row")")
+                #endif
+                guard let line = kept else { return }
+                DispatchQueue.main.async { reader.scrollTo(line, anchor: .top); top = line }
+            }
             // D-47: a song placed above the one at the top does not move the page.
             .onChange(of: session.songs.count) { _, _ in if let anchor { go(to: anchor, animated: false) } }
             // FR-SING-13: a sideways swipe jumps to the next verse or chorus (to the left) or the previous one.
@@ -277,7 +293,7 @@ struct LyricsView: View {
                 Spacer(minLength: 0)
                 // D-29 (v0.21): about a centimetre showing how much of the current song is in, while it is coming in.
                 // Decided by the song itself, as on Android: white until a block is in, gone as soon as the lyrics are.
-                if current && song.items == nil && !song.libraryOnly { Blocks(blocks: session.collecting ?? "", emptyAsPending: true).frame(width: 63, height: 8) }
+                if current && song.items == nil && !song.libraryOnly && session.status != "ended" { Blocks(blocks: session.collecting ?? "", emptyAsPending: true).frame(width: 63, height: 8) }
             }
             .padding(16)
             .animation(.easeOut(duration: 0.2), value: cue)

@@ -4,7 +4,7 @@
 |---|---|
 | Document | Assessment of the design against the project's security and privacy principles |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.50 |
+| Document version | 0.51 |
 | Date | 2026-12-02 |
 | Author | Remko Welling |
 | Status | Assessment of the design as of FRD v0.5, BLE protocol v0.5, song format v0.2, docs/RUNBOOK.md; the changes it led to are in FRD v0.6 and BLE v0.6. v0.3 assesses the opt-in campfire statistics (`design/guiDesign.md` D-60) against FRD v0.8; decided export only without a server, so no requirement or policy changed. v0.4 assesses `design/architecture.md` v0.2 against FRD v0.11 and BLE v0.13: SP-05, SP-08, SP-09 and SP-15 checked against concrete choices, new findings SP-17 to SP-22. All resolved the same day; SP-21's policy wording was approved by the owner and published with effective date 22 October 2026 |
@@ -61,6 +61,7 @@
 | 0.48 | 2026-12-02 | SP-51: the iOS list follows the rule of the Android list, from one shared function; the singer's case has a proposal (`design/proposals/2026-12-02-ended-by-signed-state.md`) and stays open. |
 | 0.49 | 2026-12-02 | SP-51 resolved for the singer in a gathering: the owner approved option (b), built the same day (ble-protocol v0.62 10.11). What a forged beacon still does is written down and accepted. |
 | 0.50 | 2026-12-04 | SP-52: the iPhone keeps the lyric page's theme and text size beside the name (architecture A-36); Low, accepted as built. |
+| 0.51 | 2026-12-04 | FR-DATA-01 amended (FRD v0.30, the owner): what a gathering sent is deleted when the singer leaves; after an end the lyrics stay readable until then, as the Android app did and the privacy policy now says. Nothing personal is kept longer: the lyrics carry nothing personal, and they stay only on the screen of a singer who has not left. |
 
 ---
 
@@ -110,7 +111,7 @@ Assessed: FRD v0.5, BLE protocol v0.5, song format v0.2, `docs/RUNBOOK.md` (Goog
 | No developer-side data at all | FR-NET-03, NFR-PRIV-01: no analytics, crash reporting, accounts or servers. The only network peers are libraries the user chose. |
 | Personal data on the air is end-to-end encrypted | FR-BLE-17, BLE section 8.4: display name, request text and tokens sealed to the leader; delegate queue sealed to the delegate; broadcast carries nothing personal. |
 | Pseudonymous, per-gathering identifiers | BLE section 5: `sid`, `tok`, `xk`, `rid` are new every gathering; the OS randomises Bluetooth addresses. |
-| Data deleted when the gathering ends | FR-DATA-01, 06; BLE 10.10, 10.11. |
+| Data deleted when the singer leaves the gathering; after an end the lyrics stay readable until then (FRD v0.30) | FR-DATA-01, 06; BLE 10.10, 10.11. |
 | Authenticity without pairing or accounts | Ed25519 key per gathering, gathering ID as key fingerprint, signed state, hash-bound documents (BLE 5, 9.4, 13). |
 | Untrusted input is bounded | Song files ≤ 64 KiB with line and field limits (song format 5.5, 11); archives with size, ratio, entry and path rules (song format 12.2, 12.8, 12.9); CBOR with required-key checks. |
 | Least privilege on Android | RUNBOOK Step 5: no camera, no install-packages, no location use; `neverForLocation` on scanning. |
