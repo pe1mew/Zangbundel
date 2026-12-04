@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **Proposed, for the owner: the iOS singer with the app's own look** (`design/proposals/2026-12-04-ios-singer-look.md`, 2026-12-04, asked by the owner). The iOS app was built with stock SwiftUI to prove the radio and the protocol; it has no app icon and none of the backdrop, palette or lyric page of the GUI design, and it does not yet meet several singer requirements that hold on iOS (FR-SING-02 to 05, FR-SING-11, 13 to 15, FR-DISP-01, 03, 05, FR-GATH-10). Four stages, the first the identity; four open points. Nothing built.
+
 ## [0.5.7] - 2026-12-04
 
 Prepared for Google Play (versionCode 2026120401), for the internal and closed-testing tracks, before the acceptance of 2026-12-14. One change a leader can notice: when a campfire cannot start because the phone's Bluetooth advertising is taken, the app says so in plain words and what can be done, in a dialog (issue 11; architecture A-35, GUI design D-24 and D-67). Since 0.5.6 also the leader's debug log without another campfire's name. Document versions since 0.5.6: BLE protocol v0.63 to v0.66, architecture v0.45 to v0.47, test plan v0.32 and v0.33, GUI design v0.75 to v0.77, song format v0.40 to v0.43. Release checks: `design/test-results/2026-12-04-release-checks-0.5.7.md`. The iOS app is not part of a release.
