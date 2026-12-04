@@ -5,7 +5,7 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.63 (draft) |
+| Document version | 0.64 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -76,6 +76,7 @@
 | 0.61 | 2026-12-02 | 15.1: a leader's advertising sets and GATT server are opened again when Bluetooth comes back on, as the scan has been since v0.54. Found on a Samsung S9, where a leader stayed silent after Bluetooth off and on while its app showed the campfire as running (`design/test-results/2026-12-02-phones-no-text-beacon.md`). As built in the Android app. |
 | 0.62 | 2026-12-02 | 10.11: a singer no longer ends a gathering on the beacon's `ENDED` flag; it ends on a verified state with `status` 1 or on the 5-minute timeout, and a singer that sees the flag and has not received the final state reads the State characteristic. Approved by the owner (`design/proposals/2026-12-02-ended-by-signed-state.md`; assessment SP-51). The singer's state diagram and the threat table of 13 follow. The leader does not change: the read of State is what a leader of 0.5.5 already serves, as read in `LeaderGattService.onRead`. |
 | 0.63 | 2026-12-04 | 7.8: the beacon itself needs one advertising instance; a leader that finds none free cannot start and tells the user why (architecture A-35, issue 11). No change on the air. |
+| 0.64 | 2026-12-04 | Four places still spoke of a leader's rule that removes a silent singer after 10 minutes, which v0.38 dropped (10.9): 10.11, the row for FR-GATH-12 in 16, and open questions Q7 and Q9. They now say what 10.9 says: a singer whose leave notice does not arrive stays counted until the gathering ends. Q7 also notes that the leave is retried since v0.29. No change to the protocol. |
 
 ---
 
@@ -821,7 +822,7 @@ Connections now occur for registration, requests, delegate commands and repair. 
 
 On `status` 1 in a verified state, or the 5-minute timeout: show "gathering ended", delete all documents received during the gathering [FR-DATA-01, FR-DATA-06], write the gathering memory from the last verified setlist [FR-DATA-03]. The beacon's `ENDED` flag ends nothing by itself *(v0.62; was a third cause)*: the beacon is not signed (assessment SP-51). The ended gathering's beacon has a new `seq`, so the singer collects the final state from the broadcast as it would any new state; when it has not come after the wait of 7.6 and the beacon carries the flag, the singer connects and reads the State characteristic (9.4) instead of asking for a Transfer, which a leader that has ended refuses with `0x88` (10.10 step 3). The state read is verified like any other. While the beacon carries the flag every repair begins with that read; when the state read does not end the gathering, what the singer was collecting is fetched on the same connection as in 10.4, so that a forged beacon loses it nothing. A singer that is not through its registration and holds a state (refused for a wrong code, say) reads the state in the same way and asks for nothing else. A singer that gets the final state neither way within the leader's 60 s ends by the timeout.
 
-**Leaving voluntarily** [FR-GATH-07] has the same local effect, preceded by a best-effort notice to the leader: after the user confirms, the singer stops listening, cleans up and returns the user to the start at once; in the background it connects, writes Control op 10 (9.8) and disconnects. A connection that fails is retried after 300 ms, for at most 10 s in all *(v0.29; was one attempt within 2 s)*; if the leader answers `0x80` or `0x88`, or 10 s pass, the singer gives up and the leader's 10-minute rule (10.9) catches up. The singer discards its token, `sid`, `xk` and the pinned `pk` afterwards; rejoining later is a fresh registration.
+**Leaving voluntarily** [FR-GATH-07] has the same local effect, preceded by a best-effort notice to the leader: after the user confirms, the singer stops listening, cleans up and returns the user to the start at once; in the background it connects, writes Control op 10 (9.8) and disconnects. A connection that fails is retried after 300 ms, for at most 10 s in all *(v0.29; was one attempt within 2 s)*; if the leader answers `0x80` or `0x88`, or 10 s pass, the singer gives up. A leader the notice did not reach goes on counting that singer until the gathering ends *(v0.64; this said "the leader's 10-minute rule (10.9) catches up", a rule that v0.38 dropped)*: its count is an upper bound (10.9). The singer discards its token, `sid`, `xk` and the pinned `pk` afterwards; rejoining later is a fresh registration.
 
 ### 10.12 Delegates
 
@@ -976,7 +977,7 @@ The protocol layer is implemented against four primitives: *advertise(setId, byt
 | FR-GATH-07 | Leave: Control op 10 (9.8), best-effort notice then local clean-up (10.11) |
 | FR-GATH-08, 09 | End procedure (10.10), `ENDED` flag |
 | FR-GATH-10, 11 | Timers (6.4), reconnection (10.9) |
-| FR-GATH-12 | `singers` in Info/State, explicit leave (9.8 op 10) and inactivity rule (10.9) |
+| FR-GATH-12 | `singers` in Info/State, explicit leave (9.8 op 10); no removal for silence since v0.38, the count is an upper bound (10.9) |
 | FR-GATH-13 | Persisted key and resume (10.1, 10.9) |
 | FR-GATH-15 | Foreground service (15.1), iOS limits (15.2) |
 | FR-GATH-16, 17 | Pre-start scan and scanning while leading (10.1) |
@@ -1026,9 +1027,9 @@ The protocol layer is implemented against four primitives: *advertise(setId, byt
 | Q4 | *Deferred 2026-10-28 to a later protocol version:* Use a 6-byte `gid` (2^48 forgery work) and move `pos` to a broadcast tick document, or keep 5 bytes + `pos` in the beacon? | Beacon layout, security margin |
 | Q5 | *Resolved 2026-10-22:* CBOR stays; the app encodes and decodes it with its own bounded codec for the subset section 9 uses (`design/architecture.md` A-08). | Resolved |
 | Q6 | *Deferred 2026-10-28 to a later protocol version:* Should the leader's display name travel in Info so the gathering memory can record it (FR-DATA-03)? | Info payload, privacy |
-| Q7 | *Resolved in v0.11:* yes. Control op 10 (9.8) is the explicit leave, one best-effort attempt when the singer leaves (10.11); the inactivity rule of 10.9 stays for singers that vanish without it. | Resolved |
+| Q7 | *Resolved in v0.11:* yes. Control op 10 (9.8) is the explicit leave, one best-effort attempt when the singer leaves (10.11); the inactivity rule of 10.9 stays for singers that vanish without it. *(Since then: v0.29 made the one attempt a notice retried for 10 s, and v0.38 dropped the inactivity rule; such singers stay counted, 10.9.)* | Resolved |
 | Q8 | *Deferred 2026-10-28 to a later protocol version:* A shared static DEFLATE dictionary of common Dutch/English lyric words could cut song frames by 20–30 %. Worth the versioning cost? | 7.3 |
-| Q9 | Resume window (10 min) and inactivity rule (10 min) are guesses; confirm with field use. | 10.9 |
+| Q9 | Resume window (10 min) is a guess; confirm with field use. *(v0.64: the inactivity rule named here was dropped in v0.38.)* | 10.9 |
 | Q10 | *Deferred 2026-10-28 to phase 2, where delegates are (FRD v0.18):* Is the delegate upload (Control op 8) worth implementing in 1.0? | 9.8, FR-LEAD-42 |
 | Q11 | Pre-start scan: is 5 s enough, and should a faint gathering (low RSSI) far away block a start? | 10.1, FR-GATH-16 |
 | Q12 | *Answered by v0.32, closed 2026-10-28:* songs ahead (FR-BLE-18) broadcast every setlist song as document 9 from the start of the gathering, not only the next one. | 7.3, 7.4 |

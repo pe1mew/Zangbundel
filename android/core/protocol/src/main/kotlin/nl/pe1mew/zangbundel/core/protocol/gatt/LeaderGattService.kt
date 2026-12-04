@@ -83,7 +83,7 @@ class LeaderGattService(
     private val clients = HashMap<Transport.ClientHandle, Client>()
     private var busy = false
 
-    /** Registered singers (FR-GATH-12): the singer table, less those that left or fell silent (10.9). */
+    /** Registered singers (FR-GATH-12): the singer table, less those that left (10.9; none is removed for falling silent). */
     val singerCount: Int get() = lock.withLock { singers.size }
 
     /** Transfers served since start, for diagnostics. */
