@@ -4,11 +4,11 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.45 (draft) |
+| Document version | 0.46 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
-| Depends on | `design/functional-requirements.md` v0.29, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.4, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
+| Depends on | `design/functional-requirements.md` v0.29; and, as they stand, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
 |---|---|---|
@@ -57,6 +57,7 @@
 | 0.43 | 2026-12-02 | Depends on FRD v0.28 (three requirements for the iOS singer); no decision changes. |
 | 0.44 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended); no decision changes. |
 | 0.45 | 2026-12-04 | A-35 added, the owner's decision on issue 11: a phone with one advertising instance leads, in degraded mode. It supersedes the clause of A-01 that such a phone can join but not lead. A-32's five bullets and its reason, which had come to stand after A-34, are back under A-32; none of their text changed. |
+| 0.46 | 2026-12-04 | Section 7, the protocol implementation map, brought up to date against BLE protocol v0.64: it still said singers accept both beacon encodings, named DEFLATE alone under 7.3, said the set count is remembered per device, that `core/protocol` asks `LibraryRepository` for a local song and that `platform/ble` enforces the slots, none of which the code does, and had no row for the erasure code, the list rule, the restart after Bluetooth, the singer's and the leader's procedures, Transfer, or iOS. The module tree of section 4 follows for `core/protocol` and `platform/apple`. No decision changes. The header's "Depends on" line names a version for the FRD only: the versions it gave for the other documents (BLE protocol v0.13, song format v0.21, GUI design v0.12, assessment v0.4) had not been kept and nothing checks them (the owner, 2026-12-04). |
 
 ---
 
@@ -281,8 +282,9 @@ android/
 │   ├── model/        Kotlin MP   ids, song references, setlist entries, gathering and role states
 │   ├── songformat/   Kotlin MP   parser, canonical form, hash, line list, library file, report codes,
 │   │                             setlists, archive and snapshot reader with bounds (song-format 4–13)
-│   ├── protocol/     Kotlin MP   CBOR codec, documents 1–8, frames, fragmentation and reassembly,
-│   │                             DEFLATE bound, carousel scheduler, leader and singer state machines,
+│   ├── protocol/     Kotlin MP   beacon, list rule, join link and fingerprint; CBOR codec, documents 1–9,
+│   │                             frames, erasure code and reassembly, DEFLATE bound, carousel scheduler,
+│   │                             GATT service and client, leader and singer machines and engines,
 │   │                             sealed-payload framing, Transport and Crypto interfaces (ble-protocol)
 │   ├── testing/      Kotlin/JVM  simulated transport, fake clock, conformance corpus runner (test only)
 │   └── framework/    Kotlin MP   Apple targets only: packages the three modules above as
@@ -294,14 +296,14 @@ android/
 │   ├── storage/      Android     Room database and DAOs, canonical file store, staging and swap,
 │   │                             ephemeral gathering store, DataStore settings, startup sweep
 │   ├── net/          Android     HTTPS fetch, release index, conditional GET, download caps, WorkManager job
-│   └── apple/        Kotlin MP   Apple targets only: Transport over CoreBluetooth, Crypto over libsodium
-│                                 (A-30, A-31); not in the Android app
+│   └── apple/        Kotlin MP   Apple targets only: the singer's half of Transport over CoreBluetooth
+│                                 (A-34), Crypto over libsodium (A-30, A-31); not in the Android app
 └── app/              Android     Application and AppContainer, MainActivity, Compose screens and navigation,
                                   ViewModels, GatheringService, QR rendering, share sheet, resources and locales
 ios/
 ├── Zangbundel.xcodeproj                 ← one target; a build phase has Gradle build the framework (A-29)
 ├── Config.xcconfig                      ← shared build settings; includes the git-ignored Local.xcconfig
-└── Zangbundel/       Swift       the SwiftUI app; so far a shell that runs the conformance corpus
+└── Zangbundel/       Swift       the SwiftUI app: the singer's screens, the radio probe, the conformance corpus
 ```
 
 Dependency rules, enforced by the module graph:
@@ -381,21 +383,33 @@ The import pipeline follows song-format 12.7 step by step, inside `core/songform
 
 ## 7. Protocol implementation map
 
+Where each part of `design/ble-protocol.md` is built. Brought up to date against protocol v0.64 on 2026-12-04 (v0.46); section numbers are the protocol's. The budgets of the protocol's sections 7.7 and 12 have no row: they are figures, not code. A row names where the code is, not what the protocol says: for that, read the protocol.
+
 | Protocol part | Module | Notes |
 |---|---|---|
-| Beacon encodings A and B, flags (6.1) | `core/protocol` (bytes), `platform/ble` (AD structures) | Singers accept both encodings. |
-| Legacy and extended frames, fragmentation, reassembly (6.2, 7.2) | `core/protocol` | Bitmap per (`doc`, `dv`), at most two versions per document. |
-| Carousel scheduler, bursts, pass time `pt` (7.4) | `core/protocol` | Pure function of the documents and the set count; tested in simulation. |
-| Advertising sets: opening, counting `n`, replacing data (7.1) | `platform/ble` | Count found by opening sets until the stack refuses; remembered per device. |
-| Repair timers and backoff (7.6, 10.4) | `core/protocol` | Clock injected. |
-| GATT service and characteristics (8.1) | `platform/ble` (server and client), `core/protocol` (payloads) | UUIDs in one constants file. |
-| Slots and `max_conn` (10.8) | `core/protocol` (policy), `platform/ble` (enforcement) | |
-| CBOR payloads (9) | `core/protocol` codec (A-08) | Required-key checks per document type. |
-| Signing, sealing, hashes (5, 8.4, 9.4) | `core/protocol` through `Crypto` (A-09) | `gid` binding checked on every sealed plaintext. |
-| DEFLATE (7.3) | `core/protocol` | Raw DEFLATE through `java.util.zip.Inflater(nowrap = true)` with an output cap equal to the document limit. |
-| Song references and local match (10.3) | `core/protocol` asks `LibraryRepository` | Match by `hash` only. |
-| QR payload and join link (6.5) | `core/protocol` (payload), `app` (intent filters, QR rendering) | Intent filters from `docs/app-links/intent-filters.xml`. |
-| Relays (11), protocol 1.1 | — | Not in 1.0; the frame `RELAY` flag is parsed and honoured by the pre-start scan. |
+| Beacon, encoding A, flags (6.1, 6.2, 6.4) | `core/protocol` `beacon` (bytes), `platform/ble` (AD structures), `platform/apple` (scanning) | Encoding A only is read (protocol v0.57). `BeaconCodec` still holds encoding B (6.3) with its tests and fuzz target; nothing sends or reads it but the iOS radio probe. |
+| The list of gatherings and the leader's note of another one (6.4, 10.1) | `core/protocol` `GatheringList` (the rule), asked by `app` `NearbyList` and by `core/framework` `SingerSession` on iOS; `app` `OtherCampfires` for the leader's note | A beacon is not signed: an "ended" one removes a list entry only after 1 s with no running one between (assessment SP-51). The leader's note has its own, weaker rule with the same second. |
+| Join QR code and link (6.5), fingerprint (6.6) | `core/protocol` `JoinLink`, `Fingerprint`; `app` (intent filters, QR rendering) | Intent filters from `docs/app-links/intent-filters.xml`. |
+| Advertising sets: opening, replacing data (7.1, 15.1) | `platform/ble` `AndroidTransport` | Data sets are opened until the stack refuses. The sets and the server are opened again when Bluetooth comes back (protocol v0.61). No free advertiser for the beacon is its own failure, `Transport.NoFreeAdvertiser` (A-35). |
+| Legacy and extended frames (7.2) | `core/protocol` `frame` | |
+| Compression and the erasure code across a document's frames (7.3) | `core/protocol` `payload` (`Deflate`, with `inflateRaw` per platform, A-27) and `fec` (`ReedSolomon`) | Raw DEFLATE with an output cap equal to the document limit; `java.util.zip.Inflater` on the JVM, zlib on Apple targets. |
+| Carousel scheduler, bursts, pass time `pt` (7.4) | `core/protocol` `carousel` | A pure function of the documents and the set count; tested in simulation. |
+| Reassembly (7.5) | `core/protocol` `frame` `Reassembler` | At most two versions per document; songs ahead (document 9) by their own limits. |
+| Repair: when to ask, backoff, the longer pause (7.6, 10.4) | `core/protocol` `SingerMachine` (the decision), `SingerEngine` (the connection) | Clock injected. |
+| Degraded mode (7.8) | `core/protocol` `LeaderSession`, `SingerMachine` | A leader with no data set clears `BCAST`; the singer then fetches everything over a connection (A-35). |
+| GATT service and characteristics (8.1, 8.2) | `platform/ble` `AndroidGatt` (server and client), `platform/apple` `AppleTransport` (client only), `core/protocol` `gatt` (`LeaderGattService`, `GattClient`) | UUIDs in one constants file. |
+| Sealed payloads, signing, hashes (5, 8.4, 9.4) | `core/protocol` through `Crypto` (A-09); `platform/crypto` on Android, `platform/apple` on iOS (A-31) | `gid` binding checked on every sealed plaintext. |
+| CBOR payloads (9) | `core/protocol` `cbor` and `payload` (A-08) | Required-key checks per document type. |
+| The singer's procedures: register, follow, lose and regain contact, leave, the end (10.2, 10.3, 10.9, 10.11) | `core/protocol` `SingerMachine`, `SingerEngine`; `Admission`, which the apps put in front of the page | The machine is pure; the engine does the radio. `Admission` holds what a singer with a join code receives until the leader accepts the code (FR-GATH-05). A gathering ends on a verified state, not on the beacon's flag (protocol v0.62). |
+| The leader's procedures: start, push, end, resume (10.1, 10.5, 10.9, 10.10) | `core/protocol` `LeaderMachine`, `LeaderSession`, `ResumeRecord`; `platform/storage` keeps the record; `app` `EndTail` | The pre-start scan ignores ended gatherings and relays. |
+| Slots and `max_conn` (10.8) | `core/protocol` `SlotPolicy` (policy) and `LeaderGattService` (accepts or refuses a connection) | `platform/ble` only cancels the connection it is told to. |
+| Song references and local match (10.3) | `core/protocol` `SingerEngine` asks through `hasSong`, which `app` `Gathering` answers from the songbook in `platform/storage` | Match by `hash` only. Not on iOS, which holds no library (A-34). |
+| Transfer and repair over a connection (9.7), error codes (8.3) | `core/protocol` `gatt` (`TransferStream`), `payload` (the requests), `ProtocolError` and `ProtocolConstants` | |
+| Leader position (10.6), protocol version (14) | `core/protocol`: `pos` in the beacon; the major version checked at Join | |
+| Requests (10.7) and delegates (10.12) | — | Phase 2, not built: the leader answers such writes with an error code. |
+| Relays (11), protocol 1.x | — | Not built. The `RELAY` flag is parsed; the lists and the pre-start scan ignore a relay's beacon. |
+| Simulated transport (15.3), the radio check | `core/testing` (`SimulatedTransport`, `FakeClock`); `platform/ble` `AdvertisingProbe` | Test and diagnosis only. |
+| iOS (15.2) | `platform/apple`, `core/framework` | A singer only (A-34): scanning and the GATT client, no advertising, no server. |
 
 ---
 
