@@ -1,0 +1,518 @@
+// SPDX-License-Identifier: Apache-2.0
+import SwiftUI
+import UIKit
+import ZangbundelCore
+
+/// The lyric page of a campfire, as the Android singer's (guiDesign D-27, D-29, D-30, D-31, D-15, D-17, D-20, D-33,
+/// D-36, D-37, D-43; proposal 2026-12-04, stages 2 and 3): every song the leader pushed, in order, as one page with
+/// the songs sung before at its top; edge to edge in black or white, night first. The header strip carries the
+/// campfire's name, its two words and the state; a tap on it, or a long press on the lyrics, shows the toolbar. A tap
+/// on the lyrics moves one line, down on the lower half and up on the upper (FR-SING-11); a sideways swipe jumps to
+/// the next or the previous verse or chorus (FR-SING-13). The round buttons go to the previous or the next song and
+/// open the song list, which ends with *Kampvuur verlaten*. A push turns the page to the new song. The theme and the
+/// size last as long as the app is in memory: the iOS app stores nothing but the name (architecture A-34).
+struct LyricsView: View {
+    @ObservedObject var model: SingerModel
+    @State private var code = ""
+    @State private var toolbar = false
+    @State private var touched = 0
+    @State private var dimmed = false
+    @State private var confirmLeave = false
+    @State private var explainWords = false
+    @State private var list = false
+    @State private var info: SungSong?
+    /// The row at the top of the page, kept through a rotation (FR-DISP-04, D-42).
+    @State private var top: String?
+    /// For scrolling by id: setting [top] alone does not scroll to a row that is not laid out yet.
+    @State private var proxy: ScrollViewProxy?
+    /// The row the page was last sent to, until the singer scrolls by hand: where it stays when songs are placed above.
+    @State private var anchor: String?
+    /// The song whose title row is lit for a second after a push (D-43).
+    @State private var cue: String?
+    private let look = LyricLook.shared
+
+    private var colors: LyricColors { look.night ? .night : .day }
+    private var session: SingerSession { model.session }
+
+    private var statusText: String {
+        switch session.status {
+        case "connecting": return L("singer_connecting")
+        case "connected": return session.cleared ? L("singer_cleared") : L("singer_connected")
+        case "reconnecting": return L("singer_reconnecting")
+        case "wrong_code": return L("ios_status_needs_code")
+        case "refused": return L("ios_status_refused")
+        case "ended": return L("singer_ended")
+        default: return ""
+        }
+    }
+
+    var body: some View {
+        let ended = session.status == "ended"
+        ZStack(alignment: .top) {
+            colors.background.ignoresSafeArea()
+            VStack(spacing: 0) {
+                if ended { endedBanner } else { strip }
+                page
+            }
+            if !session.songs.isEmpty && !ended { overlays }
+            if toolbar && !ended { toolbarView.padding(.top, 28).transition(.opacity) }
+        }
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
+        // iOS's back gesture, a swipe in from the left edge, does what the back button does. Watched alongside the
+        // page's own gestures, so nothing at the edge stops a tap or a scroll.
+        .simultaneousGesture(DragGesture(minimumDistance: 20, coordinateSpace: .global).onEnded { drag in
+            if drag.startLocation.x < 24 && drag.translation.width > 80 && abs(drag.translation.height) < drag.translation.width / 2 { back() }
+        })
+        .preferredColorScheme(look.night ? .dark : .light)
+        .simultaneousGesture(TapGesture().onEnded { touch() })
+        .task(id: touched) {
+            // D-17: the toolbar goes three seconds after the last touch; D-30: the round buttons dim then.
+            try? await Task.sleep(for: .seconds(3))
+            if Task.isCancelled { return }
+            withAnimation { toolbar = false; dimmed = true }
+        }
+        .onChange(of: session.song) { _, song in
+            // D-43: a new song is announced, not interrupted: the page to its start, its bar lit, two short taps.
+            // By the song's hash, so a song with the same title as the one before is announced too.
+            guard !song.isEmpty, session.current >= 0 else { return }
+            go(to: Row.title(song))
+            cue = song
+            let tap = UIImpactFeedbackGenerator(style: .medium)
+            tap.impactOccurred()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { tap.impactOccurred() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if cue == song { cue = nil } }
+        }
+        // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.
+        .alert(L("code_title", session.joined?.name ?? ""), isPresented: Binding(get: { session.status == "wrong_code" }, set: { _ in })) {
+            TextField(L("code_label"), text: $code).keyboardType(.numberPad)
+            Button(L("code_join")) {
+                // An empty field cannot be sent, and the alert is gone by now: leave, as the cancel button does.
+                if SingerSession.companion.cleanCode(text: code).isEmpty { session.leave() } else { session.enterCode(code: code) }
+                code = ""
+            }
+            Button(L("cancel"), role: .cancel) { code = ""; session.leave() }
+        } message: {
+            Text(L("code_wrong"))
+        }
+        .alert(L("singer_leave_title"), isPresented: $confirmLeave) {
+            Button(L("singer_leave"), role: .destructive) { session.leave() }
+            Button(L("singer_stay"), role: .cancel) {}
+        } message: {
+            Text(L("singer_leave_text"))
+        }
+        .alert(L("words_title"), isPresented: $explainWords) {
+            Button(L("words_close"), role: .cancel) {}
+        } message: {
+            Text(L("words_text"))
+        }
+        .sheet(isPresented: $list) { songList }
+        .onChange(of: list) { _, open in
+            #if DEBUG
+            print("singer: song list \(open ? "opened" : "closed"), \(session.songs.count) songs")
+            #endif
+        }
+        .sheet(item: Binding(get: { info.map(InfoItem.init) }, set: { info = $0?.song })) { SongInfoView(song: $0.song) }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            if !session.song.isEmpty { go(to: Row.title(session.song), animated: false) }
+        }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    /// Scrolls the page so that the row [id] is at the top.
+    private func go(to id: String, animated: Bool = true) {
+        top = id
+        anchor = id
+        DispatchQueue.main.async {
+            if animated { withAnimation { proxy?.scrollTo(id, anchor: .top) } } else { proxy?.scrollTo(id, anchor: .top) }
+        }
+    }
+
+    private func touch() {
+        touched += 1
+        if dimmed { withAnimation { dimmed = false } }
+    }
+
+    // MARK: The strip and the end
+
+    /// D-20, D-36: 24 points, the name · the two words · the state, centred (the owner, 2026-12-04); only the name
+    /// gives way when it is narrow.
+    private var strip: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Text(session.joined?.name ?? "").lineLimit(1).truncationMode(.tail).layoutPriority(0)
+            Text(" · ").fixedSize()
+            Text(session.joined.map(fingerprintText) ?? "").underline().fixedSize()
+                .onTapGesture { explainWords = true }
+                .accessibilityAddTraits(.isButton)
+            Text(" · " + statusText).fixedSize()
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(colors.secondary)
+        .padding(.horizontal, 16)
+        .frame(height: 24)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { withAnimation { toolbar.toggle() } }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction { withAnimation { toolbar.toggle() } }
+        .accessibilityAction(named: L("words_title")) { explainWords = true }
+        // Android's back button asks before leaving (D-34); an iPhone has none, so the strip carries one at its left.
+        .overlay(alignment: .leading) {
+            Button { back() } label: {
+                Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(colors.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("sheet_leave"))
+        }
+    }
+
+    /// D-34: back asks before leaving; once ended there is nothing to ask.
+    private func back() {
+        if session.status == "ended" { session.leave() } else { confirmLeave = true }
+    }
+
+    /// D-34 (v0.19), as on Android: once ended, an orange bar with a warning sign; a tap leaves.
+    private var endedBanner: some View {
+        Button { session.leave() } label: {
+            HStack(spacing: 12) {
+                Text("⚠").font(.system(size: 18))
+                Text(L("singer_ended_banner", session.joined?.name ?? "")).font(.system(size: 15, weight: .bold)).lineLimit(2)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Palette.nightBlueDark)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Palette.fireOrange)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: The page
+
+    /// The page's rows in order, for the line taps, the jumps and the round buttons.
+    private var rows: [Row] {
+        var out: [Row] = []
+        for (i, song) in session.songs.enumerated() {
+            out.append(Row(id: Row.title(song.key), song: i, heading: true))
+            for (j, item) in (song.items ?? []).enumerated() {
+                out.append(Row(id: Row.item(song.key, j), song: i, heading: item.kind != "line" && item.kind != "remark" && item.kind != "gap"))
+            }
+        }
+        return out
+    }
+
+    private var page: some View {
+        let size = UIFontMetrics.default.scaledValue(for: lyricSizes[look.size])
+        return GeometryReader { space in
+            ScrollViewReader { reader in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    if session.songs.isEmpty {
+                        Text(session.status == "ended" ? L("summary_title") : L("singer_waiting"))
+                            .foregroundStyle(colors.secondary).padding(16).id(Row.waiting)
+                    }
+                    ForEach(Array(session.songs.enumerated()), id: \.element.key) { i, song in
+                        titleRow(i, song)
+                        if let items = song.items {
+                            ForEach(Array(items.enumerated()), id: \.offset) { j, item in
+                                row(item, size: size).padding(.horizontal, 16).id(Row.item(song.key, j))
+                            }
+                        } else {
+                            Text(song.libraryOnly ? L("singer_library_only", song.library) : L("singer_receiving"))
+                                .foregroundStyle(colors.secondary).padding(16)
+                        }
+                        Spacer().frame(height: 24)
+                    }
+                    // D-29 (v0.24): the page runs on below the last song, so a pushed song can come to the top.
+                    if !session.songs.isEmpty { Spacer().frame(height: space.size.height * 0.85) }
+                }
+                .scrollTargetLayout()
+                .contentShape(Rectangle())
+                // FR-SING-11: a tap moves one line, down on the lower half of the page, up on the upper.
+                .onTapGesture(coordinateSpace: .named("page")) { at in step(down: at.y > space.size.height / 2) }
+                // D-17: a long press anywhere on the lyrics shows the toolbar too, a larger target than the strip.
+                .onLongPressGesture(minimumDuration: 0.5) { withAnimation { toolbar = true }; touch() }
+            }
+            .coordinateSpace(name: "page")
+            .scrollPosition(id: $top, anchor: .top)
+            .onAppear { proxy = reader }
+            // D-47: a song placed above the one at the top does not move the page.
+            .onChange(of: session.songs.count) { _, _ in if let anchor { go(to: anchor, animated: false) } }
+            // FR-SING-13: a sideways swipe jumps to the next verse or chorus (to the left) or the previous one.
+            .simultaneousGesture(DragGesture(minimumDistance: 24).onChanged { _ in anchor = nil }.onEnded { drag in
+                let dx = drag.translation.width, dy = drag.translation.height
+                if abs(dx) > 64 && abs(dx) > 2 * abs(dy) { jump(forward: dx < 0) }
+            })
+            }
+        }
+    }
+
+    /// D-29: a song's title row with its place in the list; the current song carries the orange bar, lit wider for a
+    /// second after a push (D-43).
+    private func titleRow(_ i: Int, _ song: SungSong) -> some View {
+        let current = i == Int(session.current)
+        return VStack(spacing: 0) {
+            if i > 0 { Rectangle().fill(colors.divider).frame(height: 1) }
+            HStack(spacing: 12) {
+                Rectangle().fill(current ? Palette.fireOrange : .clear).frame(width: cue == song.key ? 8 : 4, height: 24)
+                Text("\(i + 1) · \(song.title)").font(.system(size: UIFontMetrics.default.scaledValue(for: 22), weight: .bold))
+                    .foregroundStyle(colors.lyric)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .animation(.easeOut(duration: 0.2), value: cue)
+        }
+        .id(Row.title(song.key))
+    }
+
+    @ViewBuilder private func row(_ item: LyricItem, size: CGFloat) -> some View {
+        switch item.kind {
+        case "line": LyricLine(text: item.text, size: size, color: colors.lyric)
+        case "remark": Text(item.text).font(.system(size: UIFontMetrics.default.scaledValue(for: 16))).italic().foregroundStyle(colors.secondary)
+        case "gap": Spacer().frame(height: 12)
+        default:
+            Text(heading(item)).font(.system(size: UIFontMetrics.default.scaledValue(for: 14))).foregroundStyle(colors.secondary).padding(.top, 20)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// A section's own label, or one made here in the phone's language (song-format 7.1).
+    private func heading(_ item: LyricItem) -> String {
+        if !item.text.isEmpty { return item.text }
+        switch item.kind {
+        case "chorus": return L("song_chorus")
+        case "bridge": return L("song_bridge")
+        default: return item.number > 0 ? L("song_verse_n", Int(item.number)) : L("song_verse")
+        }
+    }
+
+    // MARK: Moving through the page
+
+    /// Where the top of the page is in [rows]; the first row when it is not known.
+    private func topIndex(_ rows: [Row]) -> Int { rows.firstIndex { $0.id == top } ?? 0 }
+
+    /// FR-SING-11: one row down or up; a wrapped line moves as one.
+    private func step(down: Bool) {
+        let rows = rows
+        guard !rows.isEmpty else { return }
+        let at = topIndex(rows)
+        let next = min(max(at + (down ? 1 : -1), 0), rows.count - 1)
+        go(to: rows[next].id)
+    }
+
+    /// FR-SING-13, D-29: the next heading below the top of the page, or the one above it; past the last of a
+    /// song, the next song's title; before the first, the song's title.
+    private func jump(forward: Bool) {
+        let rows = rows
+        guard !rows.isEmpty else { return }
+        let at = topIndex(rows)
+        let target = forward ? rows[(at + 1)...].first { $0.heading } : rows[..<at].last { $0.heading }
+        if let target { go(to: target.id) }
+    }
+
+    /// The song the top of the page is in.
+    private var songInView: Int { rows.first { $0.id == top }?.song ?? 0 }
+
+    // MARK: Round buttons, the chip back to the current song
+
+    private var overlays: some View {
+        let inView = songInView
+        let current = Int(session.current)
+        let keys = session.songs.map(\.key)
+        let atTitle = keys.indices.contains(inView) && top == Row.title(keys[inView])
+        return ZStack(alignment: .bottomTrailing) {
+            Color.clear
+            // D-29, FR-SING-14: away from the current song, the chip that returns to it in one tap.
+            if current >= 0 && inView != current {
+                Button(L("singer_back_to_current")) { go(to: Row.title(keys[current])) }
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Palette.nightBlueDark)
+                    .padding(.horizontal, 20).padding(.vertical, 12)
+                    .background(Palette.fireOrange, in: Capsule())
+                    .frame(maxWidth: .infinity)
+                    .padding(.trailing, 88 - 16)
+                    .padding(.bottom, 24)
+            }
+            // D-30: previous song (or the start of this one), the song list, the next song; dimmed after 3 s.
+            VStack(spacing: 12) {
+                round("chevron.up", L("round_prev"), enabled: inView > 0 || !atTitle) {
+                    go(to: Row.title(keys[atTitle ? inView - 1 : inView]))
+                }
+                round("list.bullet", L("round_list"), enabled: true) { list = true }
+                round("chevron.down", L("round_next"), enabled: inView < session.songs.count - 1) {
+                    go(to: Row.title(keys[inView + 1]))
+                }
+            }
+            .opacity(dimmed ? 0.4 : 1)
+        }
+        .padding(16)
+    }
+
+    private func round(_ icon: String, _ label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button { touch(); action() } label: {
+            Image(systemName: icon).font(.system(size: 22, weight: .semibold))
+                .foregroundStyle((look.night ? Color.white : Color.black).opacity(enabled ? 1 : 0.3))
+                .frame(width: 56, height: 56)
+                .background(look.night ? Color(white: 0x1A / 255.0).opacity(0.8) : Color(white: 0xE6 / 255.0).opacity(0.8), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+
+    /// D-31: the song list, the current song first with the orange bar, then the songs in order, sung ones with a
+    /// check; a tap goes to that song. It ends with *Kampvuur verlaten* (D-34). Dark in both themes, as on Android.
+    private var songList: some View {
+        let current = Int(session.current)
+        let songs = Array(session.songs.enumerated())
+        return NavigationStack {
+            List {
+                if current >= 0, current < songs.count { listRow(current, songs[current].element) }
+                ForEach(songs.filter { $0.offset != current }, id: \.offset) { i, song in listRow(i, song) }
+            }
+            .listStyle(.plain)
+            // Pinned under the list, so it is in view however many songs there are and however far the sheet is pulled
+            // up; on Android it is the list's last row.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    Rectangle().fill(LyricColors.night.divider).frame(height: 1)
+                    Button {
+                        list = false
+                        // The question after the sheet has gone: an alert asked for while it is closing can be lost.
+                        if session.status == "ended" { session.leave() } else {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { confirmLeave = true }
+                        }
+                    } label: {
+                        Text(L("sheet_leave")).font(.body.bold()).foregroundStyle(Palette.fireOrange)
+                            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .background(Color(white: 0x12 / 255.0))
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color(white: 0x12 / 255.0))
+            .navigationTitle(L("round_list"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func listRow(_ i: Int, _ song: SungSong) -> some View {
+        let current = i == Int(session.current)
+        return Button {
+            list = false
+            go(to: Row.title(song.key))
+        } label: {
+            HStack(spacing: 12) {
+                Rectangle().fill(current ? Palette.fireOrange : .clear).frame(width: 4, height: 24)
+                Text(song.title).font(.system(size: 18, weight: current ? .bold : .regular)).lineLimit(1)
+                Spacer(minLength: 0)
+                if !current { Text("✓").foregroundStyle(LyricColors.night.secondary) }
+            }
+            .foregroundStyle(Color.white)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color(white: 0x12 / 255.0))
+    }
+
+    // MARK: The toolbar
+
+    /// D-17: dark in both themes; the theme, smaller and larger, and the song info of the song in view. Fit to width,
+    /// brightness, keep-screen-on and follow-the-leader are not built on iOS.
+    private var toolbarView: some View {
+        let inView = session.songs.indices.contains(songInView) ? session.songs[songInView] : nil
+        return HStack(spacing: 4) {
+            toolButton(look.night ? L("toolbar_day") : L("toolbar_night")) {
+                #if DEBUG
+                print("singer: theme button tapped")
+                #endif
+                look.night.toggle(); touch()
+            }
+            toolButton(L("toolbar_smaller"), enabled: look.size > 0) { look.size -= 1; touch() }
+            toolButton(L("toolbar_larger"), enabled: look.size < lyricSizes.count - 1) { look.size += 1; touch() }
+            toolButton(L("toolbar_info"), enabled: inView?.info != nil) { withAnimation { toolbar = false }; info = inView }
+        }
+        .padding(6)
+        .background(Palette.nightBlueDark.opacity(0.9), in: Capsule())
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func toolButton(_ text: String, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        Button(text, action: action)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(enabled ? Palette.white : Palette.offWhite.opacity(0.4))
+            .padding(.horizontal, 10).frame(minHeight: 48)
+            .disabled(!enabled)
+    }
+}
+
+/// A row of the page by its scroll id: a song's title row, an item of a song, or the waiting text. The ids are
+/// made from the song's content hash, so a song placed above (D-47) does not move the page.
+private struct Row {
+    let id: String
+    let song: Int
+    let heading: Bool
+
+    static let waiting = "-"
+    static func title(_ key: String) -> String { key }
+    static func item(_ key: String, _ item: Int) -> String { key + "#" + String(item) }
+}
+
+private struct InfoItem: Identifiable {
+    let song: SungSong
+    var id: String { song.key }
+}
+
+/// The song-info sheet of guiDesign D-45 (FR-SING-15): the song file's metadata in D-45's order and only what is
+/// there, then where it came from. Dark in both themes, as on Android.
+struct SongInfoView: View {
+    let song: SungSong
+
+    var body: some View {
+        let info = song.info
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(info?.title ?? song.title).font(.system(size: 22, weight: .bold))
+                if let sub = info?.subtitle, !sub.isEmpty { Text(sub).font(.system(size: 16)).foregroundStyle(LyricColors.night.secondary) }
+                Spacer().frame(height: 8)
+                field(L("info_lyricist"), info?.lyricists)
+                field(L("info_composer"), info?.composers)
+                field(L("info_melody"), info?.melody)
+                field(L("info_year"), info?.year)
+                field(L("info_copyright"), info.flatMap { $0.copyright.isEmpty ? nil : "© " + $0.copyright })
+                field(L("info_licence"), info?.license)
+                field(L("info_source"), info?.source)
+                field(L("info_tags"), info?.tags)
+                field(L("info_library"), L("info_from_leader"))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+        }
+        .foregroundStyle(Color.white)
+        .background(Color(white: 0x12 / 255.0))
+        .presentationDetents([.medium, .large])
+        .environment(\.colorScheme, .dark)
+    }
+
+    @ViewBuilder private func field(_ label: String, _ value: String?) -> some View {
+        if let value, !value.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).font(.system(size: 13)).foregroundStyle(LyricColors.night.secondary)
+                Text(value).font(.system(size: 16))
+            }
+            .padding(.vertical, 6)
+        }
+    }
+}

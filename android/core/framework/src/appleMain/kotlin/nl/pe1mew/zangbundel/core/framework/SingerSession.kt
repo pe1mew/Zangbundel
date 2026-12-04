@@ -11,6 +11,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import nl.pe1mew.zangbundel.core.model.GatheringId
 import nl.pe1mew.zangbundel.core.model.SingerState
+import nl.pe1mew.zangbundel.core.model.SongRef
 import nl.pe1mew.zangbundel.core.model.toHexString2
 import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.beacon.Beacon
@@ -38,6 +39,19 @@ class Campfire(val id: String, val name: String, val needsCode: Boolean, val fir
 /** One thing on the lyric page: a section heading (`verse`, `chorus`, `bridge`), a `line`, a `remark` or a `gap`. */
 class LyricItem(val kind: String, val text: String, val number: Int)
 
+/** A song file's metadata as guiDesign D-45 shows it; a list is joined with commas, an absent value is empty. */
+class SongInfo(
+    val title: String, val subtitle: String, val lyricists: String, val composers: String, val melody: String,
+    val year: String, val copyright: String, val license: String, val source: String, val tags: String,
+)
+
+/**
+ * One song on the singer's page (guiDesign D-29, D-47): [key] its library, song id and content hash, unique on the page; [items] null while it is still
+ * coming in, or for good when [libraryOnly] (the leader sends only its reference, to be shown from the library
+ * [library], which the iOS app does not have); [info] null until it is in.
+ */
+class SungSong(val key: String, val title: String, val items: List<LyricItem>?, val libraryOnly: Boolean, val library: String, val info: SongInfo?)
+
 /**
  * The singer's side of a campfire for the iOS app: campfires in range, joining one, with its join code when
  * it has one and the singer's name when there is one, and the current song as the leader sends it
@@ -61,10 +75,19 @@ class SingerSession(private val onChange: () -> Unit) {
     private class Heard(val beacon: Beacon, val rssi: Int, val at: Long, val endedAt: Long? = null)
     private val heard = LinkedHashMap<String, Heard>()
     private var engine: SingerEngine? = null
-    /** The songs received in this campfire, by content hash, oldest first; gone when the campfire is left or ends. */
-    private val received = LinkedHashMap<String, Song>()
-    /** The hash of the song the leader's state names as current, or null when none is. */
-    private var current: String? = null
+    /** A song on the page as the session keeps it; [song] null until received. [earlier]: its setlist position when sung before the singer joined (D-47). */
+    private inner class Entry(val ref: SongRef, val title: String, val song: Song?, val libraryOnly: Boolean, val earlier: Int?) {
+        val shown: SungSong by lazy {
+            SungSong(keyOf(ref), song?.meta?.title ?: title, song?.let(::items), libraryOnly, ref.library.value, song?.meta?.let(::info))
+        }
+    }
+    /** The page: the songs of this campfire in the order the leader pushed them, the ones sung earlier first. Gone when left or ended. */
+    private val entries = ArrayList<Entry>()
+    /** The song the latest verified state (or a hint) names as current, or null when none is. */
+    private var currentRef: SongRef? = null
+    /** BLE 7.5: the song a beacon hinted at before the state confirmed it, and whether the hint put it on the page. */
+    private var hintedRef: SongRef? = null
+    private var hintAdded = false
     private var singing: Job? = null
     /** With a join code nothing received is shown until the leader accepts it (SP-43, SP-49). */
     private var admission = Admission<SingerEngine.Event>(admitted = true)
@@ -83,11 +106,22 @@ class SingerSession(private val onChange: () -> Unit) {
      */
     var status: String = ""
         private set
+    /** The songs of the page, in order (guiDesign D-29). */
+    var songs: List<SungSong> = emptyList()
+        private set
+    /** Where the current song is in [songs], or -1 when none is (none pushed yet, or cleared). */
+    var current: Int = -1
+        private set
+    /** The leader cleared the current song (D-65): nothing is current, the page stays. */
+    var cleared: Boolean = false
+        private set
+    /** The current song's title, empty when none. */
     var title: String = ""
         private set
-    /** The content hash of the song on the page, empty when none: changes when the leader moves to another song, also one of the same title. */
+    /** The current song's content hash, empty when none: changes when the leader moves to another song, also one of the same title. */
     var song: String = ""
         private set
+    /** The current song's lines, empty while it is coming in. */
     var lyrics: List<LyricItem> = emptyList()
         private set
     /** Counts for the development build: documents delivered and repairs made. */
@@ -230,66 +264,114 @@ class SingerSession(private val onChange: () -> Unit) {
                 delivered++
                 when (event.doc) {
                     DocumentType.STATE -> moved()
-                    DocumentType.SONG -> show(event)
+                    DocumentType.SONG -> received(event)
                 }
             }
-            is SingerEngine.Event.EarlierSong -> keep(event.song)
-            is SingerEngine.Event.HintedSong -> keep(event.song)?.let { current = it; turnTo(it) }
-            is SingerEngine.Event.HintWithdrawn -> moved()
+            is SingerEngine.Event.EarlierSong -> earlier(event)
+            is SingerEngine.Event.HintedSong -> hinted(event)
+            is SingerEngine.Event.HintWithdrawn -> unhinted(event)
             is SingerEngine.Event.Repaired -> if (event.ok) repairs++
             else -> return false
         }
+        page()
         return true
     }
 
-    /**
-     * A new state from the leader: the current song moves. A song is sent once and the leader may come back to
-     * it, so the page is turned to the copy kept here; one not received yet shows its title and waits.
-     */
+    // The page follows the Android app's singer (`Gathering.current`, `received`, `earlier`, `hinted`, `unhinted`, `place`).
+
+    /** A new state: the current song moves; a song not yet received gets its place with the state's title (D-29). */
     private fun moved() {
         val body = engine?.state?.body ?: return
-        val now = body.cur?.hash?.toHex()
-        current = now
-        if (now == null) return // cleared by the leader: the page stays as it is (guiDesign D-65)
-        if (!turnTo(now)) {
-            title = body.title ?: ""
-            song = ""
-            lyrics = emptyList()
+        hintedRef = null      // the engine confirmed or withdrew any hint before delivering this state
+        val cur = body.cur
+        if (cur == null) {
+            // D-65: cleared; nothing is current, the songs stay on the page.
+            if (currentRef != null) { currentRef = null; cleared = true }
+            return
         }
+        currentRef = cur
+        cleared = false
+        if (entries.none { it.ref == cur }) add(Entry(cur, body.title ?: cur.song.value, null, libraryOnly = DocumentType.SONG !in body.docs, earlier = null))
     }
 
-    private fun show(event: SingerEngine.Event.Delivered) {
+    /** FR-BLE-04: a song is shown only when its file hashes to the reference the signed state named. */
+    private fun received(event: SingerEngine.Event.Delivered) {
         val document = try { SongDocument.decode(event.document()) } catch (e: Exception) { return }
-        val key = keep(document) ?: return
-        if (current == null || current == key) turnTo(key)
+        if (!document.fileMatchesHash(crypto)) return
+        place(document.ref, SongParser.parse(document.file).song ?: return)
     }
 
-    /** Keeps a song when its file hashes to what the signed state named (FR-BLE-04); returns its key. */
-    private fun keep(document: SongDocument): String? {
-        if (!document.fileMatchesHash(crypto)) return null
-        val key = document.ref.hash.toHex()
-        if (key !in received) {
-            received[key] = SongParser.parse(document.file).song ?: return null
-            while (received.size > MAX_SONGS) received.remove(received.keys.first())
+    /** D-47: a song sung before this singer joined, placed before the songs pushed since, in setlist order among the earlier ones. */
+    private fun earlier(event: SingerEngine.Event.EarlierSong) {
+        if (entries.any { it.ref == event.song.ref }) return
+        val song = SongParser.parse(event.song.file).song ?: return
+        val at = entries.indexOfFirst { it.earlier == null || it.earlier > event.position }.takeIf { it >= 0 } ?: entries.size
+        entries.add(at, Entry(event.song.ref, song.meta.title, song, libraryOnly = false, earlier = event.position))
+        trim()
+    }
+
+    /** BLE 7.5: the beacon named a song held ahead; it is the current song now, until the state says otherwise. */
+    private fun hinted(event: SingerEngine.Event.HintedSong) {
+        val song = SongParser.parse(event.song.file).song ?: return
+        hintAdded = entries.none { it.ref == event.song.ref }
+        hintedRef = event.song.ref
+        currentRef = event.song.ref
+        cleared = false
+        place(event.song.ref, song)
+    }
+
+    /** The hint was not confirmed: the page as the applied state has it, without the hinted song if the hint brought it. */
+    private fun unhinted(event: SingerEngine.Event.HintWithdrawn) {
+        if (hintedRef != event.ref) return
+        hintedRef = null
+        if (hintAdded) entries.removeAll { it.ref == event.ref }
+        currentRef = engine?.state?.body?.cur
+    }
+
+    private fun place(ref: SongRef, song: Song) {
+        val at = entries.indexOfFirst { it.ref == ref }
+        if (at >= 0) entries[at] = Entry(ref, song.meta.title, song, libraryOnly = false, earlier = entries[at].earlier)
+        else add(Entry(ref, song.meta.title, song, libraryOnly = false, earlier = null))
+    }
+
+    private fun add(entry: Entry) {
+        entries.add(entry)
+        trim()
+    }
+
+    /** A long evening's songs; beyond [MAX_SONGS] the oldest that is not current goes (Android keeps them all); if the leader returns to it, it comes back with its title until it is sent again. */
+    private fun trim() {
+        while (entries.size > MAX_SONGS) {
+            val i = entries.indexOfFirst { it.ref != currentRef }.takeIf { it >= 0 } ?: return
+            entries.removeAt(i)
         }
-        return key
     }
 
-    private fun turnTo(key: String): Boolean {
-        val song = received[key] ?: return false
-        title = song.meta.title
-        this.song = key
-        lyrics = items(song)
-        return true
+    /** The page's properties from [entries]. */
+    private fun page() {
+        songs = entries.map { it.shown }
+        // As on Android (`Gathering.place`): with no song named yet and nothing cleared, the last song in is the current one.
+        current = entries.indexOfFirst { it.ref == currentRef }.takeIf { it >= 0 || currentRef != null || cleared } ?: entries.lastIndex
+        val now = songs.getOrNull(current)
+        title = now?.title ?: ""
+        song = now?.key ?: ""
+        lyrics = now?.items ?: emptyList()
     }
 
     private fun forget() {
-        received.clear()
-        current = null
-        title = ""
-        song = ""
-        lyrics = emptyList()
+        entries.clear()
+        currentRef = null
+        hintedRef = null
+        cleared = false
+        page()
     }
+
+    private fun keyOf(ref: SongRef) = ref.library.value + "/" + ref.song.value + "/" + ref.hash.toHex()
+
+    private fun info(meta: nl.pe1mew.zangbundel.core.songformat.SongMeta) = SongInfo(
+        meta.title, meta.subtitle ?: "", meta.lyricists.joinToString(", "), meta.composers.joinToString(", "), meta.melody ?: "",
+        meta.year ?: "", meta.copyright ?: "", meta.license ?: "", meta.source ?: "", meta.tags.joinToString(", "),
+    )
 
     private fun items(song: Song): List<LyricItem> = buildList {
         for (part in song.body) when (part) {
