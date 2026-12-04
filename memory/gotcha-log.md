@@ -405,6 +405,11 @@
 **Root cause**: outside a campfire the app does not keep the screen on; the phone locked 30 s after launch and iOS stopped the scan. The `devicectl … --console` lines carry no time. The device line of the XR starts with the name "iPhone" and an identifier of 8 and 16 hex digits, so a search for "iPhone XR" or for a UUID picks a simulator or nothing.
 **Fix**: ask the owner to keep the screen awake; stamp the console at capture (`… | perl -MTime::HiRes=time -MPOSIX=strftime -ne …`, as in `design/test-results/2026-12-03-ios-end-and-list.md`); find the phone by `iPhone11,8` and keep its identifier in `ios/build/`, never in a tracked file. With `-singer auto` and no `-code`, a campfire with a join code is listed and not joined. **Observation, open:** after returning to the front the list took 15.5 s to show a campfire on the air, once.
 
+### After a small edit, tests no longer find a class of another module (2026-12-04)
+**Problem**: `:core:protocol:compileTestKotlinJvm` failed with 95 "Unresolved reference 'SimulatedTransport'" after a nested class was added to `Transport.kt`; nothing in the tests or in `core/testing` had changed.
+**Root cause**: an incremental compile of `core/testing` had dropped the classes of `SimulatedTransport.kt` from its output and its jar (`FakeClock.class` was there, the thirteen `Simulated*` classes were not), and reported the task up to date.
+**Fix**: `./gradlew :core:testing:compileKotlin --rerun-tasks`. When many unresolved references name one class of another module and its source is intact, look in that module's `build/classes` before reading the errors one by one.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.

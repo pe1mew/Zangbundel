@@ -113,6 +113,12 @@ interface Transport {
     /** A failed connection or GATT operation; [status] is the ATT or application status (8.3), or [CONNECTION_FAILED]. */
     class GattException(val status: Int, message: String) : Exception(message)
 
+    /**
+     * The beacon could not be started because the phone has no free advertiser: other apps hold what it has
+     * (issue 11; on a phone with one instance, one other app is enough). The user can free one and try again.
+     */
+    class NoFreeAdvertiser(message: String) : IllegalStateException(message)
+
     companion object {
         const val EXTENDED_SET = -1
         /** [GattException.status] for a connection that could not be made or was lost. */

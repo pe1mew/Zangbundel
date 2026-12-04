@@ -240,6 +240,7 @@
     <string name="join_link_invalid">This QR code is not a Zangbundel campfire.</string>
     <string name="start_start">Start</string>
     <string name="start_failed">The campfire could not start: Bluetooth refused to advertise. Try again, or restart Bluetooth.</string>
+    <string name="start_failed_taken">The campfire could not start: another app is already advertising over Bluetooth and there is no room left for the campfire. Switch off Quick Share, or the other app that uses Bluetooth, and try again.</string>
     <string name="leader_now">Now</string>
     <string name="leader_state_current">being sung</string>
     <string name="leader_state_sung">sung</string>

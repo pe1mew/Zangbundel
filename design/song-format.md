@@ -5,11 +5,11 @@
 | Document | Song file format and library repository layout |
 | Project | Zangbundel – campfire songbook app |
 | Format version | 1.1 (draft; 1.0 plus setlists, section 13) |
-| Document version | 0.39 (draft) |
-| Date | 2026-12-02 |
+| Document version | 0.40 (draft) |
+| Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.29, `design/ble-protocol.md` v0.62 |
+| Depends on | `design/functional-requirements.md` v0.29, `design/ble-protocol.md` v0.63 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -52,6 +52,7 @@
 | 0.37 | 2026-12-02 | Depends on BLE protocol v0.60 (6.4: when a gathering leaves the list); no format change. |
 | 0.38 | 2026-12-02 | Depends on BLE protocol v0.61 (15.1: a leader's radio comes back with Bluetooth); no format change. |
 | 0.39 | 2026-12-02 | Depends on BLE protocol v0.62 (10.11: a singer ends on the signed state); no format change. |
+| 0.40 | 2026-12-04 | Depends on BLE protocol v0.63 (7.8: the beacon needs one advertising instance); no format change. |
 
 ---
 

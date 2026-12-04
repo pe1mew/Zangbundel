@@ -5,8 +5,8 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.62 (draft) |
-| Date | 2026-12-02 |
+| Document version | 0.63 (draft) |
+| Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
 | Depends on | `design/functional-requirements.md` v0.29 |
@@ -75,6 +75,7 @@
 | 0.60 | 2026-12-02 | 6.4: a listed gathering leaves the list when its beacons have carried `ENDED` for 1 s with no beacon without it in between; a single such beacon removes nothing, since the beacon is not signed (assessment SP-51, v0.47); the leader's note of another gathering goes at the end of a listen whose last beacon from it carried `ENDED`. 13: the row on impersonating the leader says so, and that the flag ends the gathering on a singer without a verified state (10.11), which is open. As built in the Android app. |
 | 0.61 | 2026-12-02 | 15.1: a leader's advertising sets and GATT server are opened again when Bluetooth comes back on, as the scan has been since v0.54. Found on a Samsung S9, where a leader stayed silent after Bluetooth off and on while its app showed the campfire as running (`design/test-results/2026-12-02-phones-no-text-beacon.md`). As built in the Android app. |
 | 0.62 | 2026-12-02 | 10.11: a singer no longer ends a gathering on the beacon's `ENDED` flag; it ends on a verified state with `status` 1 or on the 5-minute timeout, and a singer that sees the flag and has not received the final state reads the State characteristic. Approved by the owner (`design/proposals/2026-12-02-ended-by-signed-state.md`; assessment SP-51). The singer's state diagram and the threat table of 13 follow. The leader does not change: the read of State is what a leader of 0.5.5 already serves, as read in `LeaderGattService.onRead`. |
+| 0.63 | 2026-12-04 | 7.8: the beacon itself needs one advertising instance; a leader that finds none free cannot start and tells the user why (architecture A-35, issue 11). No change on the air. |
 
 ---
 
@@ -441,7 +442,7 @@ The song column is for a burst, in which all legacy sets share the frames (7.4 r
 
 ### 7.8 Degraded mode (no broadcast data channel)
 
-A leader that cannot run any data set (an Android device with a single advertising instance; an iOS device does not lead, v0.56) sets `BCAST` = 0 and `EXT` = 0. Singers then behave as in document v0.1: on every beacon `seq` change they connect after a random delay, read State, fetch changed documents by Transfer, and disconnect. The leader manages its slots with `BUSY` (section 10.8). This mode meets the FRD only for small groups and is reported to the leader as "limited capacity on this device".
+A leader that cannot run any data set (an Android device with a single advertising instance; an iOS device does not lead, v0.56) sets `BCAST` = 0 and `EXT` = 0. Singers then behave as in document v0.1: on every beacon `seq` change they connect after a random delay, read State, fetch changed documents by Transfer, and disconnect. The leader manages its slots with `BUSY` (section 10.8). This mode meets the FRD only for small groups and is reported to the leader as "limited capacity on this device" *(that report is not built, architecture A-35)*. Degraded mode still needs one advertising instance, for the beacon *(v0.63)*: when another app holds the phone's only one (`ADVERTISE_FAILED_TOO_MANY_ADVERTISERS`), the gathering cannot start, and the leader is told that another app is advertising and to switch it off and try again (guiDesign D-24). The app learns this only by starting the set.
 
 ---
 

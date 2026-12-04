@@ -110,4 +110,26 @@ class EndLingerTest {
         assertEquals(listOf("start", "stopAdvertising", "stopServer"), phone.log)
         assertTrue(ending.isCompleted)
     }
+
+    /** A phone whose only advertiser another app holds (issue 11, architecture A-35): the beacon cannot start. */
+    private class NoAdvertiser(private val inner: Transport) : Transport by inner {
+        val log = ArrayList<String>()
+        override suspend fun startServer(handler: Transport.ServerHandler) { log += "start"; inner.startServer(handler) }
+        override suspend fun setBeacon(beacon: ByteArray) { throw Transport.NoFreeAdvertiser("no free advertiser for the beacon") }
+        override suspend fun stopAdvertising() { log += "stopAdvertising"; inner.stopAdvertising() }
+        override suspend fun stopServer() { log += "stopServer"; inner.stopServer() }
+    }
+
+    @Test
+    fun `a start that finds no free advertiser says so to the caller and lets go of the server it opened`() = runTest {
+        val air = SimulatedAir(backgroundScope)
+        val (ref, file) = song("vuur-in-de-nacht")
+        val phone = NoAdvertiser(SimulatedTransport(air))
+        val own = CoroutineScope(backgroundScope.coroutineContext + Job())
+        val leader = LeaderSession(phone, crypto, own, { testScheduler.currentTime }, "Eerste", random = Random(3))
+        val failure = runCatching { leader.start(LeaderSession.Publication(ref, "Vuur in de nacht", SongDocument(ref, file, null))) }.exceptionOrNull()
+        own.cancel()
+        assertTrue(failure is Transport.NoFreeAdvertiser, "the start screen tells this failure apart by its type: $failure")
+        assertEquals(listOf("start", "stopAdvertising", "stopServer"), phone.log)
+    }
 }

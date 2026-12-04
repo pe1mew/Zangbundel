@@ -49,6 +49,7 @@ import nl.pe1mew.zangbundel.app.gathering.Gathering
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.textPanel
 import nl.pe1mew.zangbundel.app.ui.theme.Palette
+import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.payload.Info
 import nl.pe1mew.zangbundel.platform.storage.PreparedSetlist
 import java.text.SimpleDateFormat
@@ -74,7 +75,8 @@ fun StartScreen() {
     var protection by rememberSaveable { mutableIntStateOf(PROTECTION_OPEN) }
     var setlists by remember { mutableStateOf<List<PreparedSetlist>>(emptyList()) }
     var starting by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    /** The text of a start that failed, null while none. */
+    var failed by remember { mutableStateOf<Int?>(null) }
     val power = rememberPower()
     val notificationAsked by container.storage.settings.notificationAsked.collectAsState(initial = true)
     var explainNotification by remember { mutableStateOf(false) }
@@ -105,11 +107,11 @@ fun StartScreen() {
                     TextButton(onClick = { openBatterySettings(context) }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.battery_settings)) }
                 }
             }
-            if (failed) Text(stringResource(R.string.start_failed), color = Palette.FireOrangeLight, modifier = Modifier.padding(top = 8.dp))
+            failed?.let { Text(stringResource(it), color = Palette.FireOrangeLight, modifier = Modifier.padding(top = 8.dp)) }
             Spacer(Modifier.height(16.dp))
             fun start() {
                 starting = true
-                failed = false
+                failed = null
                 scope.launch {
                     // On success the mode changes and the app opens the leader's page.
                     failed = runCatching {
@@ -119,7 +121,7 @@ fun StartScreen() {
                             else -> Gathering.Protection.Open
                         }
                         container.gathering.lead(name.trim().ifEmpty { proposed }, chosen, p)
-                    }.isFailure
+                    }.exceptionOrNull()?.let { if (it is Transport.NoFreeAdvertiser) R.string.start_failed_taken else R.string.start_failed }
                     starting = false
                 }
             }

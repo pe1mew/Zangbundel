@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.31 (draft) |
-| Date | 2026-12-02 |
+| Document version | 0.32 (draft) |
+| Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.29, `design/architecture.md` v0.44, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.29, `design/architecture.md` v0.45, `design/ble-protocol.md` v0.13, `design/song-format.md` v0.21, `design/guiDesign.md` v0.12, `design/security-privacy-assessment.md` v0.30, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -43,6 +43,7 @@
 | 0.29 | 2026-12-02 | Depends on architecture v0.42 (A-33 built). The iOS string catalogs are checked in CI with `scripts/ios-strings.py --check`, beside the translation check; no other change. |
 | 0.30 | 2026-12-02 | Depends on FRD v0.28 and architecture v0.43. D-11 added: an iPhone singer that leaves the app and returns. Traceability rows for FR-GEN-10, FR-GATH-24 and FR-BLE-19. |
 | 0.31 | 2026-12-02 | Depends on FRD v0.29 and architecture v0.44. D-11 run once (`design/test-results/2026-12-02-ios-d11.md`); its criterion (a) no longer asks for the absence of a repair connection, which FR-BLE-19 as amended does not require. |
+| 0.32 | 2026-12-04 | Depends on architecture v0.45 (A-35: a phone with one advertising instance leads in degraded mode). No device test added: a start with no free advertiser needs a phone whose only instance another app holds, which cannot be arranged at will. In the simulation `EndLingerTest` has the leader's side: the failure reaches the caller by its type and the server opened before it is closed. |
 
 ---
 

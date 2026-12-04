@@ -241,6 +241,7 @@
     <string name="join_link_invalid">Dieser QR-Code ist kein Zangbundel-Lagerfeuer.</string>
     <string name="start_start">Starten</string>
     <string name="start_failed">Das Lagerfeuer konnte nicht starten: Bluetooth hat das Senden verweigert. Versuche es noch einmal oder starte Bluetooth neu.</string>
+    <string name="start_failed_taken">Das Lagerfeuer konnte nicht starten: Eine andere App sendet bereits über Bluetooth, und für das Lagerfeuer ist kein Platz mehr. Schalte Quick Share aus, oder die andere App, die Bluetooth nutzt, und versuche es noch einmal.</string>
     <string name="leader_now">Jetzt</string>
     <string name="leader_state_current">wird gesungen</string>
     <string name="leader_state_sung">gesungen</string>

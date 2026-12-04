@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.app.Log
 import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.gathering.Gathering
@@ -39,7 +40,8 @@ import nl.pe1mew.zangbundel.app.ui.theme.Palette
 fun ResumeScreen(offer: Gathering.ResumeOffer, now: () -> Long, onResume: suspend () -> Unit, onRestart: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    /** The text of a resume that failed, null while none. */
+    var failed by remember { mutableStateOf<Int?>(null) }
     val minutes = ((now() - offer.stoppedWall) / 60_000L).toInt()
     ConfigurationScreen {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
@@ -53,17 +55,21 @@ fun ResumeScreen(offer: Gathering.ResumeOffer, now: () -> Long, onResume: suspen
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.resume_text))
             }
-            if (failed) {
+            failed?.let { text ->
                 Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.resume_failed), color = Palette.FireOrange)
+                Text(stringResource(text), color = Palette.FireOrange)
             }
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = {
                     busy = true
-                    failed = false
+                    failed = null
                     scope.launch {
-                        runCatching { onResume() }.onFailure { Log.d("resume failed: ${it.message}"); failed = true }
+                        runCatching { onResume() }.onFailure {
+                            Log.d("resume failed: ${it::class.simpleName}")
+                            // The same cause as on the start screen gets the same advice (architecture A-35).
+                            failed = if (it is Transport.NoFreeAdvertiser) R.string.start_failed_taken else R.string.resume_failed
+                        }
                         busy = false
                     }
                 },

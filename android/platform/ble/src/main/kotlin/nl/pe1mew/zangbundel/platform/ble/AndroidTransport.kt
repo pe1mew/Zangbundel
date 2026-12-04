@@ -129,23 +129,25 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
             .build()
         val handle = SetHandle()
         advertiser.startAdvertisingSet(beaconParameters(), advertisement, manufacturer(beacon), null, null, handle)
-        check(started(handle)) { "beacon set did not start" }
+        val status = started(handle)
+        if (status == AdvertisingSetCallback.ADVERTISE_FAILED_TOO_MANY_ADVERTISERS) throw Transport.NoFreeAdvertiser("no free advertiser for the beacon")
+        check(status == AdvertisingSetCallback.ADVERTISE_SUCCESS) { "beacon set did not start (status $status)" }
         return handle
     }
 
     /**
-     * Waits for the stack's answer to a start. A set that is not confirmed is stopped, also when the caller is
+     * Waits for the stack's answer to a start and returns its status, null when none came. A set that is not confirmed is stopped, also when the caller is
      * cancelled while waiting: the stack may have started it, and nobody else holds its handle.
      */
-    private suspend fun started(handle: SetHandle): Boolean {
-        val ok = try {
-            withTimeoutOrNull(START_TIMEOUT_MS) { handle.started.await() } == AdvertisingSetCallback.ADVERTISE_SUCCESS
+    private suspend fun started(handle: SetHandle): Int? {
+        val status = try {
+            withTimeoutOrNull(START_TIMEOUT_MS) { handle.started.await() }
         } catch (e: Throwable) {
             stop(handle)
             throw e
         }
-        if (!ok) stop(handle)
-        return ok
+        if (status != AdvertisingSetCallback.ADVERTISE_SUCCESS) stop(handle)
+        return status
     }
 
     override suspend fun openLegacyDataSets(max: Int): Int = advLock.withLock {
@@ -157,7 +159,7 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     private suspend fun startLegacySet(frame: ByteArray): SetHandle? {
         val handle = SetHandle()
         advertiser.startAdvertisingSet(legacyParameters(), manufacturer(frame), EMPTY, null, null, handle)
-        return if (started(handle)) handle else null
+        return if (started(handle) == AdvertisingSetCallback.ADVERTISE_SUCCESS) handle else null
     }
 
     override suspend fun openExtendedDataSet(): Boolean = advLock.withLock {
@@ -171,7 +173,7 @@ class AndroidTransport(private val context: Context, private val adapter: Blueto
     private suspend fun startExtendedSet(frame: ByteArray): SetHandle? {
         val handle = SetHandle()
         advertiser.startAdvertisingSet(extendedParameters(), manufacturer(frame), null, null, null, handle)
-        return if (started(handle)) handle else null
+        return if (started(handle) == AdvertisingSetCallback.ADVERTISE_SUCCESS) handle else null
     }
 
     override suspend fun setFrame(set: Int, frame: ByteArray) = advLock.withLock {

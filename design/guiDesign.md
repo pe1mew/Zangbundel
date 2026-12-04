@@ -4,8 +4,8 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.74 (draft) |
-| Date | 2026-12-02 |
+| Document version | 0.75 (draft) |
+| Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
 | Depends on | `design/functional-requirements.md` v0.29, `design/icon/` (app icon decided 2026-10-18, replaced 2026-10-22) |
@@ -86,6 +86,7 @@
 | 0.72 | 2026-12-02 | Depends on FRD v0.28 (FR-GEN-10, FR-GATH-24, FR-BLE-19: the iOS singer). D-89 added: the iPhone's first screen says why Bluetooth is asked and that the app must stay open, before the system's question. Traceability rows for FR-GEN-10 and FR-GATH-24. |
 | 0.73 | 2026-12-02 | Depends on FRD v0.29 (FR-BLE-19 amended); no decision changes. |
 | 0.74 | 2026-12-02 | D-68: another gathering whose beacon says it has ended is no longer shown after the listen in which that was heard (was: an ended gathering's beacons were ignored, so the row stayed for 65 s). As built; ble-protocol v0.60 6.4, assessment SP-51. |
+| 0.75 | 2026-12-04 | D-24 amended, the owner's decision on issue 11 (architecture A-35): the text is for a phone without peripheral mode only; a phone with one advertising instance shows the lead button; a start that fails because another app holds the advertiser says so and what to do. |
 
 ---
 
@@ -177,7 +178,7 @@ QR-only gatherings [FR-GATH-21] are not in the list by design; they are joined t
 
 **D-23 — The one-gathering rule is enforced on this screen.** FR-GATH-16 requires listening for at least 5 seconds before a gathering may start. Because the home screen is already scanning, the start action simply reads the current list: if the screen has been open for less than 5 seconds the start button shows the remaining time (*even luisteren… 3 s*); if a gathering is listed, starting is refused with the gathering's name and a join button, exactly as the requirement says. There is no separate "checking" dialog.
 
-**D-24 — A device that cannot lead says so, once.** When the platform reports no BLE peripheral (advertising) support (FRD constraint 1), the start area shows *Dit toestel kan meezingen, maar geen kampvuur starten* instead of the button. The join area is unchanged.
+**D-24 — A device that cannot lead says so, once.** When the platform reports no BLE peripheral (advertising) support (FRD constraint 1), the start area shows *Dit toestel kan meezingen, maar geen kampvuur starten* instead of the button. The join area is unchanged. *(v0.75, issue 11, architecture A-35:)* A phone that has peripheral support and a single advertising instance is not such a device: it shows the button and leads in degraded mode (ble-protocol 7.8). When *Starten* finds no free advertiser, because another app is using the phone's only one, the start screen says *Het kampvuur kon niet starten: een andere app zendt al uit via Bluetooth en er is geen plek meer voor het kampvuur. Zet Quick Share uit, of de andere app die Bluetooth gebruikt, en probeer het opnieuw.* in place of the general text of a failed start; the screen stays, so the leader can try again. The app does not look for a free advertiser before that tap.
 
 **D-82 — Starting needs songs.** *(Added in v0.19 at the owner's request; built in v0.31.)* While no library with songs is installed (the songbook of D-52 is empty), *Kampvuur starten* is shown greyed out. A tap on it does not start anything; it answers with one line, *Laad eerst liederen: pas dan kun je een kampvuur starten*, and a button to the songbook (D-52), where the libraries are added (D-50). Joining is unaffected: a singer needs no songs. *Why:* the owner's instruction; a campfire without songs has nothing to push, and the leader learns at the start, not at the fire, what is missing. *(As built in v0.31:)* the button keeps its place and size in the disabled colours of the theme; the line comes as a small dialog with *Naar de Zangbundel* and *Annuleren*. The songbook counts the enabled libraries (D-52), so a phone whose libraries are all switched off is treated as having none. The check runs each time the home screen is shown, so a library just added counts at once.
 
