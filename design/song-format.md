@@ -5,11 +5,11 @@
 | Document | Song file format and library repository layout |
 | Project | Zangbundel – campfire songbook app |
 | Format version | 1.1 (draft; 1.0 plus setlists, section 13) |
-| Document version | 0.44 (draft) |
+| Document version | 0.45 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.30, `design/ble-protocol.md` v0.67 |
+| Depends on | `design/functional-requirements.md` v0.31, `design/ble-protocol.md` v0.68 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -57,6 +57,7 @@
 | 0.42 | 2026-12-04 | Depends on BLE protocol v0.65 (15.2, iOS, rewritten as built); no format change. |
 | 0.43 | 2026-12-04 | Depends on BLE protocol v0.66 (7.8: the wording of what a leader is told); no format change. |
 | 0.44 | 2026-12-04 | Depends on FRD v0.30 and BLE protocol v0.67 (FR-DATA-01 amended); no format change. |
+| 0.45 | 2026-12-04 | Depends on FRD v0.31 and BLE protocol v0.68 (FR-GATH-09 amended); no format change. |
 
 ---
 

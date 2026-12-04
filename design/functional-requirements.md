@@ -4,7 +4,7 @@
 |---|---|
 | Document | Functional Requirements Document (FRD) |
 | Project | Zangbundel – campfire songbook app |
-| Version | 0.30 (draft) |
+| Version | 0.31 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -40,6 +40,7 @@
 | 0.28 | 2026-12-02 | Three requirements for the iOS singer, proposed on 2026-11-29 (`design/proposals/2026-11-29-ios-specification.md` section 4) and held until the radio probe and the owner's decision that the iOS app only sings; taken up by the owner on 2026-12-02: **FR-GEN-10** (the Bluetooth permission only, explained first), **FR-GATH-24** (the screen stays on; the singer is told that lyrics stop when the app is left; it catches up on return) and **FR-BLE-19** (an iOS singer receives an Android leader's broadcast). Constraint 14 added. Three differences from the proposed texts. FR-GATH-24 says "tell, before a gathering is joined", not "tell once": telling once would have the app remember that it did, and the iOS app keeps nothing but the singer's name; and it says that FR-DISP-07's switch is not offered on iOS. FR-GEN-10 says "first searches for a gathering" where the proposal had "first joins or starts", since the iOS app starts none and iOS asks at the search; and it rules out the in-app scanner of FR-GATH-23 on iOS. FR-BLE-19's open pass criterion is replaced by what was measured and where it is to be confirmed. Not taken over from the proposal: the requirement for an iPhone that leads, which the decision of 2026-12-01 removed. Section 20 is recomputed from the requirements: it gains the three, and it had missed FR-GEN-09, FR-BLE-18, FR-LANG-08, FR-LIB-08, 09 and 18 and FR-SING-05, and still showed the requests and the delegate requirements in phase 1, which v0.18 moved to phase 2. |
 | 0.29 | 2026-12-02 | **FR-BLE-19 amended** (the owner, after device test D-11): the words "without connecting for each song" are dropped. In the test an iPhone made a short repair connection for each song after the first, as an Android singer on the legacy carrier does (ble-protocol 7.6); the requirement is that an iOS singer receives the broadcast as an Android singer does. |
 | 0.30 | 2026-12-04 | **FR-DATA-01 amended** (the owner: "lyrics stay readable until leave"): what a gathering sent is deleted when the singer leaves; after the leader ends the gathering, or it is treated as ended, the lyrics on the screen may stay readable until then. FR-DATA-06 follows for a singer's device. guiDesign D-37 and the Android app already did this; the iPhone does since 2026-12-04 (`design/test-results/2026-12-04-ios-phone-run.md`). The privacy policy says so in the same change. |
+| 0.31 | 2026-12-04 | **FR-GATH-09 amended** (the owner: "bring FR-GATH-09 in line with what is built"): at the leader's end a singer device stops taking part, shows that the gathering has ended and lets the singer leave with one action, the lyrics readable until then; it no longer says the device leaves by itself. The scenario of section 3 says the same. As built in both apps (guiDesign D-34); the beacon stops once the end has been announced (ble-protocol 10.10). |
 | 0.10 | 2026-10-20 | Q8 closed: no UI languages beyond Dutch and English for now, no right-to-left support; Dutch is primary and English the fallback (`design/guiDesign.md` D-76, D-80). FR-LEAD-40 names the helper code *assistentcode* (guiDesign Q15). No requirement changed in substance. |
 
 ---
@@ -108,7 +109,7 @@ A device is not permanently a leader or a singer. Any installation on Android ca
 5. A singer requests "Hoofd, schouders, knie en teen". The leader sees the request, accepts it and pushes that song next.
 6. The leader picks up the guitar and makes another leader at the fire a delegate. From then on the delegate handles requests and pushes the next songs; the leader keeps control of the gathering itself.
 7. A singer who has to leave early exits the gathering. Their device returns to the idle screen.
-8. The leader ends the gathering. All singer devices leave automatically. Lyrics received over BLE are discarded; the list of titles sung is kept as a memory of the evening.
+8. The leader ends the gathering. Every singer device shows that it has ended; its lyrics stay readable until the singer leaves with one tap, and are discarded then; the list of titles sung is kept as a memory of the evening.
 
 ### 2.4 Platforms
 
@@ -262,7 +263,7 @@ Many users are **under 18**. The app must be safe to hand to a child without any
 
 **FR-GATH-08** (MUST, P1) — Only the leader MUST be able to end a gathering. Ending MUST require confirmation.
 
-**FR-GATH-09** (MUST, P1) — When the leader ends the gathering, the beacon stops and all joined singer devices MUST leave automatically and show that the gathering has ended.
+**FR-GATH-09** (MUST, P1) — When the leader ends the gathering, the beacon stops once the end has been announced (ble-protocol 10.10), and all joined singer devices MUST stop taking part, show that the gathering has ended, and let the singer leave with one action; until then the lyrics on the screen stay readable (FR-DATA-01). *(Amended in v0.31, the owner: "bring FR-GATH-09 in line with what is built"; was: "MUST leave automatically and show that the gathering has ended". Both apps show the ended bar of guiDesign D-34 and leave on a tap.)*
 
 **FR-GATH-10** (MUST, P1) — If a singer device loses contact with the leader (out of range, leader's Bluetooth switched off) it MUST keep showing the current lyrics, indicate that the connection is lost, and automatically rejoin when the leader is in range again as long as the gathering is still running.
 

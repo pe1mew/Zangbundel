@@ -5,11 +5,11 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.67 (draft) |
+| Document version | 0.68 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.30 |
+| Depends on | `design/functional-requirements.md` v0.31 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -80,6 +80,7 @@
 | 0.65 | 2026-12-04 | 15.2 rewritten as built: the section, written before the iOS app, still named Swift-Sodium, SwiftCBOR and Apple's `Compression` framework, an MTU of typically 185, and background scanning for the beacon. The iOS singer is the shared Kotlin core with libsodium through a Kotlin binding and zlib, sees an MTU of at least 515 on the phone measured, and receives nothing in the background, for which the section now cites device test D-11 and no longer a record that did not measure it. 2.2 follows for the MTU, and the row for FR-GATH-15 in 16 no longer points to 15.2 for iOS limits. The heading no longer says "future". No change to the protocol. |
 | 0.66 | 2026-12-04 | 7.8: what the leader is told when no advertiser is free follows guiDesign v0.76: that the phone's advertising is in use, not to switch another app off, which did not help on the phone it was seen on. No change to the protocol. |
 | 0.67 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended). 10.11: at the end the page stays readable until the singer leaves, and the documents are deleted and the memory written then, as guiDesign D-37 and both apps have it. |
+| 0.68 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended: a singer leaves the ended gathering on a tap); no protocol change. |
 
 ---
 

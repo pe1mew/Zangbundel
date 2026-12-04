@@ -4,11 +4,11 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.34 (draft) |
+| Document version | 0.35 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
-| Depends on | `design/functional-requirements.md` v0.30; and, as they stand, `design/architecture.md`, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
+| Depends on | `design/functional-requirements.md` v0.31; and, as they stand, `design/architecture.md`, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -46,6 +46,7 @@
 | 0.32 | 2026-12-04 | Depends on architecture v0.45 (A-35: a phone with one advertising instance leads in degraded mode). No device test added: a start with no free advertiser needs a phone whose only instance another app holds, which cannot be arranged at will. In the simulation `EndLingerTest` has the leader's side: the failure reaches the caller by its type and the server opened before it is closed. |
 | 0.33 | 2026-12-04 | The header's "Depends on" line names a version for the FRD only, as the architecture's does since its v0.46: the versions it gave for the protocol, the song format, the GUI design and the assessment had not been kept, the architecture's was, by hand, and nothing checks any of them (the owner, 2026-12-04). No test changes. |
 | 0.34 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): S-10's criterion, the lyrics stay readable after the end until the singer leaves. |
+| 0.35 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended); no test changes. |
 
 ---
 

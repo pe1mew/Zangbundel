@@ -4,11 +4,11 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.51 (draft) |
+| Document version | 0.52 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
-| Depends on | `design/functional-requirements.md` v0.30; and, as they stand, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
+| Depends on | `design/functional-requirements.md` v0.31; and, as they stand, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
 
 | Version | Date | Change |
 |---|---|---|
@@ -63,6 +63,7 @@
 | 0.49 | 2026-12-04 | A-33's note on the shared assets: the iOS icon and launch artwork are rendered from the Android launcher icon, at the owner's word, no longer from the master SVG. No decision changes. |
 | 0.50 | 2026-12-04 | A-36: on an iPhone the lyric page's theme and text size are kept beside the name (FR-DISP-05), narrowing A-34's "nothing but the singer's name". |
 | 0.51 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): section 6's row for a running gathering says the received documents go when the singer leaves, the page staying readable after an end until then. No decision changes. |
+| 0.52 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended); no decision changes. |
 
 ---
 
