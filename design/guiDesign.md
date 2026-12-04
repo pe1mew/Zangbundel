@@ -4,7 +4,7 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.84 (draft) |
+| Document version | 0.85 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -96,6 +96,7 @@
 | 0.82 | 2026-12-04 | D-91: on the iPhone the lyric page's theme and size are remembered (architecture A-36, FR-DISP-05), and a new song no longer vibrates, as on Android, until D-43's switch comes to both apps (FR-SING-02). The owner left both to the session. |
 | 0.83 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended, the owner); D-47 and D-49 say so. D-91: the iPhone keeps the page readable after the end until the singer leaves, as Android does (D-37); rotation, reconnecting and the end seen on the XR (`design/test-results/2026-12-04-ios-phone-run.md`). |
 | 0.84 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended to what is built). D-37 brought in line with what is built: at the end the strip becomes D-34's orange bar (v0.19), the lyrics readable under it until the singer taps it; the banner with *Terug naar start* it still described was never built. |
+| 0.85 | 2026-12-04 | D-91: VoiceOver is not pursued on the iPhone until further notice (the owner: a screen reader reading the lyrics aloud disturbs the singalong); NFR-ACC-01 is a SHOULD. |
 
 ---
 
@@ -375,6 +376,7 @@ The leader prepares at home, with light and time, and leads at the fire, in the 
 - **Seen on the XR in the phone run of 2026-12-04** (v0.83, same record): the place kept through a rotation (after a fix), *opnieuw verbinden…* and *verbonden* again, the end with the page readable (after a fix).
 - **The reception view** (v0.80, stage 4; D-81, FR-SING-05): as on Android, opened only by pressing and holding the strip and closed by a tap; an island at the bottom, night blue dark in both themes, with the round buttons and the chip standing above it; *Lijst* and a row per setlist position when the leader sends songs ahead, otherwise *Lied* and *Lijst*; empty rows before anything is on the air. The song bar of D-29 is on the current song's title row while it is coming in, so the text *Wordt ontvangen…* is no longer the only sign of it. Seen on the XR: the island with all three colours, the buttons above it. Not yet seen: the song bar, the empty rows, VoiceOver.
 - **Not on an iPhone yet:** follow-the-leader (FR-SING-12, SHOULD); song info from a long press on a song's title (D-33).
+- **VoiceOver is not pursued** (v0.85, the owner, 2026-12-04: "voiceover will 'shout' loud the lyrics during a singalong which is disturbing. this is not acceptable. this will not be implemented until further notice"). NFR-ACC-01 is a SHOULD; a screen reader reading the lyrics aloud at the fire disturbs the singing, so the iPhone app is not made or tested for it until the owner says otherwise. The labels and headings already in the code stay: they cost nothing and read nothing unless VoiceOver is on.
 
 - **Where the question comes.** A package goes through the steps of D-50: checking, then the question when the FDS decision table (§8.3) calls for one, then the licence, then the report.
 - **The question.** It is one dialog with the FDS message in the app's language and these buttons:
