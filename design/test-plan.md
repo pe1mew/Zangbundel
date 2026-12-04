@@ -4,7 +4,7 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.35 (draft) |
+| Document version | 0.36 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
@@ -47,6 +47,7 @@
 | 0.33 | 2026-12-04 | The header's "Depends on" line names a version for the FRD only, as the architecture's does since its v0.46: the versions it gave for the protocol, the song format, the GUI design and the assessment had not been kept, the architecture's was, by hand, and nothing checks any of them (the owner, 2026-12-04). No test changes. |
 | 0.34 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): S-10's criterion, the lyrics stay readable after the end until the singer leaves. |
 | 0.35 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended); no test changes. |
+| 0.36 | 2026-12-04 | The TalkBack check before each release withdrawn: screen readers are not pursued in either app until further notice (the owner; guiDesign v0.86 D-92). |
 
 ---
 
@@ -188,7 +189,7 @@ Budgets: 60 s per target on every push in CI, 1 hour per target before a release
   - text sizes (FR-DISP-05);
   - rotation keeping the current line (FR-DISP-04).
 - By hand before each release:
-  - TalkBack navigation through home, join and the lyric view (NFR-ACC-01);
+  - ~~TalkBack navigation through home, join and the lyric view (NFR-ACC-01)~~ *withdrawn in v0.36: screen readers are not pursued until further notice (the owner; guiDesign D-92)*;
   - system font scale at 200 % with the largest lyric size (NFR-ACC-02);
   - contrast of both themes and the scrim against WCAG AA (FR-DISP-10);
   - the pseudo-locales `en-XA` and `ar-XB` for truncation and start/end mistakes (guiDesign D-78).
