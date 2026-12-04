@@ -4,6 +4,8 @@
 *.xcstrings text eol=lf
 # Hashed or compared byte for byte by scripts/ios-assets.py: the SVGs against their PNG's .source, the rest by --check.
 design/icon/*.svg text eol=lf
+android/app/src/main/res/drawable/ic_launcher_foreground.xml text eol=lf
+android/app/src/main/res/values/colors.xml text eol=lf
 design/icon/*.source text eol=lf
 ios/Zangbundel/Generated/*.swift text eol=lf
 ios/Zangbundel/Assets.xcassets/**/*.json text eol=lf

@@ -173,3 +173,76 @@ struct LyricLine: UIViewRepresentable {
         return CGSize(width: width, height: ceil(fitted.height))
     }
 }
+
+/// A document's source blocks as a row (guiDesign D-81): green received, white still to come, orange missed, one
+/// character each of `ReceptionRow.blocks`. With no frame yet the row is white (`emptyAsPending`, D-29's song bar,
+/// and a setlist entry on the air) or faint white.
+struct Blocks: View {
+    let blocks: String
+    var emptyAsPending = false
+
+    var body: some View {
+        Canvas { context, size in
+            if blocks.isEmpty {
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.white.opacity(emptyAsPending ? 1 : 0.25)))
+                return
+            }
+            let w = size.width / CGFloat(blocks.count)
+            // A gap of one pixel between blocks while they are wide enough to keep one; at least a pixel each.
+            let pixel = 1 / UIScreen.main.scale
+            let gap: CGFloat = w >= 4 * pixel ? pixel : 0
+            for (i, b) in blocks.enumerated() {
+                let colour = b == "r" ? Palette.receptionGreen : b == "m" ? Palette.fireOrange : Palette.white
+                context.fill(Path(CGRect(x: CGFloat(i) * w, y: 0, width: max(pixel, w - gap), height: size.height)), with: .color(colour))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The reception view (guiDesign D-81, FR-SING-05), as on Android: an island at the bottom of the lyric page, night
+/// blue dark in both themes so the three colours read. With songs sent ahead it is a grid, *Lijst* and then a row per
+/// setlist position, labelled with the song's title once pushed or its number, the current one with the orange bar;
+/// otherwise the rows *Lied* and *Lijst*. At most a third of the screen high, scrolling beyond. Nothing moves, blinks
+/// or counts (D-48). A tap anywhere closes it.
+struct ReceptionIsland: View {
+    let rows: [ReceptionRow]
+    let onDismiss: () -> Void
+
+    var body: some View {
+        let grid = rows.contains { $0.position > 0 }
+        let shown = grid ? rows.filter { $0.kind != "song" } : rows
+        ScrollView {
+            VStack(alignment: .leading, spacing: grid ? 4 : 6) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 4) {
+                        Rectangle().fill(row.current ? Palette.fireOrange : .clear).frame(width: 3, height: 12)
+                        Text(label(row)).font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.offWhite)
+                            .lineLimit(1).truncationMode(.tail)
+                            .frame(width: grid ? 88 : 40, alignment: .leading)
+                        Blocks(blocks: row.blocks, emptyAsPending: row.onAir && row.position > 0)
+                            .frame(height: grid ? 8 : 10)
+                    }
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        // At most a third of the screen high.
+        .frame(maxHeight: UIScreen.main.bounds.height / 3)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Palette.nightBlueDark, in: RoundedRectangle(cornerRadius: 12))
+        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .onTapGesture(perform: onDismiss)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("reception_description"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onDismiss() }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+    }
+
+    private func label(_ row: ReceptionRow) -> String {
+        if row.position > 0 { return row.title.isEmpty ? String(row.position) : row.title }
+        return row.kind == "song" ? L("reception_song") : L("reception_setlist")
+    }
+}

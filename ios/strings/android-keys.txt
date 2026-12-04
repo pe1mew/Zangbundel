@@ -22,6 +22,9 @@ info_melody
 info_source
 info_tags
 info_year
+reception_description
+reception_setlist
+reception_song
 round_list
 round_next
 round_prev

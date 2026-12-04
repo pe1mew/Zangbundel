@@ -9,11 +9,15 @@ section 3.2), as `scripts/ios-strings.py` writes its texts.
 
 Read:
 
-    design/icon/zangbundel-icon-1024.png         the app icon, rendered once from zangbundel-icon.svg
-    design/icon/ic_launcher_foreground-660.png   the icon's artwork without its background, rendered once from
-                                                 ic_launcher_foreground.svg, for the launch and welcome screens
-    design/icon/*.png.source                     the SHA-256 of the SVG each PNG was rendered from: a PNG whose SVG
-                                                 has changed since is refused, so it is rendered again
+    design/icon/ios-app-icon-1024.png         the app icon as the Android launcher shows it: the foreground of
+                                              android/app/src/main/res/drawable/ic_launcher_foreground.xml on the
+                                              colour ic_launcher_background, cut to the launcher's 72 of 108 dp;
+                                              rendered once (the vector's paths as SVG, drawn on a canvas)
+    design/icon/ios-launch-artwork-660.png    that foreground alone, transparent, the whole 108 dp at 660 pixels: what
+                                              the Android welcome screen draws at 220 dp; for the launch and welcome
+                                              screens (guiDesign D-90)
+    design/icon/*.png.source                  one line per file the PNG was rendered from: its SHA-256 and its path.
+                                              A PNG whose source has changed since is refused, so it is rendered again
     android/app/src/main/res/drawable{,-land}-nodpi/backdrop.webp    the backdrop of guiDesign D-08 to D-13
     android/app/src/main/kotlin/nl/pe1mew/zangbundel/app/ui/theme/Theme.kt    the palette (`object Palette`)
     android/app/src/main/res/values{,-nl,-de}/strings_words.xml               the fingerprint words (D-36)
@@ -49,17 +53,16 @@ def fail(text):
 
 
 def rendered(png):
-    """The bytes of a PNG exported from an SVG, refused when the SVG changed after the export."""
+    """The bytes of a PNG rendered once from source files, refused when one of them changed after the rendering."""
     source = Path(str(png) + ".source")
     if not png.is_file() or not source.is_file():
         fail(f"{png.relative_to(ROOT)} or its .source is missing")
-    words = source.read_text(encoding="utf-8").split()
-    if len(words) != 2 or not (ROOT / words[1]).is_file():
-        fail(f"{source.relative_to(ROOT)} must hold the SVG's SHA-256 and the path of an SVG that exists")
-    digest, svg = words
-    now = hashlib.sha256((ROOT / svg).read_bytes()).hexdigest()
-    if now != digest:
-        fail(f"{png.relative_to(ROOT)} is older than {svg}: render it again and write the new hash to its .source")
+    lines = [l.split() for l in source.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if not lines or any(len(w) != 2 or not (ROOT / w[1]).is_file() for w in lines):
+        fail(f"{source.relative_to(ROOT)} must hold, per line, a SHA-256 and the path of a file that exists")
+    for digest, path in lines:
+        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != digest:
+            fail(f"{png.relative_to(ROOT)} is older than {path}: render it again and write the new hash to its .source")
     return png.read_bytes()
 
 
@@ -140,11 +143,11 @@ def build():
     files[cat + "Contents.json"] = contents(info)
     files[cat + "AppIcon.appiconset/Contents.json"] = contents({
         "images": [{"filename": "AppIcon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}], **info})
-    files[cat + "AppIcon.appiconset/AppIcon-1024.png"] = rendered(ICON / "zangbundel-icon-1024.png")
+    files[cat + "AppIcon.appiconset/AppIcon-1024.png"] = rendered(ICON / "ios-app-icon-1024.png")
     files[cat + "LaunchArtwork.imageset/Contents.json"] = contents({
         "images": [{"idiom": "universal", "scale": "1x"}, {"idiom": "universal", "scale": "2x"},
                    {"filename": "LaunchArtwork@3x.png", "idiom": "universal", "scale": "3x"}], **info})
-    files[cat + "LaunchArtwork.imageset/LaunchArtwork@3x.png"] = rendered(ICON / "ic_launcher_foreground-660.png")
+    files[cat + "LaunchArtwork.imageset/LaunchArtwork@3x.png"] = rendered(ICON / "ios-launch-artwork-660.png")
     a, r, g, b = (int(night[i:i + 2], 16) for i in (0, 2, 4, 6))
     files[cat + "LaunchBackground.colorset/Contents.json"] = contents({
         "colors": [{"color": {"color-space": "srgb", "components": {

@@ -27,6 +27,8 @@ struct LyricsView: View {
     @State private var proxy: ScrollViewProxy?
     /// The row the page was last sent to, until the singer scrolls by hand: where it stays when songs are placed above.
     @State private var anchor: String?
+    /// D-81: the reception view, opened by a long press on the strip and closed by a tap; never by itself.
+    @State private var reception = false
     /// The song whose title row is lit for a second after a push (D-43).
     @State private var cue: String?
     private let look = LyricLook.shared
@@ -54,7 +56,14 @@ struct LyricsView: View {
                 if ended { endedBanner } else { strip }
                 page
             }
-            if !session.songs.isEmpty && !ended { overlays }
+            // The round buttons and the chip stand above the reception view while it is open, as on Android (D-81).
+            VStack(spacing: 0) {
+                ZStack { if !session.songs.isEmpty && !ended { overlays } else { Color.clear } }
+                if reception && !ended {
+                    // D-81 (v0.54): empty rows for the song and the setlist before anything is on the air.
+                    ReceptionIsland(rows: session.reception.isEmpty ? nothingOnAir : session.reception) { reception = false }
+                }
+            }
             if toolbar && !ended { toolbarView.padding(.top, 28).transition(.opacity) }
         }
         .statusBarHidden(true)
@@ -156,9 +165,12 @@ struct LyricsView: View {
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation { toolbar.toggle() } }
+        // D-81 (FRD v0.17): the reception view is a hidden feature, opened by pressing and holding the strip.
+        .onLongPressGesture(minimumDuration: 0.5) { reception = true }
         .accessibilityElement(children: .combine)
         .accessibilityAction { withAnimation { toolbar.toggle() } }
         .accessibilityAction(named: L("words_title")) { explainWords = true }
+        .accessibilityAction(named: L("reception_description")) { reception = true }
         // Android's back button asks before leaving (D-34); an iPhone has none, so the strip carries one at its left.
         .overlay(alignment: .leading) {
             Button { back() } label: {
@@ -230,7 +242,7 @@ struct LyricsView: View {
                         Spacer().frame(height: 24)
                     }
                     // D-29 (v0.24): the page runs on below the last song, so a pushed song can come to the top.
-                    if !session.songs.isEmpty { Spacer().frame(height: space.size.height * 0.85) }
+                    if !session.songs.isEmpty { Spacer().frame(height: space.size.height * (reception ? 1.15 : 0.85)) }
                 }
                 .scrollTargetLayout()
                 .contentShape(Rectangle())
@@ -265,6 +277,9 @@ struct LyricsView: View {
                     .foregroundStyle(colors.lyric)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
+                // D-29 (v0.21): about a centimetre showing how much of the current song is in, while it is coming in.
+                // Decided by the song itself, as on Android: white until a block is in, gone as soon as the lyrics are.
+                if current && song.items == nil && !song.libraryOnly { Blocks(blocks: session.collecting ?? "", emptyAsPending: true).frame(width: 63, height: 8) }
             }
             .padding(16)
             .animation(.easeOut(duration: 0.2), value: cue)
@@ -457,6 +472,12 @@ struct LyricsView: View {
             .disabled(!enabled)
     }
 }
+
+/// D-81 (v0.54): the rows shown before anything is on the air.
+private let nothingOnAir = [
+    ReceptionRow(kind: "song", blocks: "", position: 0, current: false, title: "", onAir: true),
+    ReceptionRow(kind: "setlist", blocks: "", position: 0, current: false, title: "", onAir: true),
+]
 
 /// A row of the page by its scroll id: a song's title row, an item of a song, or the waiting text. The ids are
 /// made from the song's content hash, so a song placed above (D-47) does not move the page.

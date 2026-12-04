@@ -19,6 +19,7 @@ import nl.pe1mew.zangbundel.core.protocol.beacon.BeaconCodec
 import nl.pe1mew.zangbundel.core.protocol.beacon.GatheringList
 import nl.pe1mew.zangbundel.core.protocol.engine.Admission
 import nl.pe1mew.zangbundel.core.protocol.engine.SingerEngine
+import nl.pe1mew.zangbundel.core.protocol.frame.Reassembler
 import nl.pe1mew.zangbundel.core.protocol.payload.DocumentType
 import nl.pe1mew.zangbundel.core.protocol.payload.JoinRequest
 import nl.pe1mew.zangbundel.core.protocol.payload.JoinResponse
@@ -50,6 +51,15 @@ class SongInfo(
  * coming in, or for good when [libraryOnly] (the leader sends only its reference, to be shown from the library
  * [library], which the iOS app does not have); [info] null until it is in.
  */
+/**
+ * One row of the reception view (guiDesign D-81, FR-SING-05), as the Android app draws it from the same engine:
+ * [kind] `song`, `setlist` or `ahead` (one row per setlist position, [position] from 1, when the leader sends songs
+ * ahead); [blocks] one character per source block, `r` received, `p` still to come, `m` missed, empty when no frame
+ * has come yet; [title] the song's title when it was pushed, else empty; [onAir] false for a setlist entry that has
+ * no song to send.
+ */
+class ReceptionRow(val kind: String, val blocks: String, val position: Int, val current: Boolean, val title: String, val onAir: Boolean)
+
 class SungSong(val key: String, val title: String, val items: List<LyricItem>?, val libraryOnly: Boolean, val library: String, val info: SongInfo?)
 
 /**
@@ -123,6 +133,15 @@ class SingerSession(private val onChange: () -> Unit) {
         private set
     /** The current song's lines, empty while it is coming in. */
     var lyrics: List<LyricItem> = emptyList()
+        private set
+    /** The reception view's rows (D-81), refreshed every half second while joined and admitted; empty before anything is on the air. */
+    var reception: List<ReceptionRow> = emptyList()
+        private set
+    /**
+     * D-29's song bar: the current song's blocks while it is still coming in, as in [ReceptionRow.blocks]; null when
+     * no song is coming in.
+     */
+    var collecting: String? = null
         private set
     /** Counts for the development build: documents delivered and repairs made. */
     var delivered: Int = 0
@@ -205,6 +224,27 @@ class SingerSession(private val onChange: () -> Unit) {
         engine = e
         singing = job
         own.launch { e.events.collect(::happened) }
+        // D-81, D-29: the reception view and the song bar, from the engine every half second, as the Android app does.
+        own.launch {
+            while (isActive) {
+                delay(RECEPTION_EVERY_MS)
+                if (engine !== e) break
+                if (!admission.admitted) continue      // SP-43: nothing of the campfire before the code is accepted
+                val rows = e.reception()
+                if (engine !== e) break                // left or rejoined while the engine was busy
+                val titles = entries.associate { it.ref to it.shown.title }
+                val now = rows.map { r ->
+                    val kind = when (r.doc) { DocumentType.SONG -> "song"; DocumentType.SETLIST -> "setlist"; else -> "ahead" }
+                    ReceptionRow(kind, blocks(r.blocks), r.position ?: 0, r.current, r.ref?.let(titles::get) ?: "", r.onAir)
+                }
+                val waiting = entries.getOrNull(current)?.let { it.song == null && !it.libraryOnly } == true
+                val bar = if (waiting) rows.firstOrNull { it.doc == DocumentType.SONG }?.blocks?.let(::blocks) else null
+                if (same(now, reception) && bar == collecting) continue
+                reception = now
+                collecting = bar
+                onChange()
+            }
+        }
         // Lost contact is a state of the engine, not an event: looked at once a second, as the Android app does.
         own.launch {
             while (isActive) {
@@ -363,7 +403,18 @@ class SingerSession(private val onChange: () -> Unit) {
         currentRef = null
         hintedRef = null
         cleared = false
+        reception = emptyList()
+        collecting = null
         page()
+    }
+
+    private fun blocks(list: List<Reassembler.Block>): String = buildString {
+        for (b in list) append(when (b) { Reassembler.Block.RECEIVED -> 'r'; Reassembler.Block.MISSED -> 'm'; Reassembler.Block.PENDING -> 'p' })
+    }
+
+    private fun same(a: List<ReceptionRow>, b: List<ReceptionRow>) = a.size == b.size && a.indices.all { i ->
+        val x = a[i]; val y = b[i]
+        x.kind == y.kind && x.blocks == y.blocks && x.position == y.position && x.current == y.current && x.title == y.title && x.onAir == y.onAir
     }
 
     private fun keyOf(ref: SongRef) = ref.library.value + "/" + ref.song.value + "/" + ref.hash.toHex()
@@ -440,6 +491,7 @@ class SingerSession(private val onChange: () -> Unit) {
 
         private const val PRUNE_EVERY_MS = 2_000L
         private const val FOLLOW_EVERY_MS = 1_000L
+        private const val RECEPTION_EVERY_MS = 500L
         private const val FORGET_AFTER_MS = 10_000L
         private const val MAX_CAMPFIRES = 32
         /** A long evening's songs; more than this and the oldest is fetched again if the leader returns to it. */
