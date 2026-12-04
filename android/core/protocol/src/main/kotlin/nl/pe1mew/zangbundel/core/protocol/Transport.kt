@@ -114,8 +114,9 @@ interface Transport {
     class GattException(val status: Int, message: String) : Exception(message)
 
     /**
-     * The beacon could not be started because the phone has no free advertiser: other apps hold what it has
-     * (issue 11; on a phone with one instance, one other app is enough). The user can free one and try again.
+     * The beacon could not be started because the phone has no free advertiser: other apps or a system service
+     * hold what it has (issue 11; on a phone with one instance, one holder is enough). Nothing a user can switch
+     * off is known to free it (`design/test-results/2026-12-04-issue-11-huawei.md`); the caller tells the user.
      */
     class NoFreeAdvertiser(message: String) : IllegalStateException(message)
 

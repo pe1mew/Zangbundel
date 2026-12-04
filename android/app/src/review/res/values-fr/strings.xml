@@ -235,7 +235,7 @@
     <string name="join_link_invalid">Ce code QR n’est pas un feu de camp Zangbundel.</string>
     <string name="start_start">Lancer</string>
     <string name="start_failed">Le feu de camp n’a pas pu démarrer : le Bluetooth a refusé d’émettre. Réessaie, ou redémarre le Bluetooth.</string>
-    <string name="start_failed_taken">Le feu de camp n’a pas pu démarrer : une autre application émet déjà en Bluetooth et il n’y a plus de place pour le feu de camp. Désactive Quick Share, ou l’autre application qui utilise le Bluetooth, et réessaie.</string>
+    <string name="start_failed_taken">Le feu de camp n’a pas pu démarrer : l’émission Bluetooth de ce téléphone est déjà utilisée par une autre application ou par le téléphone lui-même, et il n’y en a pas de seconde libre. Réessaie plus tard, ou lance le feu de camp sur un autre téléphone. Ce téléphone peut toujours rejoindre un feu de camp.</string>
     <string name="leader_now">Maintenant</string>
     <string name="leader_state_current">en cours</string>
     <string name="leader_state_sung">chanté</string>

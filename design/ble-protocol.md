@@ -5,7 +5,7 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.65 (draft) |
+| Document version | 0.66 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -78,6 +78,7 @@
 | 0.63 | 2026-12-04 | 7.8: the beacon itself needs one advertising instance; a leader that finds none free cannot start and tells the user why (architecture A-35, issue 11). No change on the air. |
 | 0.64 | 2026-12-04 | Four places still spoke of a leader's rule that removes a silent singer after 10 minutes, which v0.38 dropped (10.9): 10.11, the row for FR-GATH-12 in 16, and open questions Q7 and Q9. They now say what 10.9 says: a singer whose leave notice does not arrive stays counted until the gathering ends. Q7 also notes that the leave is retried since v0.29. No change to the protocol. |
 | 0.65 | 2026-12-04 | 15.2 rewritten as built: the section, written before the iOS app, still named Swift-Sodium, SwiftCBOR and Apple's `Compression` framework, an MTU of typically 185, and background scanning for the beacon. The iOS singer is the shared Kotlin core with libsodium through a Kotlin binding and zlib, sees an MTU of at least 515 on the phone measured, and receives nothing in the background, for which the section now cites device test D-11 and no longer a record that did not measure it. 2.2 follows for the MTU, and the row for FR-GATH-15 in 16 no longer points to 15.2 for iOS limits. The heading no longer says "future". No change to the protocol. |
+| 0.66 | 2026-12-04 | 7.8: what the leader is told when no advertiser is free follows guiDesign v0.76: that the phone's advertising is in use, not to switch another app off, which did not help on the phone it was seen on. No change to the protocol. |
 
 ---
 
@@ -444,7 +445,7 @@ The song column is for a burst, in which all legacy sets share the frames (7.4 r
 
 ### 7.8 Degraded mode (no broadcast data channel)
 
-A leader that cannot run any data set (an Android device with a single advertising instance; an iOS device does not lead, v0.56) sets `BCAST` = 0 and `EXT` = 0. Singers then behave as in document v0.1: on every beacon `seq` change they connect after a random delay, read State, fetch changed documents by Transfer, and disconnect. The leader manages its slots with `BUSY` (section 10.8). This mode meets the FRD only for small groups and is reported to the leader as "limited capacity on this device" *(that report is not built, architecture A-35)*. Degraded mode still needs one advertising instance, for the beacon *(v0.63)*: when another app holds the phone's only one (`ADVERTISE_FAILED_TOO_MANY_ADVERTISERS`), the gathering cannot start, and the leader is told that another app is advertising and to switch it off and try again (guiDesign D-24). The app learns this only by starting the set.
+A leader that cannot run any data set (an Android device with a single advertising instance; an iOS device does not lead, v0.56) sets `BCAST` = 0 and `EXT` = 0. Singers then behave as in document v0.1: on every beacon `seq` change they connect after a random delay, read State, fetch changed documents by Transfer, and disconnect. The leader manages its slots with `BUSY` (section 10.8). This mode meets the FRD only for small groups and is reported to the leader as "limited capacity on this device" *(that report is not built, architecture A-35)*. Degraded mode still needs one advertising instance, for the beacon *(v0.63)*: when another app holds the phone's only one (`ADVERTISE_FAILED_TOO_MANY_ADVERTISERS`), the gathering cannot start, and the leader is told that the phone's advertising is in use, to try later or to start on another phone *(v0.66; was "that another app is advertising and to switch it off", which did not free it on the phone of issue 11)* (guiDesign D-24). The app learns this only by starting the set.
 
 ---
 
