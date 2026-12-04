@@ -5,7 +5,7 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.64 (draft) |
+| Document version | 0.65 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -77,6 +77,7 @@
 | 0.62 | 2026-12-02 | 10.11: a singer no longer ends a gathering on the beacon's `ENDED` flag; it ends on a verified state with `status` 1 or on the 5-minute timeout, and a singer that sees the flag and has not received the final state reads the State characteristic. Approved by the owner (`design/proposals/2026-12-02-ended-by-signed-state.md`; assessment SP-51). The singer's state diagram and the threat table of 13 follow. The leader does not change: the read of State is what a leader of 0.5.5 already serves, as read in `LeaderGattService.onRead`. |
 | 0.63 | 2026-12-04 | 7.8: the beacon itself needs one advertising instance; a leader that finds none free cannot start and tells the user why (architecture A-35, issue 11). No change on the air. |
 | 0.64 | 2026-12-04 | Four places still spoke of a leader's rule that removes a silent singer after 10 minutes, which v0.38 dropped (10.9): 10.11, the row for FR-GATH-12 in 16, and open questions Q7 and Q9. They now say what 10.9 says: a singer whose leave notice does not arrive stays counted until the gathering ends. Q7 also notes that the leave is retried since v0.29. No change to the protocol. |
+| 0.65 | 2026-12-04 | 15.2 rewritten as built: the section, written before the iOS app, still named Swift-Sodium, SwiftCBOR and Apple's `Compression` framework, an MTU of typically 185, and background scanning for the beacon. The iOS singer is the shared Kotlin core with libsodium through a Kotlin binding and zlib, sees an MTU of at least 515 on the phone measured, and receives nothing in the background, for which the section now cites device test D-11 and no longer a record that did not measure it. 2.2 follows for the MTU, and the row for FR-GATH-15 in 16 no longer points to 15.2 for iOS limits. The heading no longer says "future". No change to the protocol. |
 
 ---
 
@@ -136,7 +137,7 @@ In scope: everything that travels over the air during a gathering. Out of scope:
 | Android cannot put an app-chosen local name in an advertisement without renaming the user's Bluetooth adapter. It can send manufacturer-specific data. | Android leaders carry all beacon and data frames in manufacturer data. |
 | An iOS app can advertise only a local name and service UUIDs, and only while in the foreground. | An iOS leader cannot run the broadcast data channel. It runs the discovery beacon in text form (encoding B) and serves everything over GATT (degraded mode, section 7.8). *v0.56: so an iOS device does not lead; 6.3.* |
 | The number of simultaneous GATT connections an Android device accepts as a server is set by its Bluetooth stack and is not exposed to apps. In practice it ranges from about 4 to 15. | Connections are the scarce resource. The protocol uses them only for upstream traffic and recovery, never for routine delivery. |
-| A GATT characteristic value is at most 512 bytes; notifications carry at most MTU − 3 bytes (MTU typically 247 Android-to-Android, 185 with iOS, minimum 23). | Anything larger than a few hundred bytes goes through a chunked transfer when fetched over GATT. |
+| A GATT characteristic value is at most 512 bytes; notifications carry at most MTU − 3 bytes (MTU typically 247 Android-to-Android, at least 515 with the one iPhone measured *(v0.65; was "185 with iOS", which that phone did not show, 15.2)*, minimum 23). | Anything larger than a few hundred bytes goes through a chunked transfer when fetched over GATT. |
 | BLE device addresses on modern phones are random and rotate roughly every 15 minutes; each advertising set may use its own address. | Gathering identity and frame identity are carried in the payload, never derived from the address. |
 | Scan responses are sent only to scanners that send a scan request; link-layer backoff means a scanner does not get one on every event. | Data in scan responses is a bonus. Singers MUST NOT depend on receiving them. |
 
@@ -953,13 +954,14 @@ Link-layer encryption is deliberately not used: it would require system pairing,
 - Foreground service with the "connected device" type on the leader so advertising survives screen-off [FR-GATH-15].
 - Libraries: CBOR via `jackson-dataformat-cbor` or `cbor-java`; Ed25519 signatures and sealed boxes via libsodium (`lazysodium-android`), which gives both primitives from one audited library; DEFLATE via `java.util.zip`.
 
-### 15.2 iOS (future)
+### 15.2 iOS
 
-*v0.56: an iOS device takes part as a singer only (architecture A-34); the Leader line below is not built. The Singer line is as built in `platform/apple` (architecture A-30, A-31), except that the MTU measured is at least 515 and the crypto comes through a Kotlin binding of libsodium. v0.58, FR-GATH-24 and FR-BLE-19: with the app in front an iOS singer receives the broadcast as an Android singer does; with the app in the background or the phone locked iOS suspends it within seconds and it receives nothing (measured 2026-11-29, `design/test-results/2026-11-29-ios-leave.md`), and when the app is in front again it follows the beacon's `seq` and repairs what it missed (7.6, 10.4), as any singer that was out of reach does.*
+*As built since v0.65; until then this section was written ahead of the iOS app and named libraries the app does not use. An iOS device takes part as a singer only (v0.56, architecture A-34).*
 
-- Leader: `CBPeripheralManager`, encoding B, foreground only, degraded mode (no manufacturer data, no extended advertising): all delivery over GATT as in document v0.1.
-- Singer: `CBCentralManager`; foreground scanning without a service filter and with duplicates allowed receives manufacturer data of non-connectable advertisements; background scanning requires a service UUID filter and therefore only sees the beacon, so a backgrounded iOS singer repairs over GATT when foregrounded. Extended advertising reception on iOS 13+ with supporting hardware (`CBCentralManager.supports(.extendedScanAndConnect)`).
-- MTU typically 185; Ed25519 and sealed boxes via Swift-Sodium (libsodium), so the bytes match Android; CryptoKit covers Ed25519 and X25519 but has no sealed box, and the BLAKE2b nonce derivation would have to be hand-written. DEFLATE via the `Compression` framework; CBOR via SwiftCBOR.
+- **Singer, as built** in `platform/apple` (architecture A-30): `CBCentralManager`, written in Kotlin on the shared core. It scans in the foreground without a service filter and with duplicates allowed, which is what delivers the manufacturer data of the leader's non-connectable sets. The iPhone measured (an XR) receives the legacy carrier, about nine frames in ten on a desk, and has no extended scanning (`CBCentralManager.supports(.extendedScanAndConnect)` is false); a newer iPhone that has it was not tried, and the app scans the same way on any. The app asks for no MTU: iOS settles it, and on that phone the app saw at least 515 (`design/test-results/2026-11-29-ios-radio-probe.md`).
+- **In front only** [FR-GATH-24, FR-BLE-19]. With the app in front an iOS singer receives the broadcast as an Android singer does. With the app in the background or the phone locked it receives nothing (device test D-11, `design/test-results/2026-12-02-ios-d11.md`: no line from the app while it was away, for over two minutes and for over one); the app asks for no background mode, and iOS suspends such an app, by its own documentation within seconds, which was not measured. When it is in front again it follows the beacon's `seq` and repairs what it missed (7.6, 10.4), as any singer that was out of reach does.
+- **The same bytes as Android, from the same code.** The payloads, the CBOR codec, the frames, the erasure code and the state machines are the shared Kotlin core (architecture A-27, A-28). Ed25519 and the sealed boxes come from libsodium through a Kotlin binding (A-31), the same library Android uses through lazysodium (A-09); SHA-256 is the system's. DEFLATE is zlib, raw, with the same output cap. No part of the protocol is written in Swift.
+- **Leader: not built** (v0.56). What was foreseen: `CBPeripheralManager`, encoding B (6.3), foreground only and in degraded mode, since iOS lets an app advertise neither manufacturer data nor extended sets. Encoding B was never received whole from an iPhone (`design/proposals/2026-12-01-ios-leader.md`).
 
 ### 15.3 Simulated transport (NFR-TEST-01)
 
@@ -979,7 +981,7 @@ The protocol layer is implemented against four primitives: *advertise(setId, byt
 | FR-GATH-10, 11 | Timers (6.4), reconnection (10.9) |
 | FR-GATH-12 | `singers` in Info/State, explicit leave (9.8 op 10); no removal for silence since v0.38, the count is an upper bound (10.9) |
 | FR-GATH-13 | Persisted key and resume (10.1, 10.9) |
-| FR-GATH-15 | Foreground service (15.1), iOS limits (15.2) |
+| FR-GATH-15 | Foreground service (15.1); an iOS device does not lead (15.2), so the requirement has no iOS side |
 | FR-GATH-16, 17 | Pre-start scan and scanning while leading (10.1) |
 | FR-GATH-18 | Gathering fingerprint derived from `gid` (security table, 13) |
 | FR-GATH-19, 20, 21, 22, 23 | Join QR code: payload with `pk`, verification, QR-only mode, install page, no camera permission (6.5, 10.2) |
