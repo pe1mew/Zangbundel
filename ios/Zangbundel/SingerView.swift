@@ -119,32 +119,40 @@ struct SingerHomeView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
+            ConfigurationScreen {
                 if !model.searching {
-                    VStack(spacing: 24) {
-                        Text(L("app_name")).font(.largeTitle.bold())
-                        Text(L("ios_bluetooth_usage"))
+                    ScrollView {
+                        VStack(spacing: 24) {
+                            Text(L("app_name")).font(.largeTitle.bold())
+                            VStack(spacing: 16) {
+                                Text(L("ios_bluetooth_usage"))
+                                // FR-GATH-24, guiDesign D-89: every time, since the app keeps nothing to know it was read.
+                                Text(L("ios_stay_open")).foregroundStyle(Palette.offWhite)
+                            }
                             .multilineTextAlignment(.center)
-                        // FR-GATH-24, guiDesign D-89: every time, since the app keeps nothing to know it was read.
-                        Text(L("ios_stay_open"))
-                            .multilineTextAlignment(.center)
-                        Button(L("ios_search")) { model.search() }.buttonStyle(.borderedProminent)
+                            .padding(16).textPanel()
+                            Button(L("ios_search")) { model.search() }.buttonStyle(PrimaryButtonStyle())
+                        }
+                        .padding(24)
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
                     }
-                    .padding(32)
                 } else {
                     campfires
                 }
             }
             .navigationTitle(L("app_name"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button(L("settings_name")) { naming = true } }
+                ToolbarItem(placement: .topBarLeading) { Button(L("settings_name")) { naming = true }.tint(Palette.fireOrangeLight) }
                 #if DEBUG
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("Test") {
                         NavigationLink("Conformance corpus") { ConformanceView() }
                         NavigationLink("Radio probe") { RadioProbeView() }
                     }
+                    .tint(Palette.fireOrangeLight)
                 }
                 #endif
             }
@@ -171,6 +179,8 @@ struct SingerHomeView: View {
                 print("singer: name \(kept == nil ? "not written" : "kept, \(kept!.count) characters"), read back \(SingerSettings.name().count) characters, "
                       + "folder \(SingerSettings.excludedFromBackup() ? "excluded from backup" : "not marked"), file \(SingerSettings.fileState())")
             }
+            // `-singer search`: only searches, so the list can be looked at from the Mac.
+            if value("-singer") == "search" { model.search() }
             if value("-singer") == "auto" {
                 model.autoCode = value("-code")
                 model.autoRetry = value("-retry")
@@ -185,32 +195,55 @@ struct SingerHomeView: View {
 
     @ViewBuilder private var campfires: some View {
         let session = model.session
-        List {
-            switch session.bluetooth {
-            case "off": Text(L("ios_bluetooth_off"))
-            case "not_allowed": Text(L("ios_bluetooth_denied"))
-            case "not_supported": Text(L("ios_bluetooth_unsupported"))
-            default:
-                if session.campfires.isEmpty {
-                    HStack { ProgressView(); Text(L("home_searching")) }
-                } else {
-                    Section(L("home_nearby")) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                switch session.bluetooth {
+                case "off": notice(L("ios_bluetooth_off"))
+                case "not_allowed": notice(L("ios_bluetooth_denied"))
+                case "not_supported": notice(L("ios_bluetooth_unsupported"))
+                default:
+                    if session.campfires.isEmpty {
+                        HStack(spacing: 12) { ProgressView().tint(Palette.white); Text(L("home_searching")) }
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(16).textPanel()
+                    } else {
+                        Text(L("home_nearby")).font(.headline).padding(.top, 8).accessibilityAddTraits(.isHeader)
                         ForEach(session.campfires, id: \.id) { campfire in
                             Button {
                                 if campfire.needsCode { code = ""; asking = campfire } else { model.join(campfire, code: nil) }
                             } label: {
-                                VStack(alignment: .leading) {
-                                    Text(campfire.name).font(.headline)
-                                    if campfire.needsCode {
-                                        Text(L("start_code")).font(.footnote).foregroundStyle(.secondary)
-                                    }
-                                }
+                                card(campfire)
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
             }
+            .padding(16)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    private func notice(_ text: String) -> some View {
+        Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(16).textPanel()
+    }
+
+    /// A campfire as Android's list shows it (guiDesign D-22, D-36): the name, the two words and the signal, and a
+    /// lock when it asks for a join code; the strongest first, as the session sorts them.
+    private func card(_ campfire: Campfire) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(campfire.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.white)
+                Text(fingerprintText(campfire) + " · " + signalText(campfire.rssi)).font(.system(size: 13)).foregroundStyle(Palette.offWhite)
+            }
+            Spacer(minLength: 0)
+            if campfire.needsCode { Text("🔒").accessibilityLabel(L("start_code")) }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .textPanel()
+        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -251,15 +284,30 @@ struct NameView: View {
     }
 }
 
-/// The lyric page of a campfire: the song the leader sent, large, with the screen kept on.
+/// The lyric page of a campfire (guiDesign D-27, D-15, D-17, D-20, D-36, D-37, D-43; proposal 2026-12-04 stage 2):
+/// edge to edge in black or white, night first; a header strip with the campfire's name, its two words and the
+/// state; a tap on the strip, or a long press on the lyrics, shows the toolbar with the theme, the five sizes and leaving. The theme and the size
+/// last as long as the app is in memory: the iOS app stores nothing but the name (architecture A-34).
 struct LyricsView: View {
     @ObservedObject var model: SingerModel
     @State private var code = ""
+    @State private var toolbar = false
+    @State private var touched = 0
+    @State private var confirmLeave = false
+    @State private var explainWords = false
+    /// The first item in view, kept through a rotation (FR-DISP-04).
+    @State private var top: Int?
+    @State private var cue = false
+    private let look = LyricLook.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var colors: LyricColors { look.night ? .night : .day }
 
     private var statusText: String {
         switch model.session.status {
         case "connecting": return L("singer_connecting")
         case "connected": return L("singer_connected")
+        case "reconnecting": return L("singer_reconnecting")
         case "wrong_code": return L("ios_status_needs_code")
         case "refused": return L("ios_status_refused")
         case "ended": return L("singer_ended")
@@ -269,25 +317,35 @@ struct LyricsView: View {
 
     var body: some View {
         let session = model.session
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    if session.lyrics.isEmpty {
-                        Text(session.status == "ended" ? L("summary_title") : L("singer_waiting"))
-                            .foregroundStyle(.secondary).padding(.top, 40)
-                    } else {
-                        Text(session.title).font(.title2.bold()).padding(.bottom, 8)
-                        ForEach(Array(session.lyrics.enumerated()), id: \.offset) { _, item in
-                            row(item)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+        let ended = session.status == "ended"
+        ZStack(alignment: .top) {
+            colors.background.ignoresSafeArea()
+            VStack(spacing: 0) {
+                if ended { endedBanner } else { strip }
+                page
             }
-            .navigationTitle((session.joined?.name ?? "") + (statusText.isEmpty ? "" : " · " + statusText))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("singer_leave")) { session.leave() } } }
+            if toolbar && !ended { toolbarView.padding(.top, 28).transition(.opacity) }
+        }
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
+        .preferredColorScheme(look.night ? .dark : .light)
+        .simultaneousGesture(TapGesture().onEnded { touched += 1 })
+        .task(id: touched) {
+            // D-17: the toolbar goes three seconds after the last touch.
+            guard toolbar else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { withAnimation { toolbar = false } }
+        }
+        .onChange(of: session.song) { _, song in
+            // D-43: a new song is announced, not interrupted: to its start, the bar lit, two short taps of the phone.
+            // By the song's hash, so a song with the same title as the one before is announced too.
+            guard !song.isEmpty else { return }
+            top = 0
+            cue = true
+            let tap = UIImpactFeedbackGenerator(style: .medium)
+            tap.impactOccurred()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { tap.impactOccurred() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { cue = false }
         }
         // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.
         .alert(L("code_title", session.joined?.name ?? ""), isPresented: Binding(get: { session.status == "wrong_code" }, set: { _ in })) {
@@ -301,17 +359,127 @@ struct LyricsView: View {
         } message: {
             Text(L("code_wrong"))
         }
+        .alert(L("singer_leave_title"), isPresented: $confirmLeave) {
+            Button(L("singer_leave"), role: .destructive) { session.leave() }
+            Button(L("singer_stay"), role: .cancel) {}
+        } message: {
+            Text(L("singer_leave_text"))
+        }
+        .alert(L("words_title"), isPresented: $explainWords) {
+            Button(L("words_close"), role: .cancel) {}
+        } message: {
+            Text(L("words_text"))
+        }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    @ViewBuilder private func row(_ item: LyricItem) -> some View {
-        switch item.kind {
-        case "line": Text(item.text).font(.system(size: 28))
-        case "remark": Text(item.text).font(.system(size: 20)).italic().foregroundStyle(.secondary)
-        case "gap": Spacer().frame(height: 14)
-        default: Text(heading(item)).font(.headline).foregroundStyle(.secondary).padding(.top, 16)
+    /// D-20, D-36: 24 points, the name · the two words · the state; only the name gives way when it is narrow.
+    private var strip: some View {
+        HStack(spacing: 0) {
+            Text(model.session.joined?.name ?? "").lineLimit(1).truncationMode(.tail).layoutPriority(0)
+            Text(" · ").fixedSize()
+            Text(model.session.joined.map(fingerprintText) ?? "").underline().fixedSize()
+                .onTapGesture { explainWords = true }
+                .accessibilityAddTraits(.isButton)
+            Text(" · " + statusText).fixedSize()
+            Spacer(minLength: 0)
         }
+        .font(.system(size: 13))
+        .foregroundStyle(colors.secondary)
+        .padding(.horizontal, 16)
+        .frame(height: 24)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { withAnimation { toolbar.toggle() } }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction { withAnimation { toolbar.toggle() } }
+    }
+
+    /// D-34 (v0.19), as on Android: once ended, an orange bar with a warning sign; a tap leaves.
+    private var endedBanner: some View {
+        Button { model.session.leave() } label: {
+            HStack(spacing: 12) {
+                Text("⚠").font(.system(size: 18))
+                Text(L("singer_ended_banner", model.session.joined?.name ?? "")).font(.system(size: 15, weight: .bold)).lineLimit(2)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Palette.nightBlueDark)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Palette.fireOrange)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var page: some View {
+        let session = model.session
+        let size = UIFontMetrics.default.scaledValue(for: lyricSizes[look.size])
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if session.title.isEmpty && session.lyrics.isEmpty {
+                    Text(session.status == "ended" ? L("summary_title") : L("singer_waiting"))
+                        .foregroundStyle(colors.secondary).padding(16).id(-1)   // never the title row's id
+                } else {
+                    // D-16: the current song's title row carries the orange bar; D-43 lights it wider for a second.
+                    HStack(spacing: 12) {
+                        Rectangle().fill(Palette.fireOrange).frame(width: cue ? 8 : 4, height: 24)
+                        Text(session.title).font(.system(size: UIFontMetrics.default.scaledValue(for: 22), weight: .bold)).foregroundStyle(colors.lyric)
+                    }
+                    .padding(16).id(0)
+                    ForEach(Array(session.lyrics.enumerated()), id: \.offset) { i, item in
+                        row(item, size: size).padding(.horizontal, 16).id(i + 1)
+                    }
+                    Spacer().frame(height: 120)
+                }
+            }
+            .scrollTargetLayout()
+            // D-17: a long press anywhere on the lyrics shows the toolbar too, a larger target than the strip.
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 0.5) { withAnimation { toolbar = true }; touched += 1 }
+        }
+        .scrollPosition(id: $top, anchor: .top)
+        .animation(.easeOut(duration: 0.2), value: cue)
+    }
+
+    @ViewBuilder private func row(_ item: LyricItem, size: CGFloat) -> some View {
+        switch item.kind {
+        case "line":
+            LyricLine(text: item.text, size: size, color: colors.lyric)
+        case "remark": Text(item.text).font(.system(size: UIFontMetrics.default.scaledValue(for: 16))).italic().foregroundStyle(colors.secondary)
+        case "gap": Spacer().frame(height: 12)
+        default:
+            Text(heading(item)).font(.system(size: UIFontMetrics.default.scaledValue(for: 14))).foregroundStyle(colors.secondary).padding(.top, 20)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// D-17: the toolbar of stage 2: the theme, smaller and larger, and leaving (Android has leaving in the songlist
+    /// sheet, which comes with stage 3).
+    private var toolbarView: some View {
+        HStack(spacing: 4) {
+            toolButton(look.night ? L("toolbar_day") : L("toolbar_night")) {
+                #if DEBUG
+                print("singer: theme button tapped")
+                #endif
+                look.night.toggle(); touched += 1
+            }
+            toolButton(L("toolbar_smaller"), enabled: look.size > 0) { look.size -= 1; touched += 1 }
+            toolButton(L("toolbar_larger"), enabled: look.size < lyricSizes.count - 1) { look.size += 1; touched += 1 }
+            toolButton(L("sheet_leave")) { withAnimation { toolbar = false }; confirmLeave = true }
+        }
+        .padding(6)
+        // D-17: the toolbar is dark in both themes.
+        .background(Palette.nightBlueDark.opacity(0.9), in: Capsule())
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func toolButton(_ text: String, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        Button(text, action: action)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(enabled ? Palette.white : Palette.offWhite.opacity(0.4))
+            .padding(.horizontal, 10).frame(minHeight: 48)
+            .disabled(!enabled)
     }
 
     /// A section's own label, or one made here in the phone's language (song-format 7.1).

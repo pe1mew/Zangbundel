@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import nl.pe1mew.zangbundel.core.model.GatheringId
+import nl.pe1mew.zangbundel.core.model.SingerState
 import nl.pe1mew.zangbundel.core.model.toHexString2
 import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.beacon.Beacon
@@ -76,10 +77,16 @@ class SingerSession(private val onChange: () -> Unit) {
     /** The campfire joined, or null on the list. */
     var joined: Campfire? = null
         private set
-    /** While joined: `connecting`, `connected`, `wrong_code` (the leader refused the code: [enterCode]), `refused` or `ended`. */
+    /**
+     * While joined: `connecting`, `connected`, `reconnecting` (contact with the leader lost and being looked for,
+     * FR-GATH-10), `wrong_code` (the leader refused the code: [enterCode]), `refused` or `ended`.
+     */
     var status: String = ""
         private set
     var title: String = ""
+        private set
+    /** The content hash of the song on the page, empty when none: changes when the leader moves to another song, also one of the same title. */
+    var song: String = ""
         private set
     var lyrics: List<LyricItem> = emptyList()
         private set
@@ -164,6 +171,22 @@ class SingerSession(private val onChange: () -> Unit) {
         engine = e
         singing = job
         own.launch { e.events.collect(::happened) }
+        // Lost contact is a state of the engine, not an event: looked at once a second, as the Android app does.
+        own.launch {
+            while (isActive) {
+                delay(FOLLOW_EVERY_MS)
+                if (engine !== e) break
+                val next = when (e.machine.state) {
+                    SingerState.RECONNECTING -> if (status == "connected") "reconnecting" else null
+                    SingerState.LISTENING, SingerState.REPAIRING -> if (status == "reconnecting") "connected" else null
+                    // As Android does: the engine's end counts even if its event did not reach this session.
+                    SingerState.ENDED -> if (status != "ended") "ended" else null
+                    else -> null
+                }
+                if (next == "ended") forget()
+                if (next != null) { status = next; onChange() }
+            }
+        }
         e.start()
     }
 
@@ -230,6 +253,7 @@ class SingerSession(private val onChange: () -> Unit) {
         if (now == null) return // cleared by the leader: the page stays as it is (guiDesign D-65)
         if (!turnTo(now)) {
             title = body.title ?: ""
+            song = ""
             lyrics = emptyList()
         }
     }
@@ -254,6 +278,7 @@ class SingerSession(private val onChange: () -> Unit) {
     private fun turnTo(key: String): Boolean {
         val song = received[key] ?: return false
         title = song.meta.title
+        this.song = key
         lyrics = items(song)
         return true
     }
@@ -262,6 +287,7 @@ class SingerSession(private val onChange: () -> Unit) {
         received.clear()
         current = null
         title = ""
+        song = ""
         lyrics = emptyList()
     }
 
@@ -331,6 +357,7 @@ class SingerSession(private val onChange: () -> Unit) {
             truncateChars(text.filterNot { it.isWhitespace() || it.isISOControl() }, CODE_MAX_CHARS)
 
         private const val PRUNE_EVERY_MS = 2_000L
+        private const val FOLLOW_EVERY_MS = 1_000L
         private const val FORGET_AFTER_MS = 10_000L
         private const val MAX_CAMPFIRES = 32
         /** A long evening's songs; more than this and the oldest is fetched again if the leader returns to it. */

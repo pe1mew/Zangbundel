@@ -74,7 +74,7 @@ Zangbundel/
 │   ├── ble/                      ← BLE sequence diagrams per scenario (.puml/.svg/.png)
 │   ├── icon/                     ← app icon master, launcher layers, feature graphic
 │   └── icon-proposals/           ← the six icon proposals and their contact sheet
-├── scripts/check-design.sh       ← cross-document consistency check; ios-strings.py writes the iOS string catalogs from the Android string files and ios/strings/ (A-33); store-metadata.sh writes fastlane/ from docs/store-listing/; fdroid-container-test.sh builds as F-Droid does; check-translation.py checks the app's languages, test-check-translation.py checks that check
+├── scripts/check-design.sh       ← cross-document consistency check; ios-strings.py writes the iOS string catalogs from the Android string files and ios/strings/ (A-33); ios-assets.py writes the iOS icon, launch screen, backdrop, palette and fingerprint words from the Android and design files (A-33); store-metadata.sh writes fastlane/ from docs/store-listing/; fdroid-container-test.sh builds as F-Droid does; check-translation.py checks the app's languages, test-check-translation.py checks that check
 ├── fastlane/metadata/android/    ← F-Droid's store texts and graphics, generated; never edit by hand
 ├── docs/
 │   ├── RUNBOOK.md                ← Google Play setup, signing, tracks, release flow

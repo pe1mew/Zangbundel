@@ -208,6 +208,75 @@
         }
       }
     },
+    "home_signal_fair" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Reichweite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within reach"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnen bereik"
+          }
+        }
+      }
+    },
+    "home_signal_strong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganz nah"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close by"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dichtbij"
+          }
+        }
+      }
+    },
+    "home_signal_weak" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weit weg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Far away"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver weg"
+          }
+        }
+      }
+    },
     "ios_bluetooth_denied" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -553,6 +622,29 @@
         }
       }
     },
+    "sheet_leave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Lagerfeuer verlassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the campfire"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kampvuur verlaten"
+          }
+        }
+      }
+    },
     "singer_connected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -622,6 +714,29 @@
         }
       }
     },
+    "singer_ended_banner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist zu Ende · tippen zum Verlassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has ended · tap to leave"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is beëindigd · tik om te verlaten"
+          }
+        }
+      }
+    },
     "singer_leave" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -641,6 +756,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verlaten"
+          }
+        }
+      }
+    },
+    "singer_leave_text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du siehst dann die Liedtexte nicht mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will no longer see the lyrics."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ziet de liedteksten dan niet meer."
+          }
+        }
+      }
+    },
+    "singer_leave_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Lagerfeuer verlassen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the campfire?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kampvuur verlaten?"
+          }
+        }
+      }
+    },
+    "singer_reconnecting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbinde neu…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reconnecting…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opnieuw verbinden…"
+          }
+        }
+      }
+    },
+    "singer_stay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blijven"
           }
         }
       }
@@ -802,6 +1009,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het kampvuur is afgelopen"
+          }
+        }
+      }
+    },
+    "toolbar_day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag"
+          }
+        }
+      }
+    },
+    "toolbar_larger" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groter"
+          }
+        }
+      }
+    },
+    "toolbar_night" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacht"
+          }
+        }
+      }
+    },
+    "toolbar_smaller" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleiner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleiner"
+          }
+        }
+      }
+    },
+    "welcome_version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "version %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "versie %@"
+          }
+        }
+      }
+    },
+    "words_close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluiten"
+          }
+        }
+      }
+    },
+    "words_text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die zwei Wörter gehören zu genau diesem Lagerfeuer. Sie entstehen aus dem Schlüssel, den das Telefon der*des Leiter*in für dieses Lagerfeuer erzeugt hat; das nächste Lagerfeuer bekommt einen neuen Schlüssel und andere Wörter.\n\nBitte die*den Leiter*in, die Wörter laut zu sagen. Siehst du dieselben Wörter, bist du am richtigen Lagerfeuer. Ist dein Telefon auf eine andere Sprache eingestellt als das der*des Leiter*in, siehst du dieselben Wörter übersetzt.\n\nMit diesem Schlüssel unterschreibt die*der Leiter*in jedes Lied. Dein Telefon zeigt nur Lieder mit dieser Unterschrift, also kann niemand sonst Lieder in dieses Lagerfeuer bringen. Dein Name ist verschlüsselt: Nur die*der Leiter*in kann ihn lesen. Die Liedtexte selbst sind nicht geheim.\n\nDie Wörter sind eine Hilfe, kein Schloss: Zwei Lagerfeuer können dieselben Wörter haben, zufällig oder mit Absicht. Wenn du den QR-Code der*des Leiter*in scannst, bist du immer am richtigen Lagerfeuer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two words belong to this one campfire. They are made from the key that the leader's phone created for this campfire; the next campfire gets a new key and other words.\n\nAsk the leader to say the words aloud. If you see the same words, you are at the right campfire. If your phone is set to another language than the leader's, you see the same words translated.\n\nWith that key the leader signs every song. Your phone shows only songs with that signature, so nobody else can put songs into this campfire. Your name is encrypted: only the leader can read it. The lyrics themselves are not secret.\n\nThe words are a help, not a lock: two campfires can have the same words, by chance or on purpose. If you scan the leader's QR code, you are always at the right campfire."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De twee woorden horen bij dit ene kampvuur. Ze zijn gemaakt uit de sleutel die de telefoon van de leider voor dit kampvuur heeft bedacht; een volgend kampvuur krijgt een nieuwe sleutel en andere woorden.\n\nLaat de leider de woorden hardop zeggen. Zie je dezelfde woorden, dan zit je bij het goede kampvuur. Staat je telefoon in een andere taal dan die van de leider, dan zie je dezelfde woorden vertaald.\n\nMet die sleutel zet de leider een handtekening onder elk lied. Je telefoon laat alleen liederen zien met die handtekening, dus een ander kan geen liederen in dit kampvuur zetten. Je naam is versleuteld: alleen de leider kan hem lezen. De liedteksten zelf zijn niet geheim.\n\nDe woorden zijn een hulpmiddel, geen slot: twee kampvuren kunnen dezelfde woorden hebben, bij toeval of expres. Wie de QR-code van de leider scant, zit altijd bij het goede kampvuur."
+          }
+        }
+      }
+    },
+    "words_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die zwei Wörter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two words"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De twee woorden"
           }
         }
       }

@@ -5,8 +5,22 @@ import SwiftUI
 /// song the leader sends. Debug builds also have the conformance corpus and the radio probe behind *Test*.
 @main
 struct ZangbundelApp: App {
+    /// D-05: the welcome screen once while the app stays in memory; the app's struct lives as long as the process.
+    @State private var welcomed = false
+
     var body: some Scene {
         WindowGroup {
+            ZStack {
+                screens
+                if !welcomed {
+                    WelcomeView { withAnimation(.easeOut(duration: 0.2)) { welcomed = true } }.transition(.opacity)
+                }
+            }
+            .preferredColorScheme(.dark)
+        }
+    }
+
+    @ViewBuilder private var screens: some View {
 #if DEBUG
             // `-probe listen|send|ruler` starts the radio probe at once, so a run can be driven from the Mac.
             if let i = CommandLine.arguments.firstIndex(of: "-probe"), i + 1 < CommandLine.arguments.count {
@@ -17,6 +31,5 @@ struct ZangbundelApp: App {
 #else
             SingerHomeView()
 #endif
-        }
     }
 }
