@@ -29,9 +29,23 @@ The two lines of the stack are those of 2026-11-28 (`design/test-results/2026-11
 
 At the owner's word the text was changed the same day (guiDesign v0.76 D-24): it no longer names Quick Share, and says that the phone's Bluetooth advertising is in use by another app or by the phone itself, to try later or to start the campfire on another phone, and that the phone can still sing along. Seen on this phone at 13:34 with a debug build of that change: the same two lines in the log, and on the start screen *Het kampvuur kon niet starten: de Bluetooth-uitzending van deze telefoon is al in gebruik door een andere app of door de telefoon zelf, en er is geen tweede vrij. Probeer het later opnieuw, of start het kampvuur op een andere telefoon. Meezingen kan op deze telefoon wel.*, in eight lines above the button, the setlist choice shrunk to make room; nothing cut off.
 
+## The text in five languages, and a dialog
+
+The same afternoon, the debug app switched through its own language setting (*Instellingen → Taal*), a failed start each time:
+
+| Language | The text | The setlist list above it |
+|---|---|---|
+| Dutch | 8 lines, complete | shrunk, its choice visible |
+| English | 7 lines, complete | shrunk, visible |
+| German | 9 lines, complete | squeezed to a sliver, its choice gone |
+| French | 8 lines, complete | just visible |
+| Italian | 7 lines, complete | visible |
+
+As a line under the choices the longer text took the setlist list's room. At the owner's word it became a dialog with *Klaar* (guiDesign v0.77, D-24 and D-67, on the start and the resume screen). Seen in German at 16:07: the whole text in the dialog with *Fertig*; after *Fertig* the start screen as before, *Keine Setlist* and *Starten* in view. The app was set back to the phone's language afterwards.
+
 ## Not covered
 
 - **What does free the advertiser.** Nothing tried here did. Other switches under the phone's Google settings were not tried.
 - Whether this is so on every Huawei of this kind or on this one's settings. On 2026-10-25 the radio check opened one set on this phone (`2026-10-25-F-01.md`).
 - This phone's system report does not list who holds an advertiser, as a Samsung's does; the holder is taken from the log.
-- The resume screen's use of the same text, and how the longer text fits there at a large font size (that screen does not scroll); English, German, French and Italian on a screen; another phone with a single instance; a release build.
+- The resume screen's dialog on a phone: a resume needs a campfire that was running, which this phone cannot start. A large font size. Another phone with a single instance; a release build.

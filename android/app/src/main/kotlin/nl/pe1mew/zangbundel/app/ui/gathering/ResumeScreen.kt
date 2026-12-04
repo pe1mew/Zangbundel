@@ -55,10 +55,8 @@ fun ResumeScreen(offer: Gathering.ResumeOffer, now: () -> Long, onResume: suspen
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.resume_text))
             }
-            failed?.let { text ->
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(text), color = Palette.FireOrange)
-            }
+            // guiDesign D-67 (v0.77): as on the start screen, a dialog; this screen does not scroll.
+            failed?.let { StartFailedDialog(it) { failed = null } }
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = {

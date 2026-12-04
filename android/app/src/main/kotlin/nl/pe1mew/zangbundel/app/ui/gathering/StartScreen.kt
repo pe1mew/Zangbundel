@@ -7,6 +7,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -107,7 +109,8 @@ fun StartScreen() {
                     TextButton(onClick = { openBatterySettings(context) }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.battery_settings)) }
                 }
             }
-            failed?.let { Text(stringResource(it), color = Palette.FireOrangeLight, modifier = Modifier.padding(top = 8.dp)) }
+            // guiDesign D-24 (v0.77): a failed start is a dialog, so that the text never takes the setlist's room.
+            failed?.let { StartFailedDialog(it) { failed = null } }
             Spacer(Modifier.height(16.dp))
             fun start() {
                 starting = true
@@ -168,3 +171,15 @@ private fun needsNotificationQuestion(context: android.content.Context): Boolean
 private const val PROTECTION_OPEN = 0
 private const val PROTECTION_CODE = 1
 private const val PROTECTION_QR = 2
+
+/**
+ * Why a campfire could not start, or be resumed (guiDesign D-24, D-67): over the screen, which stays as it was,
+ * so the leader can choose again and try once more. A dialog has room for the longest text at any font size.
+ */
+@Composable
+internal fun StartFailedDialog(text: Int, onDismiss: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    // The slot does not scroll by itself: at a large font the longest text would be cut off.
+    text = { Text(stringResource(text), Modifier.verticalScroll(rememberScrollState())) },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+)
