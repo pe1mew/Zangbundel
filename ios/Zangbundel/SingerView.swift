@@ -181,6 +181,13 @@ struct SingerHomeView: View {
             }
             // `-singer search`: only searches, so the list can be looked at from the Mac.
             if value("-singer") == "search" { model.search() }
+            // `-setlook day 3` sets the lyric page's theme and size step as the toolbar would, so A-36 can be tried without taps.
+            if let i = arguments.firstIndex(of: "-setlook"), i + 2 < arguments.count, let step = Int(arguments[i + 2]) {
+                LyricLook.shared.night = arguments[i + 1] != "day"
+                LyricLook.shared.size = min(max(step, 0), lyricSizes.count - 1)
+            }
+            // What the lyric page will open with (A-36): the stored theme and size step, or none.
+            print("singer: lyric look stored: \(SingerSettings.look().map { "\($0.night ? "night" : "day"), step \($0.size)" } ?? "none")")
             if value("-singer") == "auto" {
                 model.autoCode = value("-code")
                 model.autoRetry = value("-retry")

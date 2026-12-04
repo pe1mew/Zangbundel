@@ -82,14 +82,12 @@ struct LyricsView: View {
             withAnimation { toolbar = false; dimmed = true }
         }
         .onChange(of: session.song) { _, song in
-            // D-43: a new song is announced, not interrupted: the page to its start, its bar lit, two short taps.
-            // By the song's hash, so a song with the same title as the one before is announced too.
+            // D-43: a new song is announced, not interrupted: the page to its start, its bar lit for a second. By the
+            // song's hash, so a song with the same title as the one before is announced too. No vibration, as on
+            // Android, until both apps have it with its switch (FR-SING-02, the owner's decision of 2026-12-04).
             guard !song.isEmpty, session.current >= 0 else { return }
             go(to: Row.title(song))
             cue = song
-            let tap = UIImpactFeedbackGenerator(style: .medium)
-            tap.impactOccurred()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { tap.impactOccurred() }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if cue == song { cue = nil } }
         }
         // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.

@@ -125,16 +125,28 @@ struct LyricColors {
 let lyricSizes: [CGFloat] = [18, 22, 28, 36, 48]
 let lyricSizeDefault = 2
 
-/// The lyric page's theme and size while the app is in memory, night and 28 first (D-02, D-18). Not stored: the
-/// iOS app keeps nothing but the singer's name (architecture A-34), where Android remembers them per device.
+/// The lyric page's theme and size, night and 28 first (D-02, D-18), remembered on the phone as Android does
+/// (FR-DISP-05, architecture A-36), in the same protected folder as the name.
 @Observable final class LyricLook {
     static let shared = LyricLook()
-    var night = true { didSet { log() } }
-    var size = lyricSizeDefault { didSet { log() } }
+    var night = true { didSet { keep() } }
+    var size = lyricSizeDefault { didSet { keep() } }
+    /// False while the stored values are being read in, so reading them does not write them back.
+    @ObservationIgnored private var loaded = false
 
-    private func log() {
+    private init() {
+        if let stored = SingerSettings.look() {
+            night = stored.night
+            size = lyricSizes.indices.contains(stored.size) ? stored.size : lyricSizeDefault
+        }
+        loaded = true
+    }
+
+    private func keep() {
+        guard loaded else { return }
+        let kept = SingerSettings.setLook(night: night, size: size)
         #if DEBUG
-        print("singer: lyric page \(night ? "night" : "day"), size \(lyricSizes[size])")
+        print("singer: lyric page \(night ? "night" : "day"), size \(lyricSizes[size]), \(kept ? "kept" : "not kept")")
         #endif
     }
 }

@@ -2,7 +2,8 @@
 import Foundation
 import ZangbundelCore
 
-/// The one thing the iOS app keeps about its user: the name a singer chose for the leader (FR-SING-01).
+/// What the iOS app keeps: the name a singer chose for the leader (FR-SING-01), and the lyric page's theme and text
+/// size (FR-DISP-05, architecture A-36), which say nothing about who uses the phone.
 ///
 /// It is a small file in the app's own Application Support folder, in a folder iOS is told to leave out of
 /// every backup, written with data protection. It is deliberately not in `UserDefaults`, which is copied
@@ -41,6 +42,32 @@ enum SingerSettings {
             return clean
         } catch {
             return nil
+        }
+    }
+
+    private static var lookFile: URL? { folder?.appendingPathComponent("lyric-look.txt", isDirectory: false) }
+
+    /// The lyric page's theme and size step as stored (A-36), or nil when none is stored or it cannot be read.
+    static func look() -> (night: Bool, size: Int)? {
+        guard let lookFile, let data = try? Data(contentsOf: lookFile), data.count <= 32, let text = String(data: data, encoding: .utf8) else { return nil }
+        let parts = text.split(separator: " ")
+        guard parts.count == 2, let night = Int(parts[0]), let size = Int(parts[1]), night == 0 || night == 1 else { return nil }
+        return (night == 1, size)
+    }
+
+    /// Keeps the lyric page's theme and size step beside the name, with the same protection; false when it could not.
+    @discardableResult
+    static func setLook(night: Bool, size: Int) -> Bool {
+        guard var folder, let lookFile else { return false }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try folder.setResourceValues(values)
+            try Data("\(night ? 1 : 0) \(size)".utf8).write(to: lookFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            return true
+        } catch {
+            return false
         }
     }
 

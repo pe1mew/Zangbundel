@@ -4,7 +4,7 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.49 (draft) |
+| Document version | 0.50 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
@@ -61,6 +61,7 @@
 | 0.47 | 2026-12-04 | A-35 gets a note of what was seen on the phone of issue 11 the same day: the failure is recognised and shown, the advice to switch Quick Share off did not help, and the text no longer gives it (guiDesign v0.76). No decision changes. |
 | 0.48 | 2026-12-04 | A-33 extended, the owner's answer to point 2 of the iOS look proposal: the iOS app's shared assets (icon, launch screen, backdrop, palette, fingerprint words) are generated from the Android and design files by `scripts/ios-assets.py`, as its texts are, with the icon's PNG committed beside its SVG. A-33's text on the strings is unchanged. |
 | 0.49 | 2026-12-04 | A-33's note on the shared assets: the iOS icon and launch artwork are rendered from the Android launcher icon, at the owner's word, no longer from the master SVG. No decision changes. |
+| 0.50 | 2026-12-04 | A-36: on an iPhone the lyric page's theme and text size are kept beside the name (FR-DISP-05), narrowing A-34's "nothing but the singer's name". |
 
 ---
 
@@ -272,6 +273,8 @@ Every decision is numbered **A-nn** and carries a status. **Fixed** means it was
 
 **A-35 — A phone with one advertising instance leads, in degraded mode.** *Decided 2026-12-04 (owner, on issue 11: "Agree, write them in").* It supersedes one clause of A-01: only a device without peripheral mode can join but not lead; a device that has peripheral mode and no multiple advertising sets leads as ble-protocol 7.8 says, with the beacon as its one set and everything else over connections. That is what the app has done since it was built (`Gathering.canLead` asks for peripheral mode only) and what the first radio check found on such a phone (`design/test-results/2026-10-25-F-01.md`); A-01, ble-protocol 7.8 and guiDesign D-24 now say the same. Four points, as decided: (1) such a phone may lead; (2) its home screen shows the lead button, and the text of D-24 is for a phone without peripheral mode; (3) when the phone has no free advertiser at the moment of starting, because another app holds it, the start screen says so and what to do (`Transport.NoFreeAdvertiser`, the text `start_failed_taken`, D-24 as amended); (4) the app finds this out when *Starten* is tapped and not before: whether an advertiser is free changes from minute to minute and Android offers no way to ask without starting one. The same text is shown when a resumed campfire fails for that reason. *Not built:* the line "limited capacity on this device" that ble-protocol 7.8 promises a leader in degraded mode. *Not tried:* the advice itself. On the phone of issue 11 it was Google's Nearby that held the advertiser, which a user knows as Quick Share; that switching it off frees the advertiser is an assumption until that phone shows it. Nor is it known whether a campfire started again within the minute after its own end can meet its own beacon still on the air on such a phone, in which case "another app" would be wrong. *Seen on that phone on 2026-12-04 (`design/test-results/2026-12-04-issue-11-huawei.md`, v0.47):* the start screen showed the text and stayed; with Quick Share switched off, and after Bluetooth off and on, the start still failed, the log pointing to Google Play services as the holder. What frees it was not found, so the text no longer says to switch Quick Share off: it says the phone's advertising is in use, to try later or to start on another phone (guiDesign D-24, v0.76).
 
+**A-36 — On an iPhone the lyric page's theme and text size are kept beside the name.** *Decided 2026-12-04 (the owner left it to the session: "elaborate on decisions and decide").* FR-DISP-05 (MUST) says the text size "is remembered", and FRD 2.4 makes it hold on iOS; A-34's "stores nothing but the singer's name" did not allow it, so the iPhone forgot the theme and the size when it was closed (guiDesign D-91, v0.78). The iOS app now keeps the theme (night or day) and the size step in a second small file, `lyric-look.txt`, in the same folder as the name, with the same protection: kept out of every backup, written with data protection, removed with the app (A-32). Neither says anything about who uses the phone, and Android keeps the same two per device (A-12). The alternative, an exception for iOS in the FRD, was not taken: a singer would set the size again at every campfire, for no gain in privacy. This narrows A-34's "nothing but the singer's name" to "the singer's name and these two settings"; the rest of A-34 stands, the join code is still kept nowhere (A-32), and the notice to keep the app open is still shown every time (guiDesign D-89). Assessment SP-52.
+
 ---
 
 ## 4. Module layout
@@ -377,6 +380,7 @@ The leader persists a resume record in `noBackupFilesDir/gathering/resume.cbor` 
 | APK copy for sharing, exports for the share sheet | `cacheDir/share/` | deleted when the share sheet returns and at every start | never |
 
 | **iOS** (A-32): the singer's display name | file `Application Support/private/singer-name.txt`, folder excluded from backups | emptying the field; removing the app. The iOS app has no "remove all data" yet | never |
+| **iOS** (A-36): the lyric page's theme and text size step | file `Application Support/private/lyric-look.txt`, beside the name, with its protection | removing the app; emptying the name leaves it | never |
 
 "Remove all data" (FR-DATA-07) deletes the database, the library files, the settings, the gathering directory and the cache, and returns the app to its first-use state.
 

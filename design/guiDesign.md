@@ -4,7 +4,7 @@
 |---|---|
 | Document | GUI design: screen families, welcome screen, backgrounds, themes, typography |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.81 (draft) |
+| Document version | 0.82 (draft) |
 | Date | 2026-12-04 |
 | Author | Remko Welling |
 | Status | Draft for review |
@@ -93,6 +93,7 @@
 | 0.79 | 2026-12-04 | D-91 amended for stage 3 of the iOS look, at the owner's word: the whole setlist as one page, the round buttons, the song list with *Kampvuur verlaten*, song info in the toolbar, line taps and verse swipes; the strip centred and a ‹ back button that asks before leaving (both the owner's). Android's strip is to be centred later. |
 | 0.80 | 2026-12-04 | D-91 amended for stage 4 of the iOS look, at the owner's word: the reception view of D-81 on the iPhone, and D-29's song bar on a song still coming in. D-90: the iPhone's app icon and launch artwork are Android's launcher icon (the owner). |
 | 0.81 | 2026-12-04 | D-20: the singer's strip is centred on Android too, as on the iPhone (the owner). Built and seen on the S9. |
+| 0.82 | 2026-12-04 | D-91: on the iPhone the lyric page's theme and size are remembered (architecture A-36, FR-DISP-05), and a new song no longer vibrates, as on Android, until D-43's switch comes to both apps (FR-SING-02). The owner left both to the session. |
 
 ---
 
@@ -366,8 +367,8 @@ The leader prepares at home, with light and time, and leads at the fire, in the 
 - **The round buttons and the song list** (v0.79; D-30, D-31): previous song (or this song's start), the song list, next song, dimmed after 3 s. The list has the current song first with the orange bar, the others with a check, and *Kampvuur verlaten* pinned under it, in view however long the list. The list is dark in both themes, as Android's is; D-31's "in the theme's colours" holds for neither app. There is no songbook tab (D-40): the iOS app has no library.
 - **Back** (v0.79, the owner): an iPhone has no back button, so the strip has a ‹ at its left, and a swipe in from the left edge does the same: it asks before leaving, as Android's back does (D-34).
 - **The toolbar of D-17**, dark in both themes, shown by a tap on the strip or a long press on the lyrics and gone 3 s after the last touch, has the theme, smaller and larger, and song info (v0.79: D-33, D-45, FR-SING-15, of the song at the top of the page, as on Android, its library always *Ontvangen van de leider*). Fit to width, brightness, keep-screen-on (D-89 says why) and follow-the-leader are not. In v0.78 it had *Kampvuur verlaten*, until the song list existed.
-- **The theme and the size are not remembered** when the app is closed, unlike D-18 and D-17 on Android: the iOS app stores nothing but the singer's name (architecture A-34). **This does not meet FR-DISP-05's "the setting is remembered"**, a MUST that holds on iOS (FRD 2.4); open for the owner: store them, or an FRD exception.
-- **A pushed song** (D-43) turns the page to its start with the orange bar of the title row widened for a second and two short taps of the phone, always: the iOS app has no settings for *Trillen bij nieuw lied*. **This does not meet FR-SING-02's switch for the vibration**; open for the owner with FR-DISP-05 above.
+- **The theme and the size are remembered** (v0.82, architecture A-36), as on Android: kept beside the singer's name. Until v0.81 they were forgotten when the app closed, which did not meet FR-DISP-05.
+- **A pushed song** (D-43) turns the page to its start with the orange bar of the title row widened for a second and, since v0.82, no vibration: Android has none yet either, so D-43's *Trillen bij nieuw lied* comes to both apps together, with its switch (FR-SING-02: the vibration is optional). Until v0.81 the iPhone tapped twice with no way to switch it off.
 - **The end** (D-34): the strip becomes the orange bar with the warning sign; a tap leaves.
 - **The reception view** (v0.80, stage 4; D-81, FR-SING-05): as on Android, opened only by pressing and holding the strip and closed by a tap; an island at the bottom, night blue dark in both themes, with the round buttons and the chip standing above it; *Lijst* and a row per setlist position when the leader sends songs ahead, otherwise *Lied* and *Lijst*; empty rows before anything is on the air. The song bar of D-29 is on the current song's title row while it is coming in, so the text *Wordt ontvangen…* is no longer the only sign of it. Seen on the XR: the island with all three colours, the buttons above it. Not yet seen: the song bar, the empty rows, VoiceOver.
 - **Not on an iPhone yet:** follow-the-leader (FR-SING-12, SHOULD); song info from a long press on a song's title (D-33).
