@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.7 after the tag (2026-12-04, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.7` on `bc98fad` builds the same APK as CI and the Mac, `b023d948…`); the bundle is signed with the upload key and submitted to Play's internal and closed-testing tracks for review by the owner; the GitHub release carries `zangbundel-0.5.7.apk` signed with the app signing key (G-08 on the GitHub APK, `0361477a…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.7; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-04-fdroid-0.5.7.md`). G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.7.
+
 ## [0.5.7] - 2026-12-04
 
 Prepared for Google Play (versionCode 2026120401), for the internal and closed-testing tracks, before the acceptance of 2026-12-14. One change a leader can notice: when a campfire cannot start because the phone's Bluetooth advertising is taken, the app says so in plain words and what can be done, in a dialog (issue 11; architecture A-35, GUI design D-24 and D-67). Since 0.5.6 also the leader's debug log without another campfire's name. Document versions since 0.5.6: BLE protocol v0.63 to v0.66, architecture v0.45 to v0.47, test plan v0.32 and v0.33, GUI design v0.75 to v0.77, song format v0.40 to v0.43. Release checks: `design/test-results/2026-12-04-release-checks-0.5.7.md`. The iOS app is not part of a release.
