@@ -1,0 +1,1 @@
+A clearer message when a campfire cannot start. On some phones the Bluetooth advertising is already in use by another app or by the phone itself; the app now says so in plain words, with what you can do: try again later or start the campfire on another phone. Such a phone can still join a campfire. The message appears in a dialog, so your choices stay in view.

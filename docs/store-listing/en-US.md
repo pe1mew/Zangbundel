@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.7 (2026120401)
+
+A clearer message when a campfire cannot start. On some phones the Bluetooth advertising is already in use by another app or by the phone itself; the app now says so in plain words, with what you can do: try again later or start the campfire on another phone. Such a phone can still join a campfire. The message appears in a dialog, so your choices stay in view.
+
 ### 0.5.6 (2026120301)
 
 Three improvements. If the leader switches Bluetooth off and on, the campfire is back on the air by itself. A campfire that has ended leaves the list of campfires within a second. And a campfire now ends for the singers only on the leader's signed message, no longer on an unsigned signal that someone else could imitate.

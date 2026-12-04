@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.7 (2026120401)
+
+Eine klarere Meldung, wenn ein Lagerfeuer nicht starten kann. Auf manchen Telefonen wird das Bluetooth-Senden schon von einer anderen App oder vom Telefon selbst genutzt; die App sagt das jetzt in einfachen Worten, mit dem, was du tun kannst: später noch einmal versuchen oder das Lagerfeuer auf einem anderen Telefon starten. Teilnehmen kann so ein Telefon weiterhin. Die Meldung erscheint in einem Fenster, damit deine Auswahl sichtbar bleibt.
+
 ### 0.5.6 (2026120301)
 
 Drei Verbesserungen. Schaltet die*der Leiter*in Bluetooth aus und wieder ein, sendet das Lagerfeuer jetzt von selbst wieder. Ein beendetes Lagerfeuer verschwindet innerhalb einer Sekunde aus der Liste der Lagerfeuer. Und ein Lagerfeuer endet für die Sänger*innen nur noch durch die signierte Nachricht der Leitung, nicht mehr durch ein unsigniertes Signal, das jemand anderes nachahmen könnte.

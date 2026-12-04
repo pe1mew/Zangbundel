@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.7 (2026120401)
+
+Een duidelijker melding als een kampvuur niet kan starten. Op sommige telefoons is de Bluetooth-uitzending al in gebruik door een andere app of door de telefoon zelf; de app zegt dat nu in gewone woorden, met wat je kunt doen: later opnieuw proberen of het kampvuur op een andere telefoon starten. Meezingen kan op zo'n telefoon wel. De melding staat in een venster, zodat je keuzes zichtbaar blijven.
+
 ### 0.5.6 (2026120301)
 
 Drie verbeteringen. Zet de leider Bluetooth uit en weer aan, dan zendt het kampvuur nu vanzelf weer uit. Een kampvuur dat is afgelopen, verdwijnt binnen een seconde uit de lijst met kampvuren. En een kampvuur eindigt bij de zangers alleen nog door het ondertekende bericht van de leider, niet meer door een signaal zonder ondertekening dat iemand anders zou kunnen nadoen.
