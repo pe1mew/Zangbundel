@@ -159,12 +159,15 @@ struct SingerHomeView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 #if DEBUG
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu("Test") {
-                        NavigationLink("Conformance corpus") { ConformanceView() }
-                        NavigationLink("Radio probe") { RadioProbeView() }
+                // `-storeshots` hides this menu, so screenshots for the App Store look as the release build does.
+                if !CommandLine.arguments.contains("-storeshots") {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu("Test") {
+                            NavigationLink("Conformance corpus") { ConformanceView() }
+                            NavigationLink("Radio probe") { RadioProbeView() }
+                        }
+                        .tint(Palette.fireOrangeLight)
                     }
-                    .tint(Palette.fireOrangeLight)
                 }
                 #endif
             }
