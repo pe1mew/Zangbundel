@@ -1,10 +1,10 @@
 # iOS runbook
 
-Draft, 2026-11-29. How Zangbundel gets onto iPhones: the Apple account, signing, TestFlight and the App Store. It is the iOS counterpart of `docs/RUNBOOK.md`. Building and running on the Mac is in `ios/README.md`; how the app is put together is architecture A-27 to A-29.
+Draft, 2026-11-29; updated 2026-12-05 with the owner's decisions and the submission checklist. How Zangbundel gets onto iPhones: the Apple account, signing, TestFlight and the App Store. It is the iOS counterpart of `docs/RUNBOOK.md`. Building and running on the Mac is in `ios/README.md`; how the app is put together is architecture A-27 to A-29.
 
 Scope (the owner's decision of 2026-12-01, architecture A-34): the iOS app only sings; it does not lead and has no libraries. What goes to Apple is a singer's app.
 
-Status: no Apple Developer Program enrolment. The app runs on the owner's iPhone XR from Xcode with a free Apple ID (the owner's decision 5 of `design/proposals/2026-11-28-ios-preparation.md`). Nothing has been uploaded to Apple. **Prices, review times and the exact wording of Apple's forms below are from memory and must be checked on Apple's pages at the time; they change.**
+Status (2026-12-05): the owner has a paid Apple Developer Program account ready; the app still runs on the owner's iPhone XR from Xcode with the free Apple ID's team until `ios/Local.xcconfig` names the paid team. Nothing has been uploaded to Apple. What is left before submission is the checklist below. **Prices, review times and the exact wording of Apple's forms below are from memory and must be checked on Apple's pages at the time; they change.**
 
 ## Principles
 
@@ -18,14 +18,61 @@ Status: no Apple Developer Program enrolment. The app runs on the owner's iPhone
 
 | Decision | Value | Status |
 |---|---|---|
-| Bundle identifier | `nl.pe1mew.zangbundel.app`; debug builds `nl.pe1mew.zangbundel.app.debug` | Set in the project (A-29). Permanent with the first app record: **the owner confirms before Step 3.** |
+| Bundle identifier | `nl.pe1mew.zangbundel.app`; debug builds `nl.pe1mew.zangbundel.app.debug` | Set in the project (A-29). **Accepted by the owner 2026-12-05**; permanent with the first app record. |
 | Minimum iOS | 17 | Decided (A-27). |
-| Devices | iPhone | Set in the project (A-29). iPad: not decided. |
-| Account type | Individual or organisation | **Open.** An individual account shows the owner's name as seller; an organisation account shows the organisation's and needs a D-U-N-S number. |
+| Devices | iPhone only | Set in the project (A-29). **Decided by the owner 2026-12-05:** no iPad. |
+| Account type | As enrolled by the owner | **Enrolled, paid, 2026-12-05.** The seller name shown on the App Store follows from the account type the owner chose; record it here when the app record is made. |
 | Price | Free, no in-app purchases, no ads | As on Play (RUNBOOK Decisions). |
 | App name | Zangbundel | To be checked for availability when the record is made. |
 | Primary language | Dutch, English as second | As on Play. |
 | Category | Music | As on Play. |
+| App review | The reviewer needs an Android phone running the app as leader | **Decided by the owner 2026-12-05.** No demonstration mode in the iOS app: the review notes explain that an iPhone only sings and that a second phone with the Android app leads, installed from the APK of the latest GitHub release (Play is closed testing, so a reviewer cannot install from there). |
+
+## Checklist before submission
+
+Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]` open. **Apple's prices, forms and rules change; check each against Apple's pages when doing it.**
+
+**Decisions**
+- [x] Paid Apple Developer Program account (the owner, 2026-12-05).
+- [x] Bundle identifier `nl.pe1mew.zangbundel.app` accepted (the owner, 2026-12-05).
+- [x] iPhone only, no iPad (the owner, 2026-12-05).
+- [x] App review with an Android phone as leader, no demonstration mode (the owner, 2026-12-05).
+- [ ] The iOS version number: follow Android (0.5.8, versionCode-like build numbers) or its own. The app says 0.0.1 (1) today.
+- [ ] The account type recorded in Decisions, with the seller name it shows.
+
+**Signing**
+- [ ] `ios/Local.xcconfig` names the paid team (git-ignored; never in a tracked file).
+- [ ] The bundle identifier registered in the developer account (Xcode can do it at the first signed release build).
+
+**In the app**
+- [x] App icon, launch screen and welcome screen (guiDesign D-90).
+- [x] The Bluetooth question's text in Dutch, English and German (`InfoPlist.xcstrings`, SP-46).
+- [x] *Over* with the version, and the privacy screen *Je gegevens* reachable before the Bluetooth question (FR-GEN-07, FR-GEN-08; guiDesign v0.88).
+- [x] Debug-only parts (the *Test* menu, the radio probe, the test flags) inside `#if DEBUG`.
+- [ ] The conformance corpus not in the release bundle (excluded in Release by `EXCLUDED_SOURCE_FILE_NAMES`, Step 3), checked in the archived app.
+- [ ] Privacy manifest `PrivacyInfo.xcprivacy`: find whether the app or the shared Kotlin framework uses Apple's "required reason" APIs (system boot time through a monotonic clock, file timestamps through file attributes, others), and declare them with their reasons; or record that none are used.
+- [ ] Export compliance: the app signs and seals with libsodium-style cryptography (ble-protocol 8.4). Answer Apple's questions and set `ITSAppUsesNonExemptEncryption` accordingly; record the answer and its reason here.
+- [ ] A release build archived from Xcode with the release configuration, its size and contents looked at, built with the Xcode and iOS SDK that Apple requires for uploads at that time.
+- [ ] The German texts read by a German speaker (the iOS-only texts in `ios/strings/values-de/`).
+
+**App Store Connect**
+- [ ] The app record, with the name Zangbundel if available, primary language Dutch.
+- [ ] Privacy labels: "Data not collected", checked against `docs/privacy-policy.md` and the Play Data safety form at that moment.
+- [ ] Privacy policy URL: `docs/privacy/` with an iPhone paragraph (the policy now describes the Android app: libraries, the update check).
+- [ ] Age rating questionnaire, answered by the owner from what the app shows; not the Kids category.
+- [ ] Store texts from `docs/store-listing/` (description, keywords, support URL), Dutch and English, German if wanted.
+- [ ] Screenshots in Apple's required sizes (a real iPhone, or the simulator of the size Apple requires).
+- [ ] Review notes: the step-by-step with an Android leader from the GitHub release APK (Decisions); App Review's contact details (name, phone, email); and that no sign-in or demo account is needed.
+- [ ] A support URL (the store listing has only the repository; a page or the wiki could serve) and the copyright line.
+- [ ] The content-rights question: the app shows lyrics that come from external libraries through the leader's phone and contains none itself; answer it from that.
+- [ ] EU trader status under the Digital Services Act: as a trader the owner's address and phone appear on the store page. **The owner decides.**
+
+**Testing and release**
+- [ ] TestFlight with internal testers (no review), then external testers (a first Apple review; testers install through the TestFlight app with internet).
+- [ ] The field-test consent text of `design/test-plan.md` given to iOS testers.
+- [ ] `design/security-privacy-assessment.md` re-run for the iPhone release (users under 18).
+- [ ] Release checks for iOS written (Step 7) and run.
+- [ ] Optional, after enrolment: the join link from the camera (Step 6).
 
 ## Step 1 – Running on your own iPhone (now)
 
@@ -33,19 +80,19 @@ Works with a free Apple ID; see `ios/README.md`. Limits: a build runs seven days
 
 ## Step 2 – Apple Developer Program
 
-**When (decided 2026-12-01, decision 6 of `design/proposals/2026-11-29-ios-specification.md`):** not yet. Enrol when the first of these is due: the app goes to a tester other than the owner (TestFlight), or the join link from the camera is built (it needs an associated domain, which the free team does not have). Until then: the free Apple ID, builds that last seven days, the owner's own iPhone.
+**Done (2026-12-05):** the owner has a paid account ready. *Was (decided 2026-12-01, decision 6 of `design/proposals/2026-11-29-ios-specification.md`):* not yet. Enrol when the first of these is due: the app goes to a tester other than the owner (TestFlight), or the join link from the camera is built (it needs an associated domain, which the free team does not have). Until then: the free Apple ID, builds that last seven days, the owner's own iPhone.
 
 Needed for TestFlight, the App Store and the join link from the camera. Not needed for the radio probe or the first singer.
 
-1. Enrol at developer.apple.com with the Apple ID that is to own the app. A yearly fee applies (99 USD at the time of writing; check).
-2. Choose individual or organisation (Decisions). Changing later is possible but slow.
+1. ~~Enrol at developer.apple.com with the Apple ID that is to own the app.~~ Done by the owner (2026-12-05). A yearly fee applies.
+2. ~~Choose individual or organisation.~~ Done with the enrolment; record the type in Decisions.
 3. After enrolment the team identifier changes from the personal team's to the paid team's: update `ios/Local.xcconfig`. The debug identifier claimed by the personal team is not affected.
 
 ## Step 3 – The app record
 
 1. In the developer account, register the bundle identifier `nl.pe1mew.zangbundel.app` (Xcode can do it at the first signed release build).
 2. In App Store Connect, create the app with that identifier. **From here the identifier is fixed.**
-3. Before the first release build: take the conformance corpus out of the app bundle (architecture A-29) and check that the debug-only screens are not in it.
+3. Before the first release build: check in the archived app that the conformance corpus is not in it (the Release configuration excludes it with `EXCLUDED_SOURCE_FILE_NAMES = conformance`, architecture A-29) and that the debug-only screens are not.
 
 ## Step 4 – What Apple asks about the app
 
@@ -55,8 +102,8 @@ Needed for TestFlight, the App Store and the join link from the camera. Not need
 | Privacy policy URL | The page under `docs/privacy/`, with an iOS paragraph added. |
 | Age rating | Fill in the questionnaire from what the app shows: lyrics come from the leader's phone during a campfire, so the app itself contains none (the iOS app has no libraries, architecture A-34). The under-18 audience is a reason to be exact, not a reason to choose the Kids category, which brings extra rules. **Open: the owner decides with the questionnaire at hand.** |
 | Encryption (export compliance) | The app signs and seals with libsodium-style cryptography (ble-protocol 8.4). Apple asks whether the app uses encryption beyond what the system provides; the answer and whether an exemption applies must be worked out from Apple's questions at the time. **Open.** |
-| Bluetooth usage text | The sentence of `NSBluetoothAlwaysUsageDescription`, in Dutch and English, per assessment SP-46: what Bluetooth is for, that nothing is located or collected. |
-| Review notes | The app needs two phones to show anything. Explain that, and give the reviewer a way to see lyrics alone (a video, or a demonstration mode that shows a sample page; the iOS app has no libraries to load); reviews fail on apps the reviewer cannot exercise. |
+| Bluetooth usage text | The sentence of `NSBluetoothAlwaysUsageDescription`, in Dutch, English and German, per assessment SP-46: what Bluetooth is for, that nothing is located or collected. |
+| Review notes | The app needs two phones to show anything. **Decided by the owner 2026-12-05:** the reviewer uses an Android phone with the app as leader; the notes say so step by step (install the APK from the latest GitHub release, https://github.com/pe1mew/Zangbundel/releases/latest, Play being closed testing; start a campfire, push a song, then join from the iPhone). A short video of the two phones may be added; reviews fail on apps the reviewer cannot exercise, so the notes must be exact. |
 
 ## Step 5 – TestFlight
 
@@ -74,7 +121,6 @@ Not written yet: versions and build numbers in step with Android, the release ch
 
 ## Open
 
-- Account type, age rating, export compliance (above).
+- Age rating, export compliance (above); the account type to be recorded with the app record.
 - Whether the iOS version number follows the Android one.
-- iPad.
 - F-Droid has no iOS counterpart; the source and the free-software rule are the same.

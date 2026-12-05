@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **iOS runbook: the owner's decisions and a submission checklist** (2026-12-05). The owner has a paid Apple Developer Program account ready, accepts the bundle identifier `nl.pe1mew.zangbundel.app`, keeps the app iPhone only, and lets Apple's reviewer use an Android phone as leader instead of a demonstration mode. `docs/IOS-RUNBOOK.md` gets a checklist of what is left before submission: signing with the paid team, the privacy manifest, export compliance, a release build, the App Store Connect forms, an iPhone paragraph in the privacy policy, screenshots, TestFlight.
 - 0.5.8 after the tag (2026-12-05, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.8` on `f721db1` builds the same APK as CI and the Mac, `6df00d8b…`); the bundle is signed with the upload key and uploaded to Play for the testers by the owner; the GitHub release carries `zangbundel-0.5.8.apk` signed with the app signing key (G-08 on the GitHub APK, `15f54c32…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.8; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-05-fdroid-0.5.8.md`). G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.8.
 
 ## [0.5.8] - 2026-12-05
