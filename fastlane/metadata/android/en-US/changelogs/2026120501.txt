@@ -1,0 +1,1 @@
+The line at the top of the lyrics, with the campfire's name, its two words and the connection, is now centred. The privacy policy now says plainly what the app already did: the lyrics stay readable after the leader ends a campfire, until you leave.

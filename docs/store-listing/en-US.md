@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.8 (2026120501)
+
+The line at the top of the lyrics, with the campfire's name, its two words and the connection, is now centred. The privacy policy now says plainly what the app already did: the lyrics stay readable after the leader ends a campfire, until you leave.
+
 ### 0.5.7 (2026120401)
 
 A clearer message when a campfire cannot start. On some phones the Bluetooth advertising is already in use by another app or by the phone itself; the app now says so in plain words, with what you can do: try again later or start the campfire on another phone. Such a phone can still join a campfire. The message appears in a dialog, so your choices stay in view.

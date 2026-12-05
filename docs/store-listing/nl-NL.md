@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.8 (2026120501)
+
+De regel boven de liedteksten, met de naam van het kampvuur, de twee woorden en de verbinding, staat nu in het midden. Het privacybeleid zegt nu duidelijk wat de app al deed: de liedteksten blijven leesbaar nadat de leider een kampvuur heeft beëindigd, tot je het verlaat.
+
 ### 0.5.7 (2026120401)
 
 Een duidelijker melding als een kampvuur niet kan starten. Op sommige telefoons is de Bluetooth-uitzending al in gebruik door een andere app of door de telefoon zelf; de app zegt dat nu in gewone woorden, met wat je kunt doen: later opnieuw proberen of het kampvuur op een andere telefoon starten. Meezingen kan op zo'n telefoon wel. De melding staat in een venster, zodat je keuzes zichtbaar blijven.

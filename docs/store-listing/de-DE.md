@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.8 (2026120501)
+
+Die Zeile über den Liedtexten, mit dem Namen des Lagerfeuers, den zwei Wörtern und der Verbindung, steht jetzt in der Mitte. Die Datenschutzerklärung sagt jetzt klar, was die App schon tat: Die Liedtexte bleiben lesbar, nachdem die*der Leiter*in ein Lagerfeuer beendet hat, bis du es verlässt.
+
 ### 0.5.7 (2026120401)
 
 Eine klarere Meldung, wenn ein Lagerfeuer nicht starten kann. Auf manchen Telefonen wird das Bluetooth-Senden schon von einer anderen App oder vom Telefon selbst genutzt; die App sagt das jetzt in einfachen Worten, mit dem, was du tun kannst: später noch einmal versuchen oder das Lagerfeuer auf einem anderen Telefon starten. Teilnehmen kann so ein Telefon weiterhin. Die Meldung erscheint in einem Fenster, damit deine Auswahl sichtbar bleibt.
