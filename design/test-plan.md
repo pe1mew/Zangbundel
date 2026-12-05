@@ -4,7 +4,7 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.37 (draft) |
+| Document version | 0.38 (draft) |
 | Date | 2026-12-05 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
@@ -49,6 +49,7 @@
 | 0.35 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended); no test changes. |
 | 0.36 | 2026-12-04 | The TalkBack check before each release withdrawn: screen readers are not pursued in either app until further notice (the owner; guiDesign v0.86 D-92). |
 | 0.37 | 2026-12-05 | Section 6 split into 6.1 Android (G-01 to G-10, unchanged) and 6.2 iPhone: G-11 to G-20, the release checks of the iOS app, which only sings (architecture A-34); the release gate (section 9) gets the iOS line. Written from `docs/IOS-RUNBOOK.md` Step 7 and assessment v0.53 section 5.3. |
+| 0.38 | 2026-12-05 | G-12 also searches the backup for the app-switcher pictures and records whether they are in it (assessment SP-53). |
 
 ---
 
@@ -307,7 +308,7 @@ For every build that goes to App Store review or to external TestFlight testers,
 | ID | Check | How | Pass |
 |---|---|---|---|
 | G-11 | Permissions and entitlements | `plutil -p` on the archive's `Info.plist`; `codesign -d --entitlements -` on the app inside the `.ipa` exported for the App Store (Organizer, *Distribute App*, *Export*; unzip the `.ipa`, the app is under `Payload/`) | One usage description, `NSBluetoothAlwaysUsageDescription`, in Dutch, English and German; no `UIBackgroundModes`, URL types or queried schemes; entitlements no more than the application and team identifiers and `beta-reports-active` (TestFlight), with `get-task-allow` absent or false; the archive itself is signed for development and carries `get-task-allow`, so it is not the one to judge (assessment S1, SP-46) |
-| G-12 | Storage and backup | On a phone with the debug build: `-setname` from the Mac (the debug launch flags in `ios/Zangbundel/SingerView.swift`) prints the folder's backup mark and the name file's protection; `-setlook` sets the look, whose file is in the same folder; Xcode's *Devices and Simulators* → *Download Container* lists every file the app wrote; then an unencrypted backup of that phone made in Finder, searched for `singer-name.txt` and `lyric-look.txt` | Two files only, in Application Support, marked excluded from backup and protected until first unlock; neither is in the backup (assessment SP-49, SP-52) |
+| G-12 | Storage and backup | On a phone with the debug build: `-setname` from the Mac (the debug launch flags in `ios/Zangbundel/SingerView.swift`) prints the folder's backup mark and the name file's protection; `-setlook` sets the look, whose file is in the same folder; Xcode's *Devices and Simulators* → *Download Container* lists every file the app wrote; then an unencrypted backup of that phone made in Finder, searched for `singer-name.txt`, `lyric-look.txt` and the app-switcher pictures under `Library/SplashBoard` (assessment SP-53) | Two files only of the app's own, in Application Support, marked excluded from backup and protected until first unlock; neither is in the backup; whether the app-switcher pictures are is recorded (assessment SP-49, SP-52, SP-53) |
 | G-13 | Network | `nm -u` on the archive's binary for networking symbols (URL session, sockets, the Network framework, name lookup), and a search of the Swift sources; on a phone, *App Privacy Report* (Settings → Privacy & Security) switched on before D-11 | No such symbol or call; the report lists no network activity of Zangbundel for the session observed (the binary carries the claim, the report confirms one run). The manual link on *Over* opens in the browser, whose traffic is the browser's (FR-BLE-01, FR-NET-01, assessment SP-32) |
 | G-14 | Logs and debug code | `nm` and `strings` on the archive's binary; the bundle's file list; the phone's log in Console on the Mac through D-11 with a name and a join code set | No `RadioProbe` or `ConformanceView` symbol, no `singer:` line, no corpus file; nothing of the name, the code or the campfire name in the app's log (NFR-SEC-03, assessment SP-45) |
 | G-15 | Dependencies | Diff of `verification-metadata.xml` and the Apple targets' dependencies (`./gradlew :core:framework:dependencies`) against the last iOS release; the libsodium version inside the binding (`strings` on `libsodium.a` inside the binding's `iosArm64` klib in the Gradle cache: 1.0.22 as of 0.5.8) | Every artefact in architecture section 8 and free; a changed binding or libsodium version reviewed and recorded (NFR-SEC-05, assessment SP-48) |
