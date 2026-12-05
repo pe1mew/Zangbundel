@@ -175,6 +175,7 @@ struct SingerHomeView: View {
         .sheet(isPresented: $naming) { NameView() }
         .sheet(isPresented: $about) { AboutView() }
         // guiDesign D-26: a campfire with a join code asks for it first.
+        .coveredInBackground("join-code", while: asking != nil)
         .alert(L("code_title", asking?.name ?? ""), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { campfire in
             TextField(L("code_label"), text: $code).keyboardType(.numberPad)
             Button(L("code_join")) { model.join(campfire, code: code); code = "" }
@@ -304,5 +305,6 @@ struct NameView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("settings_name_done")) { dismiss() } } }
         }
+        .coveredInBackground("name")
     }
 }

@@ -100,6 +100,7 @@ struct LyricsView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if cue == song { cue = nil } }
         }
         // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.
+        .coveredInBackground("wrong-code", while: session.status == "wrong_code")
         .alert(L("code_title", session.joined?.name ?? ""), isPresented: Binding(get: { session.status == "wrong_code" }, set: { _ in })) {
             TextField(L("code_label"), text: $code).keyboardType(.numberPad)
             Button(L("code_join")) {

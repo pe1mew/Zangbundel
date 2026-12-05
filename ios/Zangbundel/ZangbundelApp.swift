@@ -7,6 +7,7 @@ import SwiftUI
 struct ZangbundelApp: App {
     /// D-05: the welcome screen once while the app stays in memory; the app's struct lives as long as the process.
     @State private var welcomed = false
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +18,8 @@ struct ZangbundelApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            // Assessment SP-53 (c): screens with typed data are covered as the app leaves the foreground.
+            .onChange(of: phase) { _, now in PrivacyCover.shared.phase(now) }
         }
     }
 
