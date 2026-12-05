@@ -12,4 +12,9 @@
     <string name="ios_status_needs_code">Teilnahmecode nötig</string>
     <string name="ios_status_refused">die*der Leiter*in hat dich nicht hereingelassen</string>
     <string name="ios_name_clear">Leere das Feld, um deinen Namen von diesem Telefon zu entfernen.</string>
+    <string name="ios_privacy_internet">Keine. Die App auf dem iPhone verbindet sich nie mit dem Internet. Nur die Anleitung öffnet sich in deinem Browser, wenn du darauf tippst. GitHub sieht dann deine Internetadresse, wie jede Website.</string>
+    <string name="ios_privacy_keeps">Nur der Name, den du für die*den Leiter*in gewählt hast, und ob du die Liedtexte hell oder dunkel liest und wie groß. Die Liedtexte, die die*der Leiter*in geschickt hat, werden gelöscht, sobald du das Lagerfeuer verlässt.</string>
+    <string name="ios_privacy_delete">Leere das Namensfeld in den Einstellungen, um deinen Namen zu löschen. Entferne die App, um alles zu löschen.</string>
+    <string name="ios_privacy_location">Er wird nie ausgelesen, und die App fragt nicht danach.</string>
+    <string name="ios_privacy_sends">Nur während eines Lagerfeuers, über Bluetooth, und nur an die*den Leiter*in: dass du mitmachst und gehst, den Teilnahmecode, wenn das Lagerfeuer danach fragt, deinen Namen, wenn du einen gewählt hast, und welche Teile eines Liedes dein Telefon verpasst hat. Nur die*der Leiter*in kann deinen Namen und den Code lesen. Nichts geht an die Macher*innen oder an sonst jemanden: keine Kontodaten und keine Werbung. Du wirst auch nicht verfolgt.</string>
 </resources>

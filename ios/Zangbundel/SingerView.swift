@@ -116,6 +116,7 @@ struct SingerHomeView: View {
     @State private var asking: Campfire?
     @State private var code = ""
     @State private var naming = false
+    @State private var about = false
 
     var body: some View {
         NavigationStack {
@@ -141,11 +142,22 @@ struct SingerHomeView: View {
                     campfires
                 }
             }
+            // guiDesign D-21, as on Android: a small row of icons at the bottom that never competes with joining.
+            // Settings holds the name; Herinneringen is an Android feature (FRD 2.4, architecture A-34).
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                HStack(spacing: 32) {
+                    IconEntry(icon: "gearshape", label: L("home_settings")) { naming = true }
+                    IconEntry(icon: "info.circle", label: L("home_about")) { about = true }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 6).padding(.bottom, 4)
+                // So that the campfire cards do not show through the icons when the list scrolls under them.
+                .background(LinearGradient(colors: [.clear, Palette.black.opacity(0.85)], startPoint: .top, endPoint: .center).ignoresSafeArea())
+            }
             .navigationTitle(L("app_name"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button(L("settings_name")) { naming = true }.tint(Palette.fireOrangeLight) }
                 #if DEBUG
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu("Test") {
@@ -158,6 +170,7 @@ struct SingerHomeView: View {
             }
         }
         .sheet(isPresented: $naming) { NameView() }
+        .sheet(isPresented: $about) { AboutView() }
         // guiDesign D-26: a campfire with a join code asks for it first.
         .alert(L("code_title", asking?.name ?? ""), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { campfire in
             TextField(L("code_label"), text: $code).keyboardType(.numberPad)
@@ -284,7 +297,7 @@ struct NameView: View {
                          + (note.isEmpty ? "" : "\n\n" + note))
                 }
             }
-            .navigationTitle(L("settings_name"))
+            .navigationTitle(L("settings_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("settings_name_done")) { dismiss() } } }
         }

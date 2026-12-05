@@ -12,4 +12,9 @@
     <string name="ios_status_needs_code">deelnamecode nodig</string>
     <string name="ios_status_refused">de leider liet je niet toe</string>
     <string name="ios_name_clear">Maak het veld leeg om je naam van deze telefoon te verwijderen.</string>
+    <string name="ios_privacy_internet">Geen. De app op de iPhone maakt nooit verbinding met het internet. Alleen de handleiding opent in je browser, als je erop tikt. GitHub ziet dan je internetadres, zoals elke website.</string>
+    <string name="ios_privacy_keeps">Alleen de naam die je voor de leider hebt gekozen, en of je de liedteksten licht of donker leest en hoe groot. De liedteksten die de leider stuurde worden gewist zodra je het kampvuur verlaat.</string>
+    <string name="ios_privacy_delete">Maak het naamveld leeg in Instellingen om je naam te wissen. Verwijder de app om alles te wissen.</string>
+    <string name="ios_privacy_location">Die wordt nooit uitgelezen, en de app vraagt er niet om.</string>
+    <string name="ios_privacy_sends">Alleen tijdens een kampvuur, via Bluetooth, en alleen naar de leider: dat je meedoet en weggaat, de deelnamecode als het kampvuur erom vraagt, je naam als je er een hebt gekozen, en welke stukjes van een lied je telefoon heeft gemist. Alleen de leider kan je naam en de code lezen. Er wordt niets naar de makers of iemand anders verstuurd: geen accountgegevens en geen reclame. Ook word je niet gevolgd.</string>
 </resources>

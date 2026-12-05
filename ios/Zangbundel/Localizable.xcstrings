@@ -1,6 +1,144 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "about_free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Software unter der Apache-2.0-Lizenz. Die App enthält keine Liedtexte: Sie kommen aus Bibliotheken mit eigener Lizenz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free software under the Apache 2.0 licence. The app contains no lyrics: they come from libraries with their own licence."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrije software onder de Apache 2.0-licentie. De app bevat geen liedteksten: die komen uit bibliotheken met een eigen licentie."
+          }
+        }
+      }
+    },
+    "about_links_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet sich in deinem Browser, auf GitHub."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens in your browser, on GitHub."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent in je browser, op GitHub."
+          }
+        }
+      }
+    },
+    "about_manual" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anleitung (Englisch)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handleiding"
+          }
+        }
+      }
+    },
+    "about_manual_url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel/wiki/Manual"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel/wiki/Manual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel/wiki/Handleiding"
+          }
+        }
+      }
+    },
+    "about_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over"
+          }
+        }
+      }
+    },
+    "about_version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ (%2$lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ (%2$lld)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie %1$@ (%2$lld)"
+          }
+        }
+      }
+    },
     "app_name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -162,6 +300,29 @@
         }
       }
     },
+    "home_about" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over"
+          }
+        }
+      }
+    },
     "home_nearby" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -204,6 +365,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoeken naar kampvuren…"
+          }
+        }
+      }
+    },
+    "home_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen"
           }
         }
       }
@@ -645,6 +829,121 @@
         }
       }
     },
+    "ios_privacy_delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leere das Namensfeld in den Einstellungen, um deinen Namen zu löschen. Entferne die App, um alles zu löschen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty the name field in Settings to delete your name. Remove the app to delete everything."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak het naamveld leeg in Instellingen om je naam te wissen. Verwijder de app om alles te wissen."
+          }
+        }
+      }
+    },
+    "ios_privacy_internet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine. Die App auf dem iPhone verbindet sich nie mit dem Internet. Nur die Anleitung öffnet sich in deinem Browser, wenn du darauf tippst. GitHub sieht dann deine Internetadresse, wie jede Website."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None. The app on the iPhone never connects to the internet. Only the manual opens in your browser, when you tap it. GitHub then sees your internet address, as any website does."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen. De app op de iPhone maakt nooit verbinding met het internet. Alleen de handleiding opent in je browser, als je erop tikt. GitHub ziet dan je internetadres, zoals elke website."
+          }
+        }
+      }
+    },
+    "ios_privacy_keeps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur der Name, den du für die*den Leiter*in gewählt hast, und ob du die Liedtexte hell oder dunkel liest und wie groß. Die Liedtexte, die die*der Leiter*in geschickt hat, werden gelöscht, sobald du das Lagerfeuer verlässt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the name you chose for the leader, and whether you read the lyrics light or dark and how large. The lyrics the leader sent are deleted as soon as you leave the campfire."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de naam die je voor de leider hebt gekozen, en of je de liedteksten licht of donker leest en hoe groot. De liedteksten die de leider stuurde worden gewist zodra je het kampvuur verlaat."
+          }
+        }
+      }
+    },
+    "ios_privacy_location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wird nie ausgelesen, und die App fragt nicht danach."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is never read, and the app does not ask for it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die wordt nooit uitgelezen, en de app vraagt er niet om."
+          }
+        }
+      }
+    },
+    "ios_privacy_sends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur während eines Lagerfeuers, über Bluetooth, und nur an die*den Leiter*in: dass du mitmachst und gehst, den Teilnahmecode, wenn das Lagerfeuer danach fragt, deinen Namen, wenn du einen gewählt hast, und welche Teile eines Liedes dein Telefon verpasst hat. Nur die*der Leiter*in kann deinen Namen und den Code lesen. Nichts geht an die Macher*innen oder an sonst jemanden: keine Kontodaten und keine Werbung. Du wirst auch nicht verfolgt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only during a campfire, over Bluetooth, and only to the leader: that you join and leave, the join code if the campfire asks for one, your name if you chose one, and which parts of a song your phone missed. Only the leader can read your name and the code. Nothing is sent to the makers or anyone else: no account details and no adverts. You are not tracked either."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen tijdens een kampvuur, via Bluetooth, en alleen naar de leider: dat je meedoet en weggaat, de deelnamecode als het kampvuur erom vraagt, je naam als je er een hebt gekozen, en welke stukjes van een lied je telefoon heeft gemist. Alleen de leider kan je naam en de code lezen. Er wordt niets naar de makers of iemand anders verstuurd: geen accountgegevens en geen reclame. Ook word je niet gevolgd."
+          }
+        }
+      }
+    },
     "ios_search" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -733,6 +1032,144 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Houd de app open terwijl je meezingt. Verlaat je de app of vergrendel je je telefoon, dan komen er geen liedteksten binnen; open hem weer en hij haalt het vanzelf in."
+          }
+        }
+      }
+    },
+    "privacy_delete_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So löschst du, was auf deinem Telefon bleibt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to delete what stays on your phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe je wist wat op je telefoon blijft"
+          }
+        }
+      }
+    },
+    "privacy_internet_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zum Internet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection to the internet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinding met het internet"
+          }
+        }
+      }
+    },
+    "privacy_keeps_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was auf deinem Telefon bleibt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What stays on your phone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat op je telefoon blijft"
+          }
+        }
+      }
+    },
+    "privacy_location_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie"
+          }
+        }
+      }
+    },
+    "privacy_sends_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was die App sendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the app sends"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat de app verstuurt"
+          }
+        }
+      }
+    },
+    "privacy_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gegevens"
           }
         }
       }
@@ -986,6 +1423,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opgeslagen."
+          }
+        }
+      }
+    },
+    "settings_privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was passiert mit meinen Daten?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happens to my data?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat gebeurt er met mijn gegevens?"
+          }
+        }
+      }
+    },
+    "settings_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen"
           }
         }
       }
