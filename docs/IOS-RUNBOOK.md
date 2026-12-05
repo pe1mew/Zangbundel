@@ -73,7 +73,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 **Testing and release**
 - [ ] TestFlight with internal testers (no review), then external testers (a first Apple review; testers install through the TestFlight app with internet). *2026-12-05:* the 0.5.8 (2026120501) archive uploaded from Xcode's Organizer by the owner, processed by Apple, and *Ready to Submit* after the encryption answers; no tester group yet.
 - [ ] The field-test consent text of `design/test-plan.md` given to iOS testers.
-- [ ] `design/security-privacy-assessment.md` re-run for the iPhone release (users under 18).
+- [x] `design/security-privacy-assessment.md` re-run for the iPhone release (users under 18): v0.52, section 5.3, 2026-12-05, on the 0.5.8 archive and the App Store forms. No new finding. **Open before an external release:** a test of the transport's per-device bounds (SP-46), SP-48's Ed25519 edge cases on the iPhone's libsodium, the binding's libsodium not rebuilt from source, a real backup checked for the name and look files (SP-49).
 - [ ] Release checks for iOS written (Step 7) and run.
 - [ ] Optional, after enrolment: the join link from the camera (Step 6).
 

@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **Assessment v0.52: re-run for the first iPhone release** (2026-12-05). The 0.5.8 release archive and the App Store forms checked against every principle (section 5.3): Bluetooth the only permission, no network code, none of the debug screens or log lines searched for in the release binary, the privacy label, manifest and policy in agreement. No new finding; SP-45 resolved, SP-46 open for the camera link and the transport's bound test. Four checks are left before an external release: a test of the transport's bounds, the Ed25519 edge cases on the iPhone's libsodium, the binding's libsodium not rebuilt from source, a real backup.
 - **App Review steps walked** (2026-12-05) on the S9 in English with the XR: all labels match; step 5 now names the confirm button "Close", in the notes file and in App Store Connect.
 - **iOS runbook: the Apple account type is recorded** (2026-12-05): enrolled as an individual, so the App Store shows the owner's name as seller.
 - **EU trader status: not a trader** (2026-12-05, the owner): declared under the Digital Services Act in App Store Connect; no contact details on the EU store page.
