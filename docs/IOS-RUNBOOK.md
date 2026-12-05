@@ -74,7 +74,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [ ] TestFlight with internal testers (no review), then external testers (a first Apple review; testers install through the TestFlight app with internet). *2026-12-05:* the 0.5.8 (2026120501) archive uploaded from Xcode's Organizer by the owner, processed by Apple, and *Ready to Submit* after the encryption answers; no tester group yet.
 - [ ] The field-test consent text of `design/test-plan.md` given to iOS testers.
 - [x] `design/security-privacy-assessment.md` re-run for the iPhone release (users under 18): v0.52, section 5.3, 2026-12-05, on the 0.5.8 archive and the App Store forms. No new finding. **Open before an external release:** the binding's libsodium not rebuilt from source (SP-48), a real backup checked for the name and look files (SP-49). The transport's bounds and the Ed25519 edge cases got their tests the same day (v0.53, `AppleTransportBoundsTest`, `AppleCryptoTest`, macOS and the iOS simulator).
-- [ ] Release checks for iOS written (Step 7) and run.
+- [ ] Release checks for iOS: written 2026-12-05 as G-11 to G-20 (`design/test-plan.md` v0.37, section 6.2, and the iPhone release gate in section 9); not yet run.
 - [ ] Optional, after enrolment: the join link from the camera (Step 6).
 
 ## Step 1 – Running on your own iPhone (now)
@@ -120,7 +120,7 @@ The join QR code opens the app when `pe1mew.github.io` serves `/.well-known/appl
 
 ## Step 7 – Release
 
-The version and build number follow Android's (Decisions). Not written yet: the release checks of the test plan for iOS, screenshots from a real iPhone.
+The version and build number follow Android's (Decisions). Before App Store review or external TestFlight testers, the iPhone release gate of `design/test-plan.md` section 9: the automated tests with the Apple targets, D-11 with the TestFlight build, and the release checks G-11 to G-20 (section 6.2) on the archive of the release commit, recorded in `design/test-results/`.
 
 ## Open
 

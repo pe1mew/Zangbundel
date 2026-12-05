@@ -4,8 +4,8 @@
 |---|---|
 | Document | Test plan: automated tests, device tests, security and privacy checks, field tests, closed test, release gate |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.36 (draft) |
-| Date | 2026-12-04 |
+| Document version | 0.37 (draft) |
+| Date | 2026-12-05 |
 | Author | Remko Welling |
 | Status | Draft for review; no test has been run, because no code exists |
 | Depends on | `design/functional-requirements.md` v0.31; and, as they stand, `design/architecture.md`, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Steps 5, 7 and 9 |
@@ -48,6 +48,7 @@
 | 0.34 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): S-10's criterion, the lyrics stay readable after the end until the singer leaves. |
 | 0.35 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended); no test changes. |
 | 0.36 | 2026-12-04 | The TalkBack check before each release withdrawn: screen readers are not pursued in either app until further notice (the owner; guiDesign v0.86 D-92). |
+| 0.37 | 2026-12-05 | Section 6 split into 6.1 Android (G-01 to G-10, unchanged) and 6.2 iPhone: G-11 to G-20, the release checks of the iOS app, which only sings (architecture A-34); the release gate (section 9) gets the iOS line. Written from `docs/IOS-RUNBOOK.md` Step 7 and assessment v0.53 section 5.3. |
 
 ---
 
@@ -284,6 +285,8 @@ The file holds no names, no campfire name, no lyrics, no keys or codes and no ph
 
 ## 6. Security and privacy checks per release
 
+### 6.1 Android
+
 | ID | Check | How | Pass |
 |---|---|---|---|
 | G-01 | Permissions | Read the merged manifest of the release bundle | Exactly RUNBOOK Step 5; no camera, location only with `maxSdkVersion="30"`, no install permission (assessment S1) |
@@ -296,6 +299,23 @@ The file holds no names, no campfire name, no lyrics, no keys or codes and no ph
 | G-08 | Signature | `apksigner verify --print-certs` on the GitHub APK and a Play install | SHA-256 `57:86:7B:…:9B:10` on both (RUNBOOK Step 6) |
 | G-09 | Fuzzing | Long budget of 3.4 done | No open finding |
 | G-10 | Assessment | `design/security-privacy-assessment.md` | Re-run for anything added since the last pass (its section 7) |
+
+### 6.2 iPhone
+
+For every build that goes to App Store review or to external TestFlight testers, on the archive made from the release commit (`docs/IOS-RUNBOOK.md` Step 7). The iPhone app only sings (architecture A-34), so it has no leader, library, import or network path to check. The shared parsers are covered by G-09. Results go in the same file as the Android checks of that version, or in their own.
+
+| ID | Check | How | Pass |
+|---|---|---|---|
+| G-11 | Permissions and entitlements | `plutil -p` on the archive's `Info.plist`; `codesign -d --entitlements -` on the app inside the `.ipa` exported for the App Store (Organizer, *Distribute App*, *Export*; unzip the `.ipa`, the app is under `Payload/`) | One usage description, `NSBluetoothAlwaysUsageDescription`, in Dutch, English and German; no `UIBackgroundModes`, URL types or queried schemes; entitlements no more than the application and team identifiers and `beta-reports-active` (TestFlight), with `get-task-allow` absent or false; the archive itself is signed for development and carries `get-task-allow`, so it is not the one to judge (assessment S1, SP-46) |
+| G-12 | Storage and backup | On a phone with the debug build: `-setname` from the Mac (the debug launch flags in `ios/Zangbundel/SingerView.swift`) prints the folder's backup mark and the name file's protection; `-setlook` sets the look, whose file is in the same folder; Xcode's *Devices and Simulators* → *Download Container* lists every file the app wrote; then an unencrypted backup of that phone made in Finder, searched for `singer-name.txt` and `lyric-look.txt` | Two files only, in Application Support, marked excluded from backup and protected until first unlock; neither is in the backup (assessment SP-49, SP-52) |
+| G-13 | Network | `nm -u` on the archive's binary for networking symbols (URL session, sockets, the Network framework, name lookup), and a search of the Swift sources; on a phone, *App Privacy Report* (Settings → Privacy & Security) switched on before D-11 | No such symbol or call; the report lists no network activity of Zangbundel for the session observed (the binary carries the claim, the report confirms one run). The manual link on *Over* opens in the browser, whose traffic is the browser's (FR-BLE-01, FR-NET-01, assessment SP-32) |
+| G-14 | Logs and debug code | `nm` and `strings` on the archive's binary; the bundle's file list; the phone's log in Console on the Mac through D-11 with a name and a join code set | No `RadioProbe` or `ConformanceView` symbol, no `singer:` line, no corpus file; nothing of the name, the code or the campfire name in the app's log (NFR-SEC-03, assessment SP-45) |
+| G-15 | Dependencies | Diff of `verification-metadata.xml` and the Apple targets' dependencies (`./gradlew :core:framework:dependencies`) against the last iOS release; the libsodium version inside the binding (`strings` on `libsodium.a` inside the binding's `iosArm64` klib in the Gradle cache: 1.0.22 as of 0.5.8) | Every artefact in architecture section 8 and free; a changed binding or libsodium version reviewed and recorded (NFR-SEC-05, assessment SP-48) |
+| G-16 | Version and identity | The archive's `Info.plist`; `python3 scripts/ios-assets.py --check` | Bundle identifier `nl.pe1mew.zangbundel.app`; version and build equal Android's `versionName` and `versionCode` of the same commit (`docs/IOS-RUNBOOK.md` Decisions) |
+| G-17 | Provenance | `git status` and `git describe` in the checkout the archive was made from; the build number App Store Connect shows | The archive is made from a clean checkout of the release commit, and App Store Connect shows that build number. Apple re-signs and encrypts what it ships, so a byte comparison like G-07 is not possible |
+| G-18 | Privacy declarations | `ios/Zangbundel/PrivacyInfo.xcprivacy`; `nm -u` on the binary for the required-reason APIs that are C functions, and a search of the Swift sources for the Foundation ones (`nm` cannot see calls made through Objective-C); App Store Connect's App Privacy page; the privacy policy's item *On an iPhone* | No tracking, no data collected; the reasons declared cover every required-reason API the binary uses (C617.1 only, as of 0.5.8); the label is *Data not collected*; the three agree with each other and with the code |
+| G-19 | Export compliance | `docs/IOS-RUNBOOK.md` Step 4 against the code; the build's answers in App Store Connect; Pricing and Availability | The algorithms are those of Step 4 and the answers still fit them; France and China mainland left out unless their documents exist (`docs/IOS-RUNBOOK.md` checklist) |
+| G-20 | Assessment | `design/security-privacy-assessment.md` | Re-run for anything added to the iPhone app since the last pass (its section 7, section 5.3) |
 
 ---
 
@@ -351,6 +371,12 @@ A production release (RUNBOOK Step 9) needs all of these:
 3. G-01 to G-10 passed.
 4. For the first release: F-02, F-03 with as many phones as could be gathered (5.4), F-04 and F-06 passed, with result files. For a later release: the F-scenarios rerun whenever the protocol or `platform/ble` changed since the last pass.
 5. For the first release: the 14-day closed test completed.
+
+An iPhone release (App Store review, or external TestFlight testers) needs:
+
+1. Every automated layer of section 2 green on the release commit, the Apple targets included.
+2. D-11 passed with the build from TestFlight against an Android leader of the same version; its repair count is printed only by a debug build and is not recorded for this gate.
+3. G-11 to G-20 passed, and G-09 for the shared parsers.
 
 ---
 
