@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **App Store texts drafted** (2026-12-05): `docs/store-listing/app-store.md` has the iPhone app's name, subtitle, promotional text, description and keywords in Dutch and English, within Apple's limits, a support URL and copyright line, and the review notes that tell Apple's reviewer how to lead from an Android phone with the GitHub release APK.
 - **The first iOS build is uploaded to App Store Connect** (2026-12-05, the owner): 0.5.8 (2026120501) from Xcode's Organizer, after the app record's bundle ID was corrected from the debug identifier to `nl.pe1mew.zangbundel.app`. Waiting for Apple's processing before TestFlight.
 - **The iOS app record exists in App Store Connect** (2026-12-05, the owner); the bundle identifier `nl.pe1mew.zangbundel.app` is now fixed. Checklist in `docs/IOS-RUNBOOK.md` updated.
 - **A signed iOS release archive** (2026-12-05): with the owner's paid team in `ios/Local.xcconfig` (git-ignored) and the account in Xcode, `xcodebuild archive` builds `nl.pe1mew.zangbundel.app` 0.5.8 (2026120501), 5.5 MB, with the privacy manifest and no test corpus or debug screen. Not uploaded; the App Store export with distribution signing comes with the app record.
