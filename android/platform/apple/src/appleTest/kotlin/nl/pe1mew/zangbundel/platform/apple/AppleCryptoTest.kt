@@ -47,6 +47,32 @@ class AppleCryptoTest {
         assertFalse(crypto.verify(message, signedByJvm, hex(rfcPublic)))
     }
 
+    /**
+     * The edge cases where Ed25519 libraries are known to differ (assessment SP-48), the same inputs as
+     * `PackageTest` runs on the JVM's libsodium: the identity as key, a key that is not canonically encoded
+     * (y = p + 1), and a signature whose R is not canonical. The iPhone's libsodium must refuse them all.
+     */
+    @Test
+    fun `small-order and non-canonical keys and signatures are refused`() {
+        val identity = ByteArray(32).also { it[0] = 1 }
+        val nonCanonical = ByteArray(32) { 0xFF.toByte() }.also { it[0] = 0xEE.toByte(); it[31] = 0x7F }
+        val forged = identity + ByteArray(32) // R = identity, S = 0
+        for (m in listOf(ByteArray(0), "{}".encodeToByteArray(), message)) {
+            assertFalse(crypto.verify(m, forged, identity), "identity key")
+            assertFalse(crypto.verify(m, forged, nonCanonical), "y = p + 1")
+            assertFalse(crypto.verify(m, nonCanonical + ByteArray(32), signPublic), "non-canonical R under a real key")
+        }
+        // A signature with S not below the group order: the genuine one with the order added to S.
+        val order = hex("edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010")
+        val s = signedByJvm.copyOfRange(32, 64)
+        var carry = 0
+        val bigS = ByteArray(32) { i -> val sum = (s[i].toInt() and 0xFF) + (order[i].toInt() and 0xFF) + carry; carry = sum shr 8; sum.toByte() }
+        assertEquals(0, carry, "S + L fits in 32 bytes, since S < L < 2^253")
+        assertFalse(crypto.verify(message, signedByJvm.copyOfRange(0, 32) + bigS, signPublic), "S + L")
+        // And a genuine signature still verifies.
+        assertTrue(crypto.verify(message, signedByJvm, signPublic))
+    }
+
     @Test
     fun `wrong sizes are refused without throwing`() {
         assertFalse(crypto.verify(message, signedByJvm.copyOf(63), signPublic))

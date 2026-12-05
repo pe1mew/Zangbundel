@@ -120,25 +120,15 @@ class AppleTransport : Transport {
     }
 
     internal fun discovered(peripheral: CBPeripheral, advertisement: Map<Any?, *>, rssi: Int) {
-        val payload = (advertisement[CBAdvertisementDataManufacturerDataKey] as? NSData)?.let(::ourPayload)
+        val payload = (advertisement[CBAdvertisementDataManufacturerDataKey] as? NSData)?.let(::protocolPayload)
         val name = advertisement[CBAdvertisementDataLocalNameKey] as? String
         val hasService = (advertisement[CBAdvertisementDataServiceUUIDsKey] as? List<*>)?.any { it == service } ?: false
         if (payload == null && !hasService) return // somebody else's advertisement: not ours to look at
         val id = peripheral.identifier.UUIDString
         if (hasService) {
-            connectable.remove(id)
-            connectable[id] = peripheral
-            while (connectable.size > MAX_KNOWN_DEVICES) connectable.remove(connectable.keys.first())
+            connectable.putNewest(id, peripheral, MAX_KNOWN_DEVICES)
         }
         results.tryEmit(Transport.ScanResult(Transport.DeviceAddress(id), payload, name?.take(MAX_NAME_CHARS), hasService, rssi))
-    }
-
-    /** The manufacturer data after the company identifier, when it is the protocol's and no longer than a frame. */
-    private fun ourPayload(data: NSData): ByteArray? {
-        val bytes = data.toByteArray(MAX_PAYLOAD_BYTES + 2) ?: return null
-        if (bytes.size < 3) return null
-        val company = (bytes[0].toInt() and 0xFF) or ((bytes[1].toInt() and 0xFF) shl 8)
-        return if (company == ProtocolConstants.COMPANY_ID) bytes.copyOfRange(2, bytes.size) else null
     }
 
     // ---- GATT client ----
@@ -267,7 +257,7 @@ class AppleTransport : Transport {
         }
     }
 
-    private companion object {
+    internal companion object {
         const val CONNECT_TIMEOUT_MS = 10_000L
         const val DISCOVERY_TIMEOUT_MS = 5_000L
         const val OP_TIMEOUT_MS = 5_000L
@@ -315,6 +305,21 @@ internal class PeripheralDelegate(private val link: AppleTransport.Link) : NSObj
 
     @ObjCSignatureOverride
     override fun peripheral(peripheral: CBPeripheral, didUpdateNotificationStateForCharacteristic: CBCharacteristic, error: NSError?) = link.subscribed(error)
+}
+
+/** The manufacturer data after the company identifier, when it is the protocol's and no longer than a frame. */
+internal fun protocolPayload(data: NSData): ByteArray? {
+    val bytes = data.toByteArray(AppleTransport.MAX_PAYLOAD_BYTES + 2) ?: return null
+    if (bytes.size < 3) return null
+    val company = (bytes[0].toInt() and 0xFF) or ((bytes[1].toInt() and 0xFF) shl 8)
+    return if (company == ProtocolConstants.COMPANY_ID) bytes.copyOfRange(2, bytes.size) else null
+}
+
+/** Puts [value] as the newest entry and drops the oldest ones beyond [max]. */
+internal fun <K, V> LinkedHashMap<K, V>.putNewest(key: K, value: V, max: Int) {
+    remove(key)
+    this[key] = value
+    while (size > max) remove(keys.first())
 }
 
 /** The bytes of an `NSData`, or null when there are more than [max]. */
