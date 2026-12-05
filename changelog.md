@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **App Review contact details in App Store Connect** (2026-12-05): name, email and phone, the values only in App Store Connect.
 - **App Store screenshots** (2026-12-05): three per language (first screen, campfire list, lyric page in the night look), Dutch and English, made on the XR from a campfire on the S9 with public-domain songs, at 1179 × 2556; the first screen and the campfire list are in `docs/store-listing/graphics/ios/`, the lyric page stays out of git because it shows lyrics (the owner, 2026-12-05). Uploaded to App Store Connect by the owner, Dutch and English. The iOS debug build gets `-storeshots`, which hides the test button. To do: language selection on the iPhone.
 - **App Store availability without China mainland** (2026-12-05, the owner): 173 of 175 countries or regions, France and China mainland left out; China mainland would need a Security Assessment and an AIGC declaration.
 - **App Store price: free** (2026-12-05), in every country or region where the app is offered. App Store Connect also asks for a Security Assessment and an AIGC declaration for China mainland; added to the iOS runbook checklist for the owner.
