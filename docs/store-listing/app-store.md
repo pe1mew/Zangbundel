@@ -102,7 +102,7 @@ campfire,singalong,lyrics,songbook,scouting,camp,bluetooth,sing,songs,campfire s
 
 ## Review notes (App Review Information → Notes, in English)
 
-The steps follow the Android app's English labels; walk through them once on an Android phone before submitting.
+The steps follow the Android app's English labels. Walked on 2026-12-05 with the S9 (0.5.8 from Play, the app set to English) and the XR: every label matched, step 5's confirm button says "Close"; not tried: installing the GitHub APK on a phone without the app, the songbook-empty branch of step 2, and tapping the iPhone's orange bar (the XR joined by the debug build's `-singer auto`, not by taps).
 
 
 Zangbundel is a songbook for a group singing around a campfire, with no internet. One phone leads and broadcasts the lyrics over Bluetooth Low Energy; the other phones sing along. The iPhone app only sings along; leading is done by the Android app. To see the iPhone app work you need one Android phone as leader, near the iPhone:
@@ -111,6 +111,6 @@ Zangbundel is a songbook for a group singing around a campfire, with no internet
 2. Open it and tap "Lead a campfire". If it says to load songs first, tap "To the Songbook", then "Libraries", then "Add Zangbundel bibliotheek" (this needs internet on the Android phone, once); go back and tap "Lead a campfire" again. Choose "Everyone nearby" (no join code) and "No setlist", and tap "Start".
 3. On the Android phone, tap "Open the songbook", then "Sing now" beside any song; the song is sent to the phones around.
 4. On the iPhone, open Zangbundel, tap "Find campfires", allow Bluetooth, and tap the campfire in the list. The song appears; push another on the Android phone and the iPhone turns to it.
-5. To end, tap the bar at the top of the Android phone, choose "End the campfire" and confirm; the iPhone shows an orange bar, and tapping it leaves.
+5. To end, tap the bar at the top of the Android phone, choose "End the campfire" at the bottom of the panel and confirm with "Close"; the iPhone shows an orange bar, and tapping it leaves.
 
 No sign-in or demo account is needed: the app has no accounts. It collects no data, uses no internet, and asks only for Bluetooth. The lyrics come from publicly hosted song libraries (git repositories with their own licences) that the leader downloads; the app contains none.

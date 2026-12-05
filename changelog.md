@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **App Review steps walked** (2026-12-05) on the S9 in English with the XR: all labels match; step 5 now names the confirm button "Close", in the notes file and in App Store Connect.
 - **iOS runbook: the Apple account type is recorded** (2026-12-05): enrolled as an individual, so the App Store shows the owner's name as seller.
 - **EU trader status: not a trader** (2026-12-05, the owner): declared under the Digital Services Act in App Store Connect; no contact details on the EU store page.
 - **App Review contact details in App Store Connect** (2026-12-05): name, email and phone, the values only in App Store Connect.
