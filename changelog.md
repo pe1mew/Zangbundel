@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **The iOS app record exists in App Store Connect** (2026-12-05, the owner); the bundle identifier `nl.pe1mew.zangbundel.app` is now fixed. Checklist in `docs/IOS-RUNBOOK.md` updated.
 - **A signed iOS release archive** (2026-12-05): with the owner's paid team in `ios/Local.xcconfig` (git-ignored) and the account in Xcode, `xcodebuild archive` builds `nl.pe1mew.zangbundel.app` 0.5.8 (2026120501), 5.5 MB, with the privacy manifest and no test corpus or debug screen. Not uploaded; the App Store export with distribution signing comes with the app record.
 - **App Store preparation: privacy manifest, the privacy policy's iPhone item, export facts** (2026-12-05). `ios/Zangbundel/PrivacyInfo.xcprivacy`: no tracking, no data collected, one required-reason API category (file metadata, reason C617.1), found in the app binary. The privacy policy gets *On an iPhone* in English, Dutch and German: what the iPhone app sends (only to the leader), that it never goes online, what it keeps, Bluetooth only; effective 5 December 2026. The iOS runbook records the cryptography the iPhone uses, for the owner's answer to Apple's export questions. An unsigned Release build holds no corpus and no debug view.
 - **G-08 for 0.5.8 on a Play install passes** (2026-12-05): the Play installs on the S9 and the Huawei are signed with the app signing key, the same certificate as the GitHub APK (`design/test-results/2026-12-05-release-checks-0.5.8.md`).

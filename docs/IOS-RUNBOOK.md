@@ -43,7 +43,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 
 **Signing**
 - [x] `ios/Local.xcconfig` names the paid team (the owner, 2026-12-05; git-ignored, never in a tracked file). Xcode → Settings → Apple Accounts lists the account with one team under the owner's name, role Admin.
-- [ ] The bundle identifier registered in the developer account (Xcode can do it at the first signed release build).
+- [x] The bundle identifier registered in the developer account (with the app record, 2026-12-05).
 
 **In the app**
 - [x] App icon, launch screen and welcome screen (guiDesign D-90).
@@ -57,7 +57,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [ ] The German texts read by a German speaker (the iOS-only texts in `ios/strings/values-de/`).
 
 **App Store Connect**
-- [ ] The app record, with the name Zangbundel if available, primary language Dutch.
+- [x] The app record in App Store Connect (the owner, 2026-12-05). From here the bundle identifier is fixed.
 - [ ] Privacy labels: "Data not collected", checked against `docs/privacy-policy.md` and the Play Data safety form at that moment.
 - [ ] Privacy policy URL `https://pe1mew.github.io/Zangbundel/privacy/`: the item *On an iPhone* is written in three languages (effective 5 December 2026); tick once the page is live after the push.
 - [ ] Age rating questionnaire, answered by the owner from what the app shows; not the Kids category.
