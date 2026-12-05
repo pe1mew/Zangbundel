@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **App Store availability: every country or region but France** (2026-12-05): 174 of 175, France left out until an encryption declaration to ANSSI is made. The price schedule (free) is still to set.
 - **App Store export compliance answered; the iOS build is Ready to Submit** (2026-12-05): standard encryption algorithms (libsodium), not distributed in France, at the owner's word. France must still be left out in Pricing and Availability. The CI failure on `2fbb3aa` was the Kotlin Gradle plugin not resolving from the plugin repositories, with no change to `android/`; the job was rerun.
 - **App Store content rights answered** (2026-12-05): "Yes, this app has the necessary rights to its third-party content", declared at the owner's word, since the iPhone shows lyrics from external libraries. Recorded in `docs/IOS-RUNBOOK.md`.
 - **App Store age rating: 13+** (2026-12-05): the questionnaire answered at the owner's word, from the songs in the Zangbundel bibliotheek (alcohol, cartoon violence and weapons infrequent; no web, chat, ads or user-generated content); 12+ in a few regions. Recorded in `docs/IOS-RUNBOOK.md`.
