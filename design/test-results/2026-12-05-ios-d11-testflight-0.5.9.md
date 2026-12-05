@@ -33,10 +33,18 @@ The log archive (187 MB, all processes, from 19:04) was searched with `log show`
 - From the log: the network daemons name Zangbundel only in state updates (in front, suspended).
 - App Privacy Report was switched on for the run. Its page is on the phone and was not read here; the owner looks there for Zangbundel under network activity.
 
+## G-12: the backup
+
+**Pass.** At 19:27 the owner made an unencrypted backup of the XR in Finder; the session read its index, `Manifest.db`, which the owner copied to the Desktop, since macOS keeps the backup folder from other apps. For both apps, `AppDomain-nl.pe1mew.zangbundel.app` (TestFlight, the name *Tester* typed in the run and not cleared since, which the session could not see in this app's container) and `…app.debug`, the index lists only empty folders (`Documents`, `Library`, `Library/Preferences`, and for the debug app `Library/Application Support`), no file:
+- not `singer-name.txt`;
+- not `lyric-look.txt`, which was seen on the phone in the debug app's container the same day;
+- not the app-switcher pictures (`Library/SplashBoard`) or the scene state.
+
+The exclusion from backups works for the name and the look, and iOS leaves the pictures out (assessment SP-49, SP-52, SP-53).
+
 ## Still open for the iPhone release gate
 
 - G-11, the export's entitlements;
-- G-12, a Finder backup of the XR;
 - G-13, App Privacy Report read on the XR;
 - G-14 with a join code typed;
 - D-11 against a leader on 0.5.9, or the exception above accepted by the owner.
