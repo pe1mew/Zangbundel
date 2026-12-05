@@ -24,6 +24,7 @@ Status (2026-12-05): the owner has a paid Apple Developer Program account ready;
 | Account type | As enrolled by the owner | **Enrolled, paid, 2026-12-05.** The seller name shown on the App Store follows from the account type the owner chose; record it here when the app record is made. |
 | Price | Free, no in-app purchases, no ads | As on Play (RUNBOOK Decisions). |
 | App name | Zangbundel | To be checked for availability when the record is made. |
+| Version | The Android app's: `MARKETING_VERSION` from `versionName`, the build number from `versionCode` | **Decided by the owner 2026-12-05.** `scripts/ios-assets.py` writes `ios/Version.xcconfig` from `android/app/build.gradle.kts`; its `--check` in CI fails when they differ. |
 | Primary language | Dutch, English as second | As on Play. |
 | Category | Music | As on Play. |
 | App review | The reviewer needs an Android phone running the app as leader | **Decided by the owner 2026-12-05.** No demonstration mode in the iOS app: the review notes explain that an iPhone only sings and that a second phone with the Android app leads, installed from the APK of the latest GitHub release (Play is closed testing, so a reviewer cannot install from there). |
@@ -37,7 +38,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [x] Bundle identifier `nl.pe1mew.zangbundel.app` accepted (the owner, 2026-12-05).
 - [x] iPhone only, no iPad (the owner, 2026-12-05).
 - [x] App review with an Android phone as leader, no demonstration mode (the owner, 2026-12-05).
-- [ ] The iOS version number: follow Android (0.5.8, versionCode-like build numbers) or its own. The app says 0.0.1 (1) today.
+- [x] The iOS version follows Android's: 0.5.8, build 2026120501, generated into `ios/Version.xcconfig` (the owner, 2026-12-05).
 - [ ] The account type recorded in Decisions, with the seller name it shows.
 
 **Signing**
@@ -122,5 +123,4 @@ Not written yet: versions and build numbers in step with Android, the release ch
 ## Open
 
 - Age rating, export compliance (above); the account type to be recorded with the app record.
-- Whether the iOS version number follows the Android one.
 - F-Droid has no iOS counterpart; the source and the free-software rule are the same.

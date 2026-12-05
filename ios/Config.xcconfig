@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Build settings of the iOS app that are the same on every machine. What is personal (the signing team of
 // the Apple ID in Xcode) goes in Local.xcconfig beside this file, which git ignores.
+// The version and build number follow the Android app's (the owner, 2026-12-05): written by scripts/ios-assets.py.
+#include "Version.xcconfig"
 #include? "Local.xcconfig"
