@@ -57,7 +57,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [ ] The German texts read by a German speaker (the iOS-only texts in `ios/strings/values-de/`).
 
 **App Store Connect**
-- [x] The app record in App Store Connect (the owner, 2026-12-05). From here the bundle identifier is fixed.
+- [x] The app record in App Store Connect (the owner, 2026-12-05). It was first made with the debug identifier `nl.pe1mew.zangbundel.app.debug`, so Xcode's upload tried to create a second record and failed on the name; App Information's Bundle ID was changed to `nl.pe1mew.zangbundel.app` the same day, which App Store Connect allows until the first build. Choose the identifier without `.debug` when making a record.
 - [ ] Privacy labels: "Data not collected", checked against `docs/privacy-policy.md` and the Play Data safety form at that moment.
 - [ ] Privacy policy URL `https://pe1mew.github.io/Zangbundel/privacy/`: the item *On an iPhone* is written in three languages (effective 5 December 2026); tick once the page is live after the push.
 - [ ] Age rating questionnaire, answered by the owner from what the app shows; not the Kids category.
@@ -69,7 +69,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [ ] EU trader status under the Digital Services Act: as a trader the owner's address and phone appear on the store page. **The owner decides.**
 
 **Testing and release**
-- [ ] TestFlight with internal testers (no review), then external testers (a first Apple review; testers install through the TestFlight app with internet).
+- [ ] TestFlight with internal testers (no review), then external testers (a first Apple review; testers install through the TestFlight app with internet). *2026-12-05:* the 0.5.8 (2026120501) archive uploaded from Xcode's Organizer by the owner; waiting for Apple's processing and the encryption questions (Missing Compliance).
 - [ ] The field-test consent text of `design/test-plan.md` given to iOS testers.
 - [ ] `design/security-privacy-assessment.md` re-run for the iPhone release (users under 18).
 - [ ] Release checks for iOS written (Step 7) and run.
