@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **App Store content rights answered** (2026-12-05): "Yes, this app has the necessary rights to its third-party content", declared at the owner's word, since the iPhone shows lyrics from external libraries. Recorded in `docs/IOS-RUNBOOK.md`.
 - **App Store age rating: 13+** (2026-12-05): the questionnaire answered at the owner's word, from the songs in the Zangbundel bibliotheek (alcohol, cartoon violence and weapons infrequent; no web, chat, ads or user-generated content); 12+ in a few regions. Recorded in `docs/IOS-RUNBOOK.md`.
 - **App Store privacy label: Data Not Collected** (2026-12-05): the App Privacy questionnaire answered "No, we do not collect data from this app" and published at the owner's word; checked after a reload.
 - **The App Store texts are in App Store Connect** (2026-12-05): the Dutch and English name, subtitle, promotional text, description, keywords and support URL, version 0.5.8, copyright, category Music, the review notes and the privacy policy URL, from `docs/store-listing/app-store.md`; checked after a reload. The privacy questionnaire, age rating, encryption, screenshots, trader status and App Review contact details remain the owner's.

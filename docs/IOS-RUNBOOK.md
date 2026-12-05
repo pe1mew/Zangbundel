@@ -65,7 +65,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [ ] Screenshots in Apple's required sizes (a real iPhone, or the simulator of the size Apple requires).
 - [ ] Review notes: drafted in `docs/store-listing/app-store.md` (the step-by-step with an Android leader from the GitHub release APK, no sign-in needed); entered in App Store Connect with *Sign-in required* unticked (2026-12-05); still to walk once on an Android phone; App Review's contact details (name, phone, email) are the owner's to fill in.
 - [x] A support URL and the copyright line from `docs/store-listing/app-store.md` (the wiki manual, Dutch and English; "2026 Remko Welling"), in App Store Connect with version 0.5.8 (2026-12-05).
-- [ ] The content-rights question: the app shows lyrics that come from external libraries through the leader's phone and contains none itself; answer it from that.
+- [x] The content-rights question (2026-12-05, declared at the owner's word, checked after a reload): "Yes, this app has the necessary rights to its third-party content". The app shows lyrics that come from external libraries through the leader's phone and contains none itself, so "No" would be untrue. Apple may ask for proof in review: point to the libraries' own licences.
 - [ ] EU trader status under the Digital Services Act: as a trader the owner's address and phone appear on the store page. **The owner decides.**
 
 **Testing and release**
