@@ -1,6 +1,6 @@
 # Memory
 
-Last audit: 2026-11-29 (defects)
+Last audit: 2026-12-05 (coverage incomplete)
 
 <!-- NOT loaded automatically. Reached by the "Picking up where the last session
      left off" row in CLAUDE.md. Keep it lean — it is read in full whenever it is
