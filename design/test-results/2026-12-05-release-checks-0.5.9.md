@@ -48,8 +48,9 @@ The iPhone checks of test plan 6.2 that need only the archive, on that archive:
 | **G-17** | **Pass.** Clean checkout of the tag; App Store Connect shows build 2026120502. |
 | **G-18** | **Pass.** The privacy manifest is byte-identical to the repository's. `fstat` is still the only required-reason C function. |
 
+**G-19 (2026-12-05): pass.** Once processed, the build showed *Missing Compliance*. It was answered as for 0.5.8: *standard encryption algorithms*, not distributed in France. It then showed *Ready to Submit*, checked after a reload.
+
 Still open for this build:
-- the encryption questions once it has been processed (G-19);
 - the export's entitlements (G-11);
 - a Finder backup (G-12);
 - D-11 with the TestFlight build, with App Privacy Report and Console (G-13, G-14 on a phone).
