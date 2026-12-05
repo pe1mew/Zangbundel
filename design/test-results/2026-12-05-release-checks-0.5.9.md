@@ -33,3 +33,24 @@ Test plan section 6.1 for Android version 0.5.9 (versionCode 2026120502), on the
 - the iPhone archive from a clean checkout of `v0.5.9`;
 - the upload;
 - the version on App Store Connect's version page changed from 0.5.8 to 0.5.9.
+
+## The iPhone build
+
+**Archived 2026-12-05, from a clean checkout of tag `v0.5.9`.** A detached worktree of the tag at `16a8dd0`, with no change (`git status --porcelain` empty), with only the git-ignored `ios/Local.xcconfig` and `android/local.properties` copied in. `xcodebuild archive`, Release, generic iOS: *ARCHIVE SUCCEEDED*. The owner uploaded it from Xcode's Organizer. App Store Connect showed 0.5.9 (2026120502) as *Processing*, and the version page was set to 0.5.9 and checked after a reload.
+
+The iPhone checks of test plan 6.2 that need only the archive, on that archive:
+
+| Check | Result |
+|---|---|
+| **G-13** (binary) | **Pass.** No networking symbol imported. |
+| **G-14** (binary) | **Pass.** No `RadioProbe` or `ConformanceView` symbol; no `singer:`, `Testvuur`, *Conformance corpus*, *Radio probe* or `storeshots` string; no corpus or song file in the bundle. `PrivacyCover.swift` (SP-53) is in the tag's tree and in the build log. |
+| **G-16** | **Pass.** `nl.pe1mew.zangbundel.app`, 0.5.9, 2026120502; one usage description. |
+| **G-17** | **Pass.** Clean checkout of the tag; App Store Connect shows build 2026120502. |
+| **G-18** | **Pass.** The privacy manifest is byte-identical to the repository's. `fstat` is still the only required-reason C function. |
+
+Still open for this build:
+- the encryption questions once it has been processed (G-19);
+- the export's entitlements (G-11);
+- a Finder backup (G-12);
+- D-11 with the TestFlight build, with App Privacy Report and Console (G-13, G-14 on a phone).
+

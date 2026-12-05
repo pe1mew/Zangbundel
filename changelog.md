@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **iPhone 0.5.9 (2026120502) archived from a clean checkout of tag `v0.5.9` and uploaded** (2026-12-05, the owner uploaded it): G-13, G-14 (binary), G-16, G-17 and G-18 pass on the archive; App Store Connect's version page set to 0.5.9. The build's encryption questions follow once Apple has processed it.
 ## [0.5.9] - 2026-12-05
 
 Version 0.5.9 (versionCode 2026120502) for both apps, at the owner's word: the iPhone's next build needs a new build number, and the iPhone's version follows Android's. Nothing changes in the Android app since 0.5.8. On the iPhone: the name sheet and the join-code dialogs are covered in the app switcher (SP-53). Since 0.5.8 also the App Store preparation: the forms in App Store Connect, the screenshots, the assessment's iPhone re-run (v0.52 to v0.55), the iPhone release checks G-11 to G-20 (test plan v0.37, v0.38) and their first run, GUI design v0.90 (D-93) and, from the Windows PC, architecture v0.53 (A-37). Android release checks: `design/test-results/2026-12-05-release-checks-0.5.9.md`.
