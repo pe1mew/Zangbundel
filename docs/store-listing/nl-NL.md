@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.9 (2026120502)
+
+Er verandert niets in de Android-app. Deze versie geeft de Android- en de iPhone-app hetzelfde versienummer.
+
 ### 0.5.8 (2026120501)
 
 De regel boven de liedteksten, met de naam van het kampvuur, de twee woorden en de verbinding, staat nu in het midden. Het privacybeleid zegt nu duidelijk wat de app al deed: de liedteksten blijven leesbaar nadat de leider een kampvuur heeft beëindigd, tot je het verlaat.

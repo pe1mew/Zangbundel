@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.9 (2026120502)
+
+In der Android-App ändert sich nichts. Diese Version gibt der Android- und der iPhone-App dieselbe Versionsnummer.
+
 ### 0.5.8 (2026120501)
 
 Die Zeile über den Liedtexten, mit dem Namen des Lagerfeuers, den zwei Wörtern und der Verbindung, steht jetzt in der Mitte. Die Datenschutzerklärung sagt jetzt klar, was die App schon tat: Die Liedtexte bleiben lesbar, nachdem die*der Leiter*in ein Lagerfeuer beendet hat, bis du es verlässt.

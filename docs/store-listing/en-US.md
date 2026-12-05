@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.5.9 (2026120502)
+
+Nothing changes in the Android app. This version keeps the Android and iPhone apps at the same version number.
+
 ### 0.5.8 (2026120501)
 
 The line at the top of the lyrics, with the campfire's name, its two words and the connection, is now centred. The privacy policy now says plainly what the app already did: the lyrics stay readable after the leader ends a campfire, until you leave.
