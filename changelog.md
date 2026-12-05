@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.8 after the tag (2026-12-05, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.8` on `f721db1` builds the same APK as CI and the Mac, `6df00d8b…`); the bundle is signed with the upload key and uploaded to Play for the testers by the owner; the GitHub release carries `zangbundel-0.5.8.apk` signed with the app signing key (G-08 on the GitHub APK, `15f54c32…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.8; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-05-fdroid-0.5.8.md`). G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.8.
+
 ## [0.5.8] - 2026-12-05
 
 Prepared for Google Play (versionCode 2026120501), for the internal and closed-testing tracks, before the acceptance of 2026-12-14. One change a singer can notice: the strip at the top of the lyrics is centred, as on the iPhone. Since 0.5.7 also the requirements on when lyrics are deleted (FRD v0.30, v0.31) and the privacy policy that says so, and, on the iPhone, the singer's look in four stages, follow-the-leader, *Instellingen*, *Over* and *Je gegevens*; the iOS app is not part of a release, and the iPhone lines below are listed here only because they came in the same days. Document versions since 0.5.7: FRD v0.30 and v0.31, BLE protocol v0.67 and v0.68, song format v0.44 and v0.45, architecture v0.48 to v0.52, assessment v0.50 and v0.51, test plan v0.34 to v0.36, GUI design v0.78 to v0.89. Release checks: `design/test-results/2026-12-05-release-checks-0.5.8.md`.
