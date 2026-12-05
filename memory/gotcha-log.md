@@ -164,7 +164,7 @@
 ### Python's zipfile quietly repairs attack vectors (2026-10-25)
 **Problem**: Archive vectors for a backslash name and an encrypted entry, built with Python `zipfile` on Windows, looked right when read back with `zipfile`, but its reading turns `\` into `/` again, and `writestr` resets `flag_bits`, so the encrypted vector had no encryption flag.
 **Root cause**: `ZipInfo` replaces `os.sep` with `/` and `_open_to_write` rewrites the flags; reading the file back through the same library hides both.
-**Fix**: Check attack vectors on their raw bytes (central and local headers), not through the library that wrote them; patch flags in both headers after writing. Each vector's `.expected.json` carries its SHA-256 so a regenerated or converted file is caught.
+**Fix**: Check attack vectors on their raw bytes (central and local headers), not through the library that wrote them; patch flags in both headers after writing. Each vector's `.expected.json` <!-- placeholder --> carries its SHA-256 so a regenerated or converted file is caught.
 
 ### A simulation reports what its constants say (2026-10-25)
 **Problem**: The first simulation scenarios gave degraded mode a median of 0.9 s over GATT; `SimulatedAir` charged 20 ms per connection, while a repair connection on the phones took 0.5–1.7 s.
@@ -224,7 +224,7 @@
 **Fix**: before any upload, *Beveiligd met Play* → *Play Store-beveiliging* → app signing → *Sleutel wijzigen* → *via Java-keystore*; run PEPK with JDK 17 by full path; verify the fingerprint in the page's Digital Asset Links JSON before uploading a bundle. Details in RUNBOOK Step 6.
 
 ### GitHub Pages drops `.well-known` without a root `.nojekyll` (2026-10-27)
-**Problem**: `pe1mew.github.io/.well-known/assetlinks.json` stayed 404 after the repository was pushed; the Pages API said `errored`.
+**Problem**: `pe1mew.github.io/.well-known/assetlinks.json` <!-- placeholder --> stayed 404 after the repository was pushed; the Pages API said `errored`.
 **Root cause**: `.nojekyll` had been created inside `.well-known/`, so Jekyll still ran and skipped the dot-folder. The `errored` status came from builds cancelled by quick successive commits, not from the content.
 **Fix**: an empty `.nojekyll` at the repository root; check with `curl -D -` (200, `application/json`) and Google's `assetlinks:check`, then `pm verify-app-links --re-verify` on the phones instead of a reinstall.
 
@@ -249,7 +249,7 @@
 **Fix**: compute first, write after (`new = fn(t)`, then open and write); check `git diff --cached --stat` before staging a file an edit script touched. Restore an emptied tracked file with `git restore <file>` (the owner's step).
 
 ### A resource folder added to the release brings every file in it (2026-11-03)
-**Problem**: adding `src/debug/res` to the review release failed lint with ExtraTranslation: the German `strings_radiocheck.xml` came along, and the release has no radiocheck base strings.
+**Problem**: adding `src/debug/res` to the review release failed lint with ExtraTranslation: the German `strings_radiocheck.xml` <!-- placeholder --> came along, and the release has no radiocheck base strings.
 **Root cause**: a source set is all or nothing; `src/debug/res` held more than the language under review.
 **Fix**: a folder of its own for the languages under review (`src/review/res`), holding nothing else; debug includes it, the release only with `-PreviewVersionCode`.
 
@@ -259,7 +259,7 @@
 **Fix**: strip the backslash (and compare without the star) when reading a glossary cell.
 
 ### R8 renames resource files in the release APK (2026-11-03)
-**Problem**: `res/xml/locales_config.xml` was not in the release APK; aapt2 showed `res/Br.xml` and similar instead.
+**Problem**: `res/xml/locales_config.xml` <!-- placeholder --> was not in the release APK; aapt2 showed `res/Br.xml` <!-- placeholder --> and similar instead.
 **Root cause**: resource shrinking with name obfuscation shortens file paths in release builds.
 **Fix**: find a resource by id, not path: `aapt2 dump resources` gives the id and file of `xml/locales_config`, then `aapt2 dump xmltree --file <that file>`.
 
@@ -318,7 +318,7 @@
 ### A GATT connection that connects but never answers: callbacks tagged with another address (2026-11-28)
 **Problem**: 3 of 15 leave notices from the Huawei never reached the S9; each connection succeeded (status 0), then the MTU and discovery waits ran out and nothing was written.
 **Root cause**: the Huawei's stack (Android 10) sometimes reports the MTU and discovery answers for another address of the leader, often the one of the previous connection (the S9 takes a new random address after each connection); `BluetoothGatt` drops callbacks whose address is not its device's, so the app never sees them. A release build logs nothing of the app (`Log.d` is stripped), so only the debug build showed `singer leave sent=false ms=10013`.
-**Fix**: diagnose with the debug build and Android's own `BluetoothGatt` lines (connect address versus `onConfigureMTU` / `onSearchComplete` address; the scratchpad `conns.py` compares them per connection). Shorter MTU and discovery waits (`38912b2`) let a retry fit; retrying the same stale address still fails, a fresh address from a scan is the open step.
+**Fix**: diagnose with the debug build and Android's own `BluetoothGatt` lines (connect address versus `onConfigureMTU` / `onSearchComplete` address; the scratchpad `conns.py` <!-- placeholder --> compares them per connection). Shorter MTU and discovery waits (`38912b2`) let a retry fit; retrying the same stale address still fails, a fresh address from a scan is the open step.
 
 ### A second campfire shows no songs on any phone (2026-11-29) [RESOLVED]
 **Problem**: the S9 led, songs arrived; after ending and starting again, no singer received anything (XR, S23, Huawei), and `dumpsys bluetooth_manager` showed one Zangbundel advertiser instead of four.
@@ -338,7 +338,7 @@
 ### The Windows PC's release APK is signed, so its hash never matches CI's (2026-11-29)
 **Problem**: asked for the SHA-256 of `app-release-unsigned.apk` after `./gradlew assembleRelease` on the Windows PC; the file did not exist, only `app-release.apk`, 4 096 bytes larger.
 **Root cause**: this PC has `android/keystore.properties`, so the release build is signed with the upload key (APK signing block before the central directory; no v1 files at min SDK 26).
-**Fix**: take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
+**Fix**: take the signing block out and fix the central-directory offset in the EOCD: the scratchpad's `strip_sigblock.py` <!-- placeholder --> (Python, standard library only) did it, and the result was byte for byte CI's unsigned APK. For G-07 itself use a fresh clone without `keystore.properties`, as before.
 
 ### A state machine acts on an event in one state only, and another path leaves that state (2026-11-30) [RESOLVED]
 **Problem**: after a wrong join code the singer's page stayed empty although the right code was typed; the log had no registration after it.
@@ -467,7 +467,7 @@
 
 | Date | Gotcha | Occurrences | Promoted to |
 |------|--------|-------------|-------------|
-| YYYY-MM-DD | [short description] | 1 | `topic-file.md` |
+| YYYY-MM-DD | [short description] | 1 | `topic-file.md` <!-- placeholder --> |
 | YYYY-MM-DD | [a pattern that kept recurring] | **3** — YYYY-MM-DD first; YYYY-MM-DD again; YYYY-MM-DD after promotion | project file, [rule name] |
 
 -->
