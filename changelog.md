@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.5.9 after the tag (2026-12-05, on the Windows PC): G-07 passes (a fresh clone of tag `v0.5.9` on `16a8dd0` builds the same APK as CI and the Mac, `a27bd947…`); the bundle is signed with the upload key and uploaded to Play by the owner; the GitHub release carries `zangbundel-0.5.9.apk` signed with the app signing key (G-08 on the GitHub APK, `14a5376b…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.5.9; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-05-fdroid-0.5.9.md`). G-08 on a Play install is still to do, on the Mac. The README's status says 0.5.9.
 - **iPhone 0.5.9 (2026120502) archived from a clean checkout of tag `v0.5.9` and uploaded** (2026-12-05, the owner uploaded it): G-13, G-14 (binary), G-16, G-17 and G-18 pass on the archive; App Store Connect's version page set to 0.5.9. After Apple processed it, the encryption questions were answered as for 0.5.8 (standard algorithms, not in France); the build is *Ready to Submit*.
 ## [0.5.9] - 2026-12-05
 
