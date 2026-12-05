@@ -58,7 +58,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 
 **App Store Connect**
 - [x] The app record in App Store Connect (the owner, 2026-12-05). It was first made with the debug identifier `nl.pe1mew.zangbundel.app.debug`, so Xcode's upload tried to create a second record and failed on the name; App Information's Bundle ID was changed to `nl.pe1mew.zangbundel.app` the same day, which App Store Connect allows until the first build. Choose the identifier without `.debug` when making a record.
-- [ ] Privacy labels: "Data not collected", checked against `docs/privacy-policy.md` and the Play Data safety form at that moment.
+- [x] Privacy labels: "Data not collected" ("No, we do not collect data from this app"), published by the owner's word on 2026-12-05 and checked after a reload; it agrees with `docs/privacy-policy.md` and the privacy manifest. Update it when what the app sends changes.
 - [x] Privacy policy URL `https://pe1mew.github.io/Zangbundel/privacy/` with the item *On an iPhone* in three languages, live (checked 2026-12-05), and entered on App Privacy for Dutch and English (2026-12-05).
 - [ ] Age rating questionnaire, answered by the owner from what the app shows; not the Kids category.
 - [x] Store texts from `docs/store-listing/app-store.md` in App Store Connect (2026-12-05): name, subtitle, promotional text, description and keywords in Dutch and English (English (U.S.) added as a second localization), category Music; checked after a reload. German if wanted.
