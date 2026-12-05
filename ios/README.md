@@ -33,6 +33,10 @@ On an iPhone, with a free Apple ID in Xcode (Settings → Accounts):
 2. Choose the iPhone as destination and run. The first time, the phone asks to trust the developer under *Settings → General → VPN & Device Management*, and Developer Mode must be on.
 3. A build signed with a free Apple ID runs for seven days.
 
+## The version
+
+The version and build number are the Android app's: `scripts/ios-assets.py` writes them into `ios/Version.xcconfig` from `android/app/build.gradle.kts`, and `Config.xcconfig` includes it. Do not set them in Xcode's General tab or in `Local.xcconfig`: either overrides the generated file without a word.
+
 ## The texts
 
 The app's texts are not written in the Swift code. `L("key")` (`Zangbundel/Strings.swift`) looks a key up in `Zangbundel/Localizable.xcstrings`, and that catalog is generated (architecture A-33):

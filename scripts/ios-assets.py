@@ -4,7 +4,7 @@
 Writes the iOS app's shared assets from the Android and design files (`design/proposals/2026-12-04-ios-singer-look.md`
 section 3.2), as `scripts/ios-strings.py` writes its texts.
 
-    python3 scripts/ios-assets.py            # write the files under ios/Zangbundel
+    python3 scripts/ios-assets.py            # write the files under ios/Zangbundel and ios/Version.xcconfig
     python3 scripts/ios-assets.py --check    # write nothing; exit 1 when a file is out of step
 
 Read:
@@ -22,7 +22,7 @@ Read:
     android/app/src/main/kotlin/nl/pe1mew/zangbundel/app/ui/theme/Theme.kt    the palette (`object Palette`)
     android/app/src/main/res/values{,-nl,-de}/strings_words.xml               the fingerprint words (D-36)
 
-Written, under ios/Zangbundel:
+Written, under ios/Zangbundel (and one beside it):
 
     Assets.xcassets/   AppIcon, LaunchArtwork and the colour LaunchBackground (night blue dark)
     Backdrop/backdrop.webp, Backdrop/backdrop-land.webp    copied as they are; iOS decodes WebP

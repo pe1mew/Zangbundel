@@ -248,7 +248,7 @@ The photos in `raw/` (untracked, 2–5 MB each) can serve the feature graphic af
 
 ### Step 9 — Release flow (once code exists)
 
-1. Bump `versionName` and `versionCode`; add the release to `changelog.md` under a dated heading, and its release note, headed `### <versionName> (<versionCode>)`, to `docs/store-listing/nl-NL.md` and `en-US.md`; then `bash scripts/store-metadata.sh` for F-Droid's copy.
+1. Bump `versionName` and `versionCode`; add the release to `changelog.md` under a dated heading, and its release note, headed `### <versionName> (<versionCode>)`, to `docs/store-listing/nl-NL.md` and `en-US.md`; then `bash scripts/store-metadata.sh` for F-Droid's copy, and `python3 scripts/ios-assets.py` so that the iOS version in `ios/Version.xcconfig` follows (CI fails otherwise; the owner, 2026-12-05).
 2. Run the checks (`bash scripts/check-design.sh` for the design; the Android unit tests once they exist).
 3. Build the release bundle: `./gradlew bundleRelease` with `keystore.properties` present. Never upload a debuggable build.
 4. Upload to **Internal testing**; wait for the pre-launch report; install from the Play link on two phones and run a gathering between them.

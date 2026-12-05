@@ -38,7 +38,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [x] Bundle identifier `nl.pe1mew.zangbundel.app` accepted (the owner, 2026-12-05).
 - [x] iPhone only, no iPad (the owner, 2026-12-05).
 - [x] App review with an Android phone as leader, no demonstration mode (the owner, 2026-12-05).
-- [x] The iOS version follows Android's: 0.5.8, build 2026120501, generated into `ios/Version.xcconfig` (the owner, 2026-12-05).
+- [x] The iOS version follows Android's: 0.5.8, build 2026120501, generated into `ios/Version.xcconfig` (the owner, 2026-12-05). So an iPhone build Apple rejects is re-uploaded with a new build number only after an Android `versionCode` bump.
 - [ ] The account type recorded in Decisions, with the seller name it shows.
 
 **Signing**
@@ -118,7 +118,7 @@ The join QR code opens the app when `pe1mew.github.io` serves `/.well-known/appl
 
 ## Step 7 – Release
 
-Not written yet: versions and build numbers in step with Android, the release checks of the test plan for iOS, the store texts from `docs/store-listing/`, screenshots from a real iPhone.
+The version and build number follow Android's (Decisions). Not written yet: the release checks of the test plan for iOS, the store texts from `docs/store-listing/`, screenshots from a real iPhone.
 
 ## Open
 
