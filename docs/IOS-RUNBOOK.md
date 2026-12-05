@@ -59,12 +59,12 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 **App Store Connect**
 - [x] The app record in App Store Connect (the owner, 2026-12-05). It was first made with the debug identifier `nl.pe1mew.zangbundel.app.debug`, so Xcode's upload tried to create a second record and failed on the name; App Information's Bundle ID was changed to `nl.pe1mew.zangbundel.app` the same day, which App Store Connect allows until the first build. Choose the identifier without `.debug` when making a record.
 - [ ] Privacy labels: "Data not collected", checked against `docs/privacy-policy.md` and the Play Data safety form at that moment.
-- [x] Privacy policy URL `https://pe1mew.github.io/Zangbundel/privacy/` with the item *On an iPhone* in three languages, live (checked 2026-12-05).
+- [x] Privacy policy URL `https://pe1mew.github.io/Zangbundel/privacy/` with the item *On an iPhone* in three languages, live (checked 2026-12-05), and entered on App Privacy for Dutch and English (2026-12-05).
 - [ ] Age rating questionnaire, answered by the owner from what the app shows; not the Kids category.
-- [ ] Store texts: drafted in `docs/store-listing/app-store.md` (2026-12-05: name, subtitle, promotional text, description, keywords in Dutch and English, within Apple's limits); to paste into App Store Connect. German if wanted.
+- [x] Store texts from `docs/store-listing/app-store.md` in App Store Connect (2026-12-05): name, subtitle, promotional text, description and keywords in Dutch and English (English (U.S.) added as a second localization), category Music; checked after a reload. German if wanted.
 - [ ] Screenshots in Apple's required sizes (a real iPhone, or the simulator of the size Apple requires).
-- [ ] Review notes: drafted in `docs/store-listing/app-store.md` (the step-by-step with an Android leader from the GitHub release APK, no sign-in needed); walk the steps once on an Android phone, then paste; App Review's contact details (name, phone, email) are the owner's to fill in.
-- [ ] A support URL and the copyright line: proposed in `docs/store-listing/app-store.md` (the wiki manual, Dutch and English; "2026 Remko Welling"); to fill in.
+- [ ] Review notes: drafted in `docs/store-listing/app-store.md` (the step-by-step with an Android leader from the GitHub release APK, no sign-in needed); entered in App Store Connect with *Sign-in required* unticked (2026-12-05); still to walk once on an Android phone; App Review's contact details (name, phone, email) are the owner's to fill in.
+- [x] A support URL and the copyright line from `docs/store-listing/app-store.md` (the wiki manual, Dutch and English; "2026 Remko Welling"), in App Store Connect with version 0.5.8 (2026-12-05).
 - [ ] The content-rights question: the app shows lyrics that come from external libraries through the leader's phone and contains none itself; answer it from that.
 - [ ] EU trader status under the Digital Services Act: as a trader the owner's address and phone appear on the store page. **The owner decides.**
 
@@ -118,7 +118,7 @@ The join QR code opens the app when `pe1mew.github.io` serves `/.well-known/appl
 
 ## Step 7 – Release
 
-The version and build number follow Android's (Decisions). Not written yet: the release checks of the test plan for iOS, the store texts from `docs/store-listing/`, screenshots from a real iPhone.
+The version and build number follow Android's (Decisions). Not written yet: the release checks of the test plan for iOS, screenshots from a real iPhone.
 
 ## Open
 
