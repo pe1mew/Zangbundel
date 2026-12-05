@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **TestFlight: the internal group *Intern*** (2026-12-05): created in App Store Connect with the owner as its one tester and builds 0.5.8 and 0.5.9; new Xcode builds reach it by themselves.
 - **iPhone 0.5.9 (2026120502) archived from a clean checkout of tag `v0.5.9` and uploaded** (2026-12-05, the owner uploaded it): G-13, G-14 (binary), G-16, G-17 and G-18 pass on the archive; App Store Connect's version page set to 0.5.9. After Apple processed it, the encryption questions were answered as for 0.5.8 (standard algorithms, not in France); the build is *Ready to Submit*.
 ## [0.5.9] - 2026-12-05
 
