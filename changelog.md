@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **iOS runbook: the Apple account type is recorded** (2026-12-05): enrolled as an individual, so the App Store shows the owner's name as seller.
 - **EU trader status: not a trader** (2026-12-05, the owner): declared under the Digital Services Act in App Store Connect; no contact details on the EU store page.
 - **App Review contact details in App Store Connect** (2026-12-05): name, email and phone, the values only in App Store Connect.
 - **App Store screenshots** (2026-12-05): three per language (first screen, campfire list, lyric page in the night look), Dutch and English, made on the XR from a campfire on the S9 with public-domain songs, at 1179 × 2556; the first screen and the campfire list are in `docs/store-listing/graphics/ios/`, the lyric page stays out of git because it shows lyrics (the owner, 2026-12-05). Uploaded to App Store Connect by the owner, Dutch and English. The iOS debug build gets `-storeshots`, which hides the test button. To do: language selection on the iPhone.

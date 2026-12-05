@@ -21,7 +21,7 @@ Status (2026-12-05): the owner has a paid Apple Developer Program account ready;
 | Bundle identifier | `nl.pe1mew.zangbundel.app`; debug builds `nl.pe1mew.zangbundel.app.debug` | Set in the project (A-29). **Accepted by the owner 2026-12-05**; permanent with the first app record. |
 | Minimum iOS | 17 | Decided (A-27). |
 | Devices | iPhone only | Set in the project (A-29). **Decided by the owner 2026-12-05:** no iPad. |
-| Account type | As enrolled by the owner | **Enrolled, paid, 2026-12-05.** The seller name shown on the App Store follows from the account type the owner chose; record it here when the app record is made. |
+| Account type | Individual | **Enrolled, paid, 2026-12-05, as an individual** (developer.apple.com, Membership details: "Enrolled as Individual", read 2026-12-05). The seller on the App Store is the owner's own name, Remko Welling, as App Store Connect's Business page names the legal entity; an organisation account would need a D-U-N-S number and would show an organisation's name instead. Not a trader under the EU Digital Services Act (checklist). |
 | Price | Free, no in-app purchases, no ads | As on Play (RUNBOOK Decisions). |
 | App name | Zangbundel | To be checked for availability when the record is made. |
 | Version | The Android app's: `MARKETING_VERSION` from `versionName`, the build number from `versionCode` | **Decided by the owner 2026-12-05.** `scripts/ios-assets.py` writes `ios/Version.xcconfig` from `android/app/build.gradle.kts`; its `--check` in CI fails when they differ. |
@@ -39,7 +39,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [x] iPhone only, no iPad (the owner, 2026-12-05).
 - [x] App review with an Android phone as leader, no demonstration mode (the owner, 2026-12-05).
 - [x] The iOS version follows Android's: 0.5.8, build 2026120501, generated into `ios/Version.xcconfig` (the owner, 2026-12-05). So an iPhone build Apple rejects is re-uploaded with a new build number only after an Android `versionCode` bump.
-- [ ] The account type recorded in Decisions, with the seller name it shows (Xcode shows one team under the owner's name; confirm individual or organisation on developer.apple.com, Membership details).
+- [x] The account type recorded in Decisions (2026-12-05): individual, seller name Remko Welling.
 
 **Signing**
 - [x] `ios/Local.xcconfig` names the paid team (the owner, 2026-12-05; git-ignored, never in a tracked file). Xcode → Settings → Apple Accounts lists the account with one team under the owner's name, role Admin.
@@ -124,5 +124,5 @@ The version and build number follow Android's (Decisions). Not written yet: the 
 
 ## Open
 
-- France: ANSSI declaration before the app may be offered there (export compliance, above); the account type to be recorded with the app record.
+- France: ANSSI declaration before the app may be offered there (export compliance, above).
 - F-Droid has no iOS counterpart; the source and the free-software rule are the same.
