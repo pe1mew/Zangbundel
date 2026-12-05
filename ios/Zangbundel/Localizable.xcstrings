@@ -1496,6 +1496,29 @@
         }
       }
     },
+    "toolbar_follow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der*Dem Leiter*in folgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the leader"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leider volgen"
+          }
+        }
+      }
+    },
     "toolbar_info" : {
       "extractionState" : "manual",
       "localizations" : {

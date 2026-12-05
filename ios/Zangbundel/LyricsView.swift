@@ -29,6 +29,9 @@ struct LyricsView: View {
     @State private var anchor: String?
     /// Set once the page has been opened at the current song, so that showing the page again does not move it.
     @State private var opened = false
+    /// FR-SING-12, D-70: *Leider volgen*, on when joining; [paused] by any move by hand, until the next push.
+    @State private var follow = true
+    @State private var paused = false
     /// The row at the top when the page last had its size: what a rotation keeps in view (FR-DISP-04, D-42).
     @State private var kept: String?
     /// D-81: the reception view, opened by a long press on the strip and closed by a tap; never by itself.
@@ -90,7 +93,9 @@ struct LyricsView: View {
             // song's hash, so a song with the same title as the one before is announced too. No vibration, as on
             // Android, until both apps have it with its switch (FR-SING-02, the owner's decision of 2026-12-04).
             guard !song.isEmpty, session.current >= 0 else { return }
-            go(to: Row.title(song))
+            // D-70: a push resumes following; with *Leider volgen* off the page stays where it is.
+            paused = false
+            if follow { go(to: Row.title(song)) }
             cue = song
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if cue == song { cue = nil } }
         }
@@ -271,7 +276,12 @@ struct LyricsView: View {
             // D-47: a song placed above the one at the top does not move the page.
             .onChange(of: session.songs.count) { _, _ in if let anchor { go(to: anchor, animated: false) } }
             // FR-SING-13: a sideways swipe jumps to the next verse or chorus (to the left) or the previous one.
-            .simultaneousGesture(DragGesture(minimumDistance: 24).onChanged { _ in anchor = nil }.onEnded { drag in
+            .simultaneousGesture(DragGesture(minimumDistance: 24).onChanged { _ in
+                #if DEBUG
+                if anchor != nil || !paused { print("singer: page moved by hand") }
+                #endif
+                anchor = nil; paused = true
+            }.onEnded { drag in
                 let dx = drag.translation.width, dy = drag.translation.height
                 if abs(dx) > 64 && abs(dx) > 2 * abs(dy) { jump(forward: dx < 0) }
             })
@@ -333,6 +343,7 @@ struct LyricsView: View {
         guard !rows.isEmpty else { return }
         let at = topIndex(rows)
         let next = min(max(at + (down ? 1 : -1), 0), rows.count - 1)
+        paused = true
         go(to: rows[next].id)
     }
 
@@ -343,7 +354,7 @@ struct LyricsView: View {
         guard !rows.isEmpty else { return }
         let at = topIndex(rows)
         let target = forward ? rows[(at + 1)...].first { $0.heading } : rows[..<at].last { $0.heading }
-        if let target { go(to: target.id) }
+        if let target { paused = true; go(to: target.id) }
     }
 
     /// The song the top of the page is in.
@@ -360,7 +371,7 @@ struct LyricsView: View {
             Color.clear
             // D-29, FR-SING-14: away from the current song, the chip that returns to it in one tap.
             if current >= 0 && inView != current {
-                Button(L("singer_back_to_current")) { go(to: Row.title(keys[current])) }
+                Button(L("singer_back_to_current")) { paused = false; go(to: Row.title(keys[current])) }
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(Palette.nightBlueDark)
                     .padding(.horizontal, 20).padding(.vertical, 12)
@@ -372,10 +383,12 @@ struct LyricsView: View {
             // D-30: previous song (or the start of this one), the song list, the next song; dimmed after 3 s.
             VStack(spacing: 12) {
                 round("chevron.up", L("round_prev"), enabled: inView > 0 || !atTitle) {
+                    paused = true
                     go(to: Row.title(keys[atTitle ? inView - 1 : inView]))
                 }
                 round("list.bullet", L("round_list"), enabled: true) { list = true }
                 round("chevron.down", L("round_next"), enabled: inView < session.songs.count - 1) {
+                    paused = true
                     go(to: Row.title(keys[inView + 1]))
                 }
             }
@@ -441,6 +454,7 @@ struct LyricsView: View {
         let current = i == Int(session.current)
         return Button {
             list = false
+            paused = true
             go(to: Row.title(song.key))
         } label: {
             HStack(spacing: 12) {
@@ -458,23 +472,49 @@ struct LyricsView: View {
 
     // MARK: The toolbar
 
-    /// D-17: dark in both themes; the theme, smaller and larger, and the song info of the song in view. Fit to width,
-    /// brightness, keep-screen-on and follow-the-leader are not built on iOS.
+    /// D-17: dark in both themes; the theme, smaller and larger, the song info of the song in view, and *Leider volgen*
+    /// (FR-SING-12). Fit to width, brightness and keep-screen-on are not built on iOS.
     private var toolbarView: some View {
         let inView = session.songs.indices.contains(songInView) ? session.songs[songInView] : nil
-        return HStack(spacing: 4) {
-            toolButton(look.night ? L("toolbar_day") : L("toolbar_night")) {
-                #if DEBUG
-                print("singer: theme button tapped")
-                #endif
-                look.night.toggle(); touch()
+        let following = follow && !paused
+        return VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                toolButton(look.night ? L("toolbar_day") : L("toolbar_night")) {
+                    #if DEBUG
+                    print("singer: theme button tapped")
+                    #endif
+                    look.night.toggle(); touch()
+                }
+                toolButton(L("toolbar_smaller"), enabled: look.size > 0) { look.size -= 1; touch() }
+                toolButton(L("toolbar_larger"), enabled: look.size < lyricSizes.count - 1) { look.size += 1; touch() }
             }
-            toolButton(L("toolbar_smaller"), enabled: look.size > 0) { look.size -= 1; touch() }
-            toolButton(L("toolbar_larger"), enabled: look.size < lyricSizes.count - 1) { look.size += 1; touch() }
-            toolButton(L("toolbar_info"), enabled: inView?.info != nil) { withAnimation { toolbar = false }; info = inView }
+            HStack(spacing: 4) {
+                toolButton(L("toolbar_info"), enabled: inView?.info != nil) { withAnimation { toolbar = false }; info = inView }
+                // FR-SING-12, D-70: shown on while following; switching it on goes to the current song.
+                Button {
+                    touch()
+                    if following { follow = false } else {
+                        follow = true
+                        paused = false
+                        if session.current >= 0, session.songs.indices.contains(Int(session.current)) { go(to: Row.title(session.songs[Int(session.current)].key)) }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: following ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(following ? Palette.fireOrange : Palette.offWhite)
+                        Text(L("toolbar_follow"))
+                    }
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.white)
+                    .padding(.horizontal, 10).frame(minHeight: 48)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(following ? .isSelected : [])
+            }
         }
         .padding(6)
-        .background(Palette.nightBlueDark.opacity(0.9), in: Capsule())
+        .background(Palette.nightBlueDark.opacity(0.9), in: RoundedRectangle(cornerRadius: 20))
         .environment(\.colorScheme, .dark)
     }
 

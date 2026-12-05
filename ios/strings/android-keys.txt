@@ -55,6 +55,7 @@ song_verse_n
 start_code
 summary_title
 toolbar_day
+toolbar_follow
 toolbar_info
 toolbar_larger
 toolbar_night
