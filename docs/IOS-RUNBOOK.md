@@ -39,10 +39,10 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [x] iPhone only, no iPad (the owner, 2026-12-05).
 - [x] App review with an Android phone as leader, no demonstration mode (the owner, 2026-12-05).
 - [x] The iOS version follows Android's: 0.5.8, build 2026120501, generated into `ios/Version.xcconfig` (the owner, 2026-12-05). So an iPhone build Apple rejects is re-uploaded with a new build number only after an Android `versionCode` bump.
-- [ ] The account type recorded in Decisions, with the seller name it shows.
+- [ ] The account type recorded in Decisions, with the seller name it shows (Xcode shows one team under the owner's name; confirm individual or organisation on developer.apple.com, Membership details).
 
 **Signing**
-- [ ] `ios/Local.xcconfig` names the paid team (git-ignored; never in a tracked file).
+- [x] `ios/Local.xcconfig` names the paid team (the owner, 2026-12-05; git-ignored, never in a tracked file). Xcode → Settings → Apple Accounts lists the account with one team under the owner's name, role Admin.
 - [ ] The bundle identifier registered in the developer account (Xcode can do it at the first signed release build).
 
 **In the app**
@@ -53,7 +53,7 @@ Kept up to date as items are done: `[x]` done, with the date or the commit; `[ ]
 - [x] The conformance corpus not in the release bundle: an unsigned Release build (2026-12-05, 8.9 MB) holds no corpus file and no debug Swift view (0 symbols of `RadioProbe` or `ConformanceView`); the shared core's conformance classes are linked in, as code without data. Check once more in the first signed archive.
 - [x] Privacy manifest `ios/Zangbundel/PrivacyInfo.xcprivacy` (2026-12-05): no tracking, no data collected; one required-reason category found with `nm -u` on the app binary, file metadata (`fstat`, and `FileManager.attributesOfItem` in a debug check), reason C617.1 (files inside the app's container). No boot time, disk space, user defaults or keyboard APIs. In the Release build's bundle. Check again when a dependency or the shared core changes.
 - [ ] Export compliance: the facts are in Step 4 (signature verification, sealed boxes to the leader, SHA-256, all libsodium or CommonCrypto). **The owner answers** Apple's questions and sets `ITSAppUsesNonExemptEncryption`; record the answer and its reason.
-- [ ] A release build archived from Xcode with the release configuration, its size and contents looked at, built with the Xcode and iOS SDK that Apple requires for uploads at that time.
+- [x] A release archive (2026-12-05, `xcodebuild archive`, Release): `nl.pe1mew.zangbundel.app` 0.5.8 (2026120501), 5.5 MB, signed for the team in `Local.xcconfig` with the Apple Development identity and the team's wildcard profile; the privacy manifest in it; no corpus file, no `RadioProbe` or `ConformanceView` symbol. Not uploaded. For App Store Connect it is exported again with distribution signing (Xcode Organizer, *Distribute App*), which registers an explicit App ID and profile; check then that the Xcode and iOS SDK are the ones Apple requires for uploads.
 - [ ] The German texts read by a German speaker (the iOS-only texts in `ios/strings/values-de/`).
 
 **App Store Connect**
