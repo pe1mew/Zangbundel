@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **README: the iPhone in every section** (2026-12-06): the repository tree names `ios/`, *Getting started* says how the iPhone app is built, *Join the test* and *Checking a copy* cover the iPhone, and the release still to come is called the Android app's.
 - **The iPhone app is on the App Store** (2026-12-06): Apple approved 0.5.9 (2026120502) and, with automatic release, it went live: https://apps.apple.com/app/zangbundel/id6843350688, free, iPhone only, 13+, not in France or mainland China. README and the iOS runbook say so.
 - **External TestFlight group *Scouting*** (2026-12-06): Test Information filled, build 0.5.9 submitted to Beta App Review by the owner, a public link limited to 30 testers (the link not in the repository).
 - **README status for Android and the iPhone** (2026-12-06, the owner: "important is to state that ios can only be singer and for a campfire an android is mandatory"). A new first bullet says a campfire needs an Android phone as leader, an iPhone only sings, and no computer leads (architecture A-34, A-37); the iPhone bullet says 0.5.9 is in Apple's review and what it does and does not do; G-08 on a Play install no longer listed as to do; "What the app does" says the list is the Android app's.

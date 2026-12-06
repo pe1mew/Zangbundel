@@ -10,7 +10,7 @@ Zangbundel ("songbook" in Dutch) is a mobile songbook app for singing together a
 - **Android:** version 0.5.9 (5 December 2026) is on Google Play's internal and closed-testing tracks. Adults can join the closed test through a Google group: see [Join the test](#join-the-test).
 - The release checks G-01 to G-10 cover permissions, backups, network use, logs, dependencies, reproducible builds, signing, fuzzing and the security and privacy assessment. For 0.5.9 they pass, except G-04, the packet capture during an import, which is not yet run ([release checks](design/test-results/2026-12-05-release-checks-0.5.9.md)). Fuzzing for 0.5.0 and 0.5.1 found two ways a crafted song or library file could close the app; 0.5.1 fixes both, and every parser whose code changed has since been fuzzed for an hour without a finding. 0.5.2 fixes a singer seeing the lyrics after a wrong join code; a singer who leaves can still stay counted by the leader now and then ([test record](design/test-results/2026-11-28-join-code.md)). 0.5.3 fixes a campfire started within a minute of the last one, which lost its broadcast, and is the first release whose core is shared with the iOS app; all sixteen fuzz targets ran an hour each without a finding. 0.5.4 fixes singers after a mistyped join code and after Bluetooth is switched off and on. 0.5.5 is the same app under a new version number, because testers could not update to 0.5.4 from Play. 0.5.6 brings a leader back on the air by itself after Bluetooth is switched off and on, takes an ended campfire off the list within a second, and lets a campfire end for the singers only on the leader's signed message. 0.5.7 tells a leader in plain words, in a dialog, when a campfire cannot start because the phone's Bluetooth advertising is taken by another app or the phone itself. 0.5.8 centres the line at the top of a singer's lyrics. 0.5.9 changes nothing in the Android app; it gives the Android and iPhone apps the same version number.
 - The signed APK of 0.5.9 (5 December 2026) is on [GitHub Releases](https://github.com/pe1mew/Zangbundel/releases/tag/v0.5.9), built byte for byte as CI builds it. F-Droid's build reproduced 0.2.0 byte for byte, and its build container 0.5.9. F-Droid accepts an app after three months of development, so the app is submitted there again from January 2027.
-- Still to do before the public release: field tests on real phones around a real fire (range, group size, battery, recovery), and the 14-day closed test with at least 12 testers.
+- Still to do before the Android app's public release: field tests on real phones around a real fire (range, group size, battery, recovery), and the 14-day closed test with at least 12 testers.
 - **iPhone:** version 0.5.9 of the iPhone app, built on the same core as the Android app, is on the [App Store](https://apps.apple.com/app/zangbundel/id6843350688) since 6 December 2026, free (not in France or mainland China). Since a campfire needs an Android phone to lead, the iPhone app is of use only together with the Android app. It is a singer only: it finds an Android leader's campfire nearby, joins it from the list or with a join code, and shows the lyrics in night or day theme, at five text sizes, following the leader. It has no song libraries, songbook or setlists, and keeps nothing but the singer's name and the lyric page's look. Joining by the leader's QR code does not work on the iPhone yet. Its release checks G-11 to G-20 pass for 0.5.9 (same [release checks](design/test-results/2026-12-05-release-checks-0.5.9.md)).
 
 The [changelog](changelog.md) lists what changed and when.
@@ -24,6 +24,8 @@ Before Google Play publishes the app for everyone, at least 12 testers must test
 3. Install Zangbundel from the Play Store and keep it installed for 14 days.
 
 The wiki page [Testing](https://github.com/pe1mew/Zangbundel/wiki/Testing) ([Testen](https://github.com/pe1mew/Zangbundel/wiki/Testen) in Dutch) explains what to test and how to report what you find. A campfire needs a second phone, your own or another tester's. The group's manager sees your e-mail address and uses it only for the test.
+
+On an iPhone, install Zangbundel from the [App Store](https://apps.apple.com/app/zangbundel/id6843350688) and join a campfire that an Android phone leads. New iPhone versions are tested first through Apple's TestFlight, by invitation.
 
 ## What the app does
 
@@ -45,11 +47,13 @@ The user manual is on the wiki, in [Dutch](https://github.com/pe1mew/Zangbundel/
 
 ## Checking a copy of the app
 
-Copies of the app on Google Play, F-Droid and GitHub Releases are all signed with one key. A copy shared from phone to phone is too. The app's About screen shows the short fingerprint of that key; a genuine copy shows:
+Copies of the Android app on Google Play, F-Droid and GitHub Releases are all signed with one key. A copy shared from phone to phone is too. The app's About screen shows the short fingerprint of that key; a genuine copy shows:
 
 `57:86:7B:…:9B:10`
 
 The full SHA-256 is `57:86:7B:3F:C1:4D:1F:35:F6:38:40:A8:41:BB:05:F6:DD:FD:A9:C3:6D:C0:58:29:5F:87:F5:46:A2:C8:9B:10`. If a copy shows anything else, uninstall it and install from a store.
+
+The iPhone app comes only from the App Store (or TestFlight while testing), which Apple signs; there is no copy to check.
 
 ## Repository structure
 
@@ -57,8 +61,9 @@ The full SHA-256 is `57:86:7B:3F:C1:4D:1F:35:F6:38:40:A8:41:BB:05:F6:DD:FD:A9:C3
 design/                       the specification: requirements, protocol, song format, GUI, architecture, tests
   test-results/               one file per test run
   proposals/                  dated change proposals for the owner's approval
-android/                      the Android app: Gradle project with core, platform and app modules
-docs/                         Play and F-Droid runbooks, privacy policy, store listing, the GitHub Pages join page
+android/                      the Android app: Gradle project with core, platform and app modules; the shared core for the iPhone too
+ios/                          the iPhone app: Xcode project in Swift on the shared Kotlin core (a singer only)
+docs/                         Play, App Store and F-Droid runbooks, privacy policy, store listings, the GitHub Pages join page
 fastlane/metadata/android/    store texts and graphics for F-Droid, generated from docs/store-listing/
 wiki/                         sources of the GitHub wiki (the user manual)
 scripts/                      design consistency check, translation check, fuzzing, store metadata, F-Droid container build
@@ -96,6 +101,8 @@ bash scripts/check-design.sh
 ```
 
 verifies the design documents: requirement IDs unique, every cited ID defined, section references resolved, dependency versions in step. `bash scripts/fuzz.sh` fuzzes the parsers, and `bash scripts/fdroid-container-test.sh` builds the app as F-Droid does (Docker needed).
+
+The iPhone app is built on a Mac with Xcode and the same JDK and Android SDK, since Xcode has Gradle build the shared core first; `ios/README.md` says how, and `docs/IOS-RUNBOOK.md` covers signing and the App Store.
 
 If you use an AI coding agent, `CLAUDE.md` is its entry point; it follows the [agent-ready-projects](https://github.com/ducroq/agent-ready-projects) layout.
 
