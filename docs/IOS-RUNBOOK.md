@@ -4,7 +4,7 @@ Draft, 2026-11-29; updated 2026-12-05 with the owner's decisions and the submiss
 
 Scope (the owner's decision of 2026-12-01, architecture A-34): the iOS app only sings; it does not lead and has no libraries. What goes to Apple is a singer's app.
 
-Status (2026-12-05): the owner has a paid Apple Developer Program account ready; the app still runs on the owner's iPhone XR from Xcode with the free Apple ID's team until `ios/Local.xcconfig` names the paid team. Nothing has been uploaded to Apple. What is left before submission is the checklist below. **Prices, review times and the exact wording of Apple's forms below are from memory and must be checked on Apple's pages at the time; they change.**
+Status (2026-12-06): **iPhone 0.5.9 (2026120502) submitted to App Review by the owner, *Waiting for Review*.** Release: *Automatically release this version*, Apple's default, kept by the owner's choice of 2026-12-06 ("Keep automatic"), so an approved build goes live at once. Every item of the checklist below that the release gate needs is done; open are external TestFlight testers and their consent text, and the camera link (optional). *Before (2026-12-05):* the owner has a paid Apple Developer Program account ready; the app still runs on the owner's iPhone XR from Xcode with the free Apple ID's team until `ios/Local.xcconfig` names the paid team. Nothing has been uploaded to Apple. What is left before submission is the checklist below. **Prices, review times and the exact wording of Apple's forms below are from memory and must be checked on Apple's pages at the time; they change.**
 
 ## Principles
 
@@ -119,6 +119,8 @@ Needed for TestFlight, the App Store and the join link from the camera. Not need
 The join QR code opens the app when `pe1mew.github.io` serves `/.well-known/apple-app-site-association` naming `<team identifier>.nl.pe1mew.zangbundel.app`, beside `assetlinks.json` (`docs/app-links/`), and the app has the Associated Domains capability. The file contains the team identifier, which is public by design once the app is published. The join data must still never reach a server (FR-GATH-22).
 
 ## Step 7 – Release
+
+*2026-12-06:* 0.5.9 (2026120502) went to App Review with the gate met: the automated tests, D-11 on TestFlight against a leader of the same version, G-11 to G-20 and G-09 (`design/test-results/2026-12-05-release-checks-0.5.9.md`, `design/test-results/2026-12-05-ios-d11-testflight-0.5.9.md`). In App Store Connect *Add for Review* only adds the version to a draft submission; *Submit for Review* in that draft sends it. When Apple answers: on approval it goes live at once while automatic release is set (with manual release, press *Release This Version*); on rejection, read the message in App Store Connect, fix, upload a new build and submit again.
 
 The version and build number follow Android's (Decisions). Before App Store review or external TestFlight testers, the iPhone release gate of `design/test-plan.md` section 9: the automated tests with the Apple targets, D-11 with the TestFlight build, and the release checks G-11 to G-20 (section 6.2) on the archive of the release commit, recorded in `design/test-results/`.
 

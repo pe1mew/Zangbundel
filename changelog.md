@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **iPhone 0.5.9 submitted to App Review** (2026-12-06, the owner): build 2026120502 attached to the version page, the draft submission sent; status *Waiting for Review*, automatic release (Apple's default, kept by the owner's choice).
 - **The iPhone's German texts ship as they are** (2026-12-06, the owner: "Ship as they are"): the iOS-only sentences, not yet read by a German speaker, go out with 0.5.9; the texts shared with Android were approved in full on 2026-11-03.
 - **libsodium as delivered accepted for the iPhone** (2026-12-06, the owner: "Accept as on Android"): assessment v0.57, SP-48 resolved with the residual SP-15 accepts on Android.
 - **All iPhone release checks pass for 0.5.9** (2026-12-06): G-13 with App Privacy Report on the XR, which shows no network activity for Zangbundel after both TestFlight runs.
