@@ -15,6 +15,12 @@ The test is for **adults** (18+): leaders, parents and other volunteers. You nee
 3. **Install Zangbundel** from the link on that page, or search for *Zangbundel* in the Play Store. After step 2 it can take a few minutes before the app shows up for you.
 4. **Keep the app installed for 14 days** and stay in the test. If the test drops below 12 testers, the count starts again.
 
+## With an iPhone
+
+The test above is for the Android app. With an **iPhone** you can sing along: install Zangbundel from the [App Store](https://apps.apple.com/app/zangbundel/id6843350688) and join a campfire that an Android tester leads. The iPhone app cannot lead, so a campfire always needs an Android phone. You do not need the Google group for this, and an iPhone does not count towards the 12 testers, but your findings are just as welcome. New iPhone versions are tested first through Apple's TestFlight, by invitation.
+
+On an iPhone, try: joining **from the list** and **with a join code**; whether the songs the leader sends arrive; switching to another app or locking the iPhone for a minute and coming back (the lyrics should catch up by themselves); and **leaving**. The [manual](Manual#12-on-an-iphone) explains the iPhone app.
+
 ## Songs
 
 The app contains no songs. Only the leader needs them: singers receive every song over Bluetooth.
@@ -44,7 +50,7 @@ Report anything that is wrong, unclear, or different from what you expected, sma
 - on [GitHub](https://github.com/pe1mew/Zangbundel/issues) (an account is free), or
 - by e-mail to **zangbundel@rfsee.nl**.
 
-Say **what you did**, **what happened** and **what you expected**, and give the **make and model of your phone** and its **Android version**. A screenshot helps, but leave out other people's faces and names.
+Say **what you did**, **what happened** and **what you expected**, and give the **make and model of your phone** and its **Android version** (on an iPhone: the model and the iOS version). A screenshot helps, but leave out other people's faces and names.
 
 ## Your data
 
