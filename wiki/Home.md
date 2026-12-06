@@ -4,6 +4,8 @@ Een zangbundel als app voor bij het kampvuur: één telefoon leidt en stuurt de 
 
 A songbook app for the campfire: one phone leads and sends the lyrics over Bluetooth to every phone nearby, without internet.
 
+Leiden kan met de Android-app; meezingen ook met de iPhone-app. Leading takes the Android app; the iPhone app sings along.
+
 - **[Handleiding](Handleiding)** (Nederlands)
 - **[Manual](Manual)** (English)
 - **[Testen](Testen)** / **[Testing](Testing)**: meedoen met de test vóór de publicatie / joining the test before publication

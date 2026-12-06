@@ -15,6 +15,12 @@ De test is voor **volwassenen** (18+): leiding, ouders en andere vrijwilligers. 
 3. **Installeer Zangbundel** via de link op die pagina, of zoek *Zangbundel* in de Play Store. Het kan na stap 2 een paar minuten duren voordat de app voor je zichtbaar is.
 4. **Houd de app 14 dagen geïnstalleerd** en blijf in de test. Telt de test onder de 12 testers, dan begint de teller opnieuw.
 
+## Met een iPhone
+
+De test hierboven is voor de Android-app. Met een **iPhone** kun je meezingen: installeer Zangbundel via de [App Store](https://apps.apple.com/app/zangbundel/id6843350688) en doe mee met een kampvuur dat een Android-tester leidt. De iPhone-app kan niet leiden, dus een kampvuur heeft altijd een Android-telefoon nodig. Je hebt hiervoor de Google-groep niet nodig, en een iPhone telt niet mee voor de 12 testers, maar wat je vindt is net zo welkom. Nieuwe iPhone-versies worden eerst getest via Apples TestFlight, op uitnodiging.
+
+Probeer op een iPhone: meedoen **uit de lijst** en **met een deelnamecode**; of de liederen die de leider stuurt aankomen; even naar een andere app gaan of de iPhone een minuut vergrendelen en terugkomen (de liedteksten moeten zich vanzelf aanvullen); en **verlaten**. De [handleiding](Handleiding#12-op-een-iphone) legt de iPhone-app uit.
+
 ## Liederen
 
 De app bevat geen liederen. Alleen de leider heeft ze nodig: zangers krijgen elk lied via Bluetooth.
@@ -44,7 +50,7 @@ Meld alles wat niet klopt, onduidelijk is, of anders gaat dan je verwacht, ook k
 - op [GitHub](https://github.com/pe1mew/Zangbundel/issues) (een account is gratis), of
 - per e-mail aan **zangbundel@rfsee.nl**.
 
-Schrijf erbij **wat je deed**, **wat er gebeurde** en **wat je verwachtte**, het **merk en type telefoon** en de **Android-versie**. Een schermafbeelding helpt, maar zet er geen gezichten of namen van anderen op.
+Schrijf erbij **wat je deed**, **wat er gebeurde** en **wat je verwachtte**, het **merk en type telefoon** en de **Android-versie** (bij een iPhone: het model en de iOS-versie). Een schermafbeelding helpt, maar zet er geen gezichten of namen van anderen op.
 
 ## Je gegevens
 

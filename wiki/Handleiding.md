@@ -6,6 +6,8 @@ Zangbundel is een zangbundel voor bij het kampvuur. Eén telefoon is de **kampvu
 
 De app bevat zelf geen liedteksten. Liederen komen uit **bibliotheken** die de leider toevoegt; elke bibliotheek heeft een eigen licentie. Om mee te zingen heb je geen bibliotheek nodig: de leider stuurt elk lied.
 
+**Android en iPhone.** Zangbundel is een Android-app; om een kampvuur te leiden heb je een Android-telefoon nodig. Voor de iPhone is er een kleinere app die alleen kan meezingen: zie [Op een iPhone](#12-op-een-iphone). Een kampvuur heeft dus altijd één Android-telefoon als leider; de zangers kunnen Android-telefoons en iPhones door elkaar gebruiken. Hoofdstuk 1 tot en met 11 gaan over de Android-app.
+
 De app toont zijn schermen in het Nederlands, Engels of Duits. Deze handleiding hoort bij versie 0.5.9.
 
 ---
@@ -23,12 +25,13 @@ De app toont zijn schermen in het Nederlands, Engels of Duits. Deze handleiding 
 9. [Instellingen](#9-instellingen)
 10. [Over en privacy](#10-over-en-privacy)
 11. [Als het niet lukt](#11-als-het-niet-lukt)
+12. [Op een iPhone](#12-op-een-iphone)
 
 ---
 
 ## 1. Installeren
 
-Zangbundel is een Android-app (Android 8 of nieuwer). Installeer hem via Google Play, het liefst thuis, vóór het kamp: installeren heeft internet nodig.
+Zangbundel is een Android-app (Android 8 of nieuwer). Installeer hem via Google Play, het liefst thuis, vóór het kamp: installeren heeft internet nodig. Op een iPhone installeer je hem via de App Store: zie [Op een iPhone](#12-op-een-iphone).
 
 Heeft iemand de app nog niet? Op **Over → Zangbundel op een andere telefoon** staat een QR-code met de link naar de app; met **Link delen** stuur je de link door. Tijdens een kampvuur vindt de leider hetzelfde in de leiderbalk onder **App installeren**.
 
@@ -111,7 +114,7 @@ Zet de **batterijbespaarstand uit** en neem een **powerbank** mee: een kampvuur 
    - **Wie mag meedoen**:
      - **Iedereen in de buurt**: zangers tikken op het kampvuur in hun lijst;
      - **Met een deelnamecode**: vier cijfers die je hardop zegt. Dat houdt toevallige voorbijgangers buiten; wie lang genoeg blijft proberen kan vier cijfers raden;
-     - **Alleen via de QR-code**: zangers scannen de QR-code van je scherm; zo komt niemand anders binnen. Aan te raden voor jonge groepen;
+     - **Alleen via de QR-code**: zangers scannen de QR-code van je scherm; zo komt niemand anders binnen. Aan te raden voor jonge groepen. Een iPhone kan nog niet op deze manier meedoen: zingen er iPhones mee, kies dan een van de andere twee;
    - **Setlist**, of **Geen setlist**.
 3. Tik op **Starten**. De eerste keer legt de app uit dat er een melding komt zolang het kampvuur loopt, en vraagt Android of dat mag. Weigeren mag: het kampvuur werkt dan precies hetzelfde.
 
@@ -154,7 +157,7 @@ Stopt de app terwijl je leidt, open hem dan binnen 10 minuten opnieuw: je krijgt
 ### Meedoen
 
 - **Uit de lijst**: open de app. Onder *Kampvuren in de buurt* staat elk kampvuur met zijn twee woorden en hoe dichtbij het is (*Dichtbij*, *Binnen bereik*, *Ver weg*). Tik erop. Staat er een slotje, typ dan de **deelnamecode** die de leider zegt.
-- **Met de QR-code**: scan de QR-code op het scherm van de leider met je **camera-app**. Zangbundel opent en zoekt het kampvuur (*Kampvuur zoeken…*, *Gevonden, controleren…*). Heb je de app nog niet, dan opent een webpagina die naar Google Play leidt.
+- **Met de QR-code**: scan de QR-code op het scherm van de leider met je **camera-app**. Zangbundel opent en zoekt het kampvuur (*Kampvuur zoeken…*, *Gevonden, controleren…*). Heb je de app nog niet, dan opent een webpagina die naar Google Play leidt. Op een iPhone werkt dit nog niet.
 
 Zie je twee kampvuren met bijna dezelfde naam? Vraag de leider naar **de twee woorden**. Staat jouw telefoon in een andere taal dan die van de leider, dan zie je dezelfde woorden vertaald.
 
@@ -205,5 +208,52 @@ In het kort over je gegevens: de app stuurt alleen tijdens een kampvuur iets, vi
 | *Deze bibliotheek vraagt een nieuwere versie van de app* | Werk de app bij via Google Play. |
 | Op een bibliotheek tikken in WhatsApp, Gmail of Chrome opent Zangbundel niet | Gebruik **Delen → Zangbundel**, of sla het bestand op en kies **Bibliotheek toevoegen → Uit een bestand**. |
 | *Bestanden voor oudere Zangbundel-apps ontbreken*, *… past niet bij de bibliotheek* of *De ondertekening van de bibliotheek klopt niet* | Het bestand is veranderd of beschadigd nadat het gemaakt is. Vraag de maker om het opnieuw op te slaan in de bibliotheekmanager, en stuur het opnieuw. |
+
+## 12. Op een iPhone
+
+De iPhone-app is om **mee te zingen**. Hij kan geen kampvuur leiden: iOS laat een app alleen een naam en een paar kenmerken uitzenden, niet de liedteksten die een leider stuurt. Hij doet dus mee met kampvuren die een Android-telefoon leidt. Hij heeft geen bibliotheken, zangbundel, setlists of herinneringen, gebruikt nooit internet, en toont zijn schermen in het Nederlands, Engels of Duits, net als de taal van de iPhone.
+
+### Installeren
+
+Installeer Zangbundel via de [App Store](https://apps.apple.com/app/zangbundel/id6843350688). Hij is gratis; in Frankrijk en het vasteland van China is hij niet te krijgen.
+
+### Meedoen
+
+1. Open de app. Die zegt waarvoor hij Bluetooth gebruikt; tik op **Kampvuren zoeken**. De eerste keer vraagt iOS of Zangbundel Bluetooth mag gebruiken: sta het toe.
+2. Onder **Kampvuren in de buurt** staat elk kampvuur met zijn twee woorden en hoe dichtbij het is. Tik erop. Staat er een slotje, typ dan de **deelnamecode** die de leider zegt en tik op **Meedoen**.
+
+De **QR-code** van de leider werkt nog niet op een iPhone, en een kampvuur met **Alleen via de QR-code** staat niet in de lijst. Zingen er iPhones mee, dan kiest de leider **Iedereen in de buurt** of **Met een deelnamecode**.
+
+**Houd de app open** terwijl je meezingt. Ga je naar een andere app of vergrendel je de iPhone, dan komen er geen liedteksten binnen; open de app weer en hij haalt het vanzelf in. Zolang je in een kampvuur zit, blijft het scherm aan.
+
+### Het scherm van de zanger
+
+Het werkt zoals op Android (zie [Het scherm van de zanger](#het-scherm-van-de-zanger)), met deze verschillen:
+
+- **Tik op de balk** bovenaan, of druk lang op de tekst, voor de werkbalk: **Dag**/**Nacht**, **Kleiner**/**Groter**, **Liedinfo** en **Leider volgen**. **Passend**, de helderheid en **Scherm blijft aan** heeft de iPhone daar niet. Hij onthoudt dag of nacht en de tekstgrootte voor het volgende kampvuur.
+- De **liedjeslijst** (**≡**) bevat alleen de liederen van het kampvuur; een eigen zangbundel is er niet.
+
+### Verlaten
+
+Tik op **‹** links in de balk, veeg vanaf de linkerrand van het scherm naar binnen, of kies **Kampvuur verlaten** onderaan de liedjeslijst, en bevestig met **Verlaten**. Als de leider het kampvuur beëindigt, wordt de balk oranje: tik erop om te verlaten. De liedteksten van de leider worden daarna van de iPhone gewist. De iPhone bewaart geen lijst met gezongen liederen.
+
+### Instellingen en Over
+
+De twee pictogrammen onderaan het eerste scherm:
+
+- **Instellingen**: **Je naam**, niet verplicht, net als op Android: alleen de leider kan hem lezen, en zonder naam ben je een zanger met een nummer. Hij wordt bewaard terwijl je typt; maak het veld leeg om hem te verwijderen. Tik op **Klaar** om te sluiten.
+- **Over**: de versie, **Wat gebeurt er met mijn gegevens?** en de **Handleiding**, die in je browser opent.
+
+De iPhone-app bewaart alleen je naam en hoe je de tekst leest (dag of nacht, tekstgrootte). Verwijder de app om alles te wissen.
+
+### Als het niet lukt op een iPhone
+
+| Wat je ziet | Wat je kunt doen |
+|---|---|
+| *Bluetooth staat uit.* | Zet Bluetooth aan, in het bedieningspaneel of in Instellingen. |
+| *Zangbundel mag Bluetooth niet gebruiken.* | Sta het toe in **Instellingen → Zangbundel** van de iPhone. |
+| Geen kampvuren in de lijst | Is er een Android-leider in de buurt? Ga dichterbij staan. Een kampvuur *Alleen via de QR-code* staat niet in de lijst: vraag de leider om een met een deelnamecode. |
+| Geen nieuwe liedteksten | Staat Zangbundel open op het scherm en is de iPhone ontgrendeld? Open hem weer; hij haalt het vanzelf in. |
+| *deelnamecode nodig* in de balk | De leider heeft de code niet aangenomen. Vraag de code nog eens en typ hem opnieuw. |
 
 Vragen of fouten? Meld ze op [GitHub](https://github.com/pe1mew/Zangbundel/issues).

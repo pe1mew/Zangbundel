@@ -6,6 +6,8 @@ Zangbundel is a songbook for the campfire. One phone is the **campfire leader**:
 
 The app itself contains no lyrics. Songs come from **libraries** that the leader adds; each library has its own licence. To sing along you need no library: the leader sends every song.
 
+**Android and iPhone.** Zangbundel is an Android app; leading a campfire takes an Android phone. On an iPhone there is a smaller app that can only sing along: see [On an iPhone](#12-on-an-iphone). A campfire therefore always needs one Android phone as its leader; the singers can use Android phones and iPhones together. Sections 1 to 11 describe the Android app.
+
 The app shows its screens in Dutch, English or German, following the phone's language unless you choose one under **Settings → Language**. This manual names the English labels; the [Dutch manual](Handleiding) has the Dutch ones. It belongs to version 0.5.9.
 
 ---
@@ -23,12 +25,13 @@ The app shows its screens in Dutch, English or German, following the phone's lan
 9. [Settings](#9-settings)
 10. [About and privacy](#10-about-and-privacy)
 11. [When something goes wrong](#11-when-something-goes-wrong)
+12. [On an iPhone](#12-on-an-iphone)
 
 ---
 
 ## 1. Installing
 
-Zangbundel is an Android app (Android 8 or newer). Install it from Google Play, preferably at home before the camp: installing needs internet.
+Zangbundel is an Android app (Android 8 or newer). Install it from Google Play, preferably at home before the camp: installing needs internet. On an iPhone, install it from the App Store: see [On an iPhone](#12-on-an-iphone).
 
 Someone does not have the app yet? **About → Zangbundel on another phone** shows a QR code with the link to the app; **Share the link** sends the link. During a campfire the leader finds the same in the leader bar under **Install the app**.
 
@@ -111,7 +114,7 @@ Switch **battery saver off** and bring a **power bank**: a campfire lasts hours,
    - **Who may join**:
      - **Everyone nearby**: singers tap the campfire in their list;
      - **With a join code**: four digits you say aloud. That keeps chance visitors out; someone who keeps trying long enough can guess four digits;
-     - **Only with the QR code**: singers scan the QR code on your screen, so nobody else gets in. Recommended for young groups;
+     - **Only with the QR code**: singers scan the QR code on your screen, so nobody else gets in. Recommended for young groups. An iPhone cannot join this way yet: with iPhones among the singers, choose one of the other two;
    - a **setlist**, or **No setlist**.
 3. Tap **Start**. The first time, the app explains that a notification shows while the campfire runs, and Android asks whether that is allowed. Refusing is fine: the campfire works exactly the same.
 
@@ -154,7 +157,7 @@ If the app stops while you lead, open it again within 10 minutes: you get **Resu
 ### Joining
 
 - **From the list**: open the app. Under *Campfires nearby* each campfire shows its two words and how close it is. Tap it. If it shows a lock, type the **join code** the leader says.
-- **With the QR code**: scan the QR code on the leader's screen with your **camera app**. Zangbundel opens and looks for the campfire. If you do not have the app yet, a web page opens that leads to Google Play.
+- **With the QR code**: scan the QR code on the leader's screen with your **camera app**. Zangbundel opens and looks for the campfire. If you do not have the app yet, a web page opens that leads to Google Play. This does not work on an iPhone yet.
 
 Two campfires with nearly the same name? Ask the leader for **the two words**. If your phone is set to another language than the leader's, you see the same words translated.
 
@@ -205,5 +208,52 @@ Your data in short: the app sends something only during a campfire, over Bluetoo
 | *This library needs a newer version of the app* | Update the app from Google Play. |
 | Tapping a library in WhatsApp, Gmail or Chrome does not open Zangbundel | Use **Share → Zangbundel**, or save the file and choose **Add a library → From a file**. |
 | *Files for older Zangbundel apps are missing*, *… does not match the library* or *The library’s signature is not valid* | The file was changed or damaged after it was made. Ask the maker to save it again in the library manager, and send it again. |
+
+## 12. On an iPhone
+
+The iPhone app is for **singing along**. It cannot lead a campfire: iOS lets an app broadcast only a name and a few identifiers, not the lyrics a leader sends. So it joins campfires that an Android phone leads. It has no libraries, songbook, setlists or memories, never uses the internet, and shows its screens in Dutch, English or German, following the iPhone's language.
+
+### Installing
+
+Install Zangbundel from the [App Store](https://apps.apple.com/app/zangbundel/id6843350688). It is free; it is not offered in France or mainland China.
+
+### Joining
+
+1. Open the app. It says what it uses Bluetooth for; tap **Find campfires**. The first time, iOS asks whether Zangbundel may use Bluetooth: allow it.
+2. Under **Campfires nearby** each campfire shows its two words and how close it is. Tap it. If it shows a lock, type the **join code** the leader says and tap **Join**.
+
+The leader's **QR code** does not work on an iPhone yet, and a campfire set to **Only with the QR code** does not show in the list. With iPhones among the singers, the leader chooses **Everyone nearby** or **With a join code**.
+
+**Keep the app open** while you sing. If you switch to another app or lock the iPhone, no lyrics come in; open the app again and it catches up by itself. While you are in a campfire the screen stays on.
+
+### The singer's screen
+
+It works as on Android (see [The singer's screen](#the-singers-screen)), with these differences:
+
+- **Tap the bar** at the top, or press and hold the lyrics, for the toolbar: **Day**/**Night**, **Smaller**/**Larger**, **Song info** and **Follow the leader**. The iPhone has no **Fit width**, brightness or **Keep the screen on** there. It remembers day or night and the text size for the next campfire.
+- The **song list** (**≡**) holds only the campfire's songs; there is no songbook of your own.
+
+### Leaving
+
+Tap **‹** at the left of the bar, swipe in from the left edge of the screen, or choose **Leave the campfire** at the bottom of the song list, and confirm with **Leave**. When the leader ends the campfire, the bar turns orange: tap it to leave. The leader's lyrics are then wiped from the iPhone. The iPhone keeps no list of the songs sung.
+
+### Settings and About
+
+The two icons at the bottom of the first screen:
+
+- **Settings**: **Your name**, optional, as on Android: only the leader can read it, and without a name you are a singer with a number. It is saved as you type; empty the field to remove it. Tap **Done** to close.
+- **About**: the version, **What happens to my data?** and the **Manual**, which opens in your browser.
+
+The iPhone app keeps only your name and the look of the lyrics (day or night, text size). Remove the app to delete everything.
+
+### When something goes wrong on an iPhone
+
+| What you see | What you can do |
+|---|---|
+| *Bluetooth is off.* | Switch Bluetooth on, in Control Centre or in Settings. |
+| *Zangbundel is not allowed to use Bluetooth.* | Allow it in the iPhone's **Settings → Zangbundel**. |
+| No campfires in the list | Is there an Android leader nearby? Move closer. A campfire *Only with the QR code* is not listed: ask the leader for one with a join code. |
+| No new lyrics | Is Zangbundel open on the screen and the iPhone unlocked? Open it again; it catches up by itself. |
+| *join code needed* in the bar | The leader did not accept the code. Ask for it again and type it once more. |
 
 Questions or bugs? Report them on [GitHub](https://github.com/pe1mew/Zangbundel/issues).
