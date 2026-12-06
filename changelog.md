@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **G-11 passes for iPhone 0.5.9** (2026-12-06): the App Store export carries only the app and team identifiers, `beta-reports-active` and `get-task-allow` false. Of the iPhone release checks only App Privacy Report (G-13) is left.
 - **D-11, second run: against the S9 on 0.5.9 with a join code** (2026-12-05). (a), (b) and (c) pass, and the screen stayed on; the phone's log holds neither the code nor the name nor the campfire name (G-14 passes in full). Noted, not understood: after a two-hour break the page came back at song 1.
 - **G-12 passes: the XR's backup holds no file of Zangbundel** (2026-12-05). An unencrypted Finder backup lists only empty folders for the TestFlight and debug apps: no name, no look, no app-switcher pictures (assessment SP-53's open question answered).
 - **D-11 passes with the TestFlight build of 0.5.9** (2026-12-05, `design/test-results/2026-12-05-ios-d11-testflight-0.5.9.md`): every song shown within 5 s with the app in front, and at once after a minute on the home screen or locked. The leader was an S9 on 0.5.8, an exception to the gate's same-version leader. The phone's log held no name, campfire name or song title (G-14 in part: no join code in this run) and no network line by the app (G-13 in part: App Privacy Report not yet read).
