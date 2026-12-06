@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **All iPhone release checks pass for 0.5.9** (2026-12-06): G-13 with App Privacy Report on the XR, which shows no network activity for Zangbundel after both TestFlight runs.
 - **G-11 passes for iPhone 0.5.9** (2026-12-06): the App Store export carries only the app and team identifiers, `beta-reports-active` and `get-task-allow` false. Of the iPhone release checks only App Privacy Report (G-13) is left.
 - **D-11, second run: against the S9 on 0.5.9 with a join code** (2026-12-05). (a), (b) and (c) pass, and the screen stayed on; the phone's log holds neither the code nor the name nor the campfire name (G-14 passes in full). Noted, not understood: after a two-hour break the page came back at song 1.
 - **G-12 passes: the XR's backup holds no file of Zangbundel** (2026-12-05). An unencrypted Finder backup lists only empty folders for the TestFlight and debug apps: no name, no look, no app-switcher pictures (assessment SP-53's open question answered).

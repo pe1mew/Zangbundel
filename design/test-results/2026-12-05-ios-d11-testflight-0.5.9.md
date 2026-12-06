@@ -63,11 +63,11 @@ This run removes the exception of the first: the leader ran the same version (te
 
 **Pass.**
 
-**G-13.** Zangbundel's own lines hold nothing about networking. `symptomsd` names the app only for its foreground state. App Privacy Report is still to be read on the XR.
+**G-13.** Zangbundel's own lines hold nothing about networking. `symptomsd` names the app only for its foreground state. App Privacy Report, read by the owner on the XR on 2026-12-06, after both runs: no network activity for Zangbundel. **Pass.**
 
 ## Still open for the iPhone release gate
 
 - G-11, the export's entitlements;
-- G-13, App Privacy Report read on the XR.
+- none: G-13 passed with App Privacy Report (above).
 
 Not a gate item, for a separate look: the page standing at song 1 after the two-hour break (the observation above), to be tried on purpose with a known setlist and a long background.

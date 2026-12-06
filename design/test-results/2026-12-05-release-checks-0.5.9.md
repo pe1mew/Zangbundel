@@ -54,5 +54,5 @@ The iPhone checks of test plan 6.2 that need only the archive, on that archive:
 
 **G-11 (2026-12-06): pass.** The archive exported for the App Store with `xcodebuild -exportArchive` (method `app-store-connect`, automatic signing, the team of `ios/Local.xcconfig`); the app inside the `.ipa` carries the application and team identifiers, `beta-reports-active` = true and `get-task-allow` = false, nothing else (`codesign -d --entitlements -`). The export raised the build number to 2026120503 by itself (Xcode's default for this method); that copy was only read, not uploaded, and the build in App Store Connect stays 2026120502.
 
-Still open for this build: App Privacy Report read on the XR (G-13). D-11, G-12 and G-14 passed on the phone (`2026-12-05-ios-d11-testflight-0.5.9.md`).
+**G-13 (2026-12-06): pass.** App Privacy Report on the XR, read by the owner after the TestFlight runs: no network activity for Zangbundel. All of G-11 to G-20 pass for 0.5.9. D-11, G-12 and G-14 passed on the phone (`2026-12-05-ios-d11-testflight-0.5.9.md`).
 
