@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
-- **G-08 for 0.5.9 on a Play install passes** (2026-12-06): the S9's Play install is signed with the app signing key, the same certificate as the GitHub APK (`design/test-results/2026-12-05-release-checks-0.5.9.md`). The Huawei was off USB and not checked.
+- **G-08 for 0.5.9 on a Play install passes** (2026-12-06): the S9's Play install is signed with the app signing key, the same certificate as the GitHub APK (`design/test-results/2026-12-05-release-checks-0.5.9.md`). The Huawei's Play install, checked once it was back on USB, is byte-identical to the S9's.
 - **iPhone 0.5.9 submitted to App Review** (2026-12-06, the owner): build 2026120502 attached to the version page, the draft submission sent; status *Waiting for Review*, automatic release (Apple's default, kept by the owner's choice).
 - **The iPhone's German texts ship as they are** (2026-12-06, the owner: "Ship as they are"): the iOS-only sentences, not yet read by a German speaker, go out with 0.5.9; the texts shared with Android were approved in full on 2026-11-03.
 - **libsodium as delivered accepted for the iPhone** (2026-12-06, the owner: "Accept as on Android"): assessment v0.57, SP-48 resolved with the residual SP-15 accepts on Android.
