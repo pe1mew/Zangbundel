@@ -5,11 +5,11 @@
 | Document | BLE protocol design |
 | Project | Zangbundel – campfire songbook app |
 | Protocol version | 1.0 (draft) |
-| Document version | 0.68 (draft) |
-| Date | 2026-12-04 |
+| Document version | 0.69 (draft) |
+| Date | 2026-12-07 |
 | Author | Remko Welling |
 | Status | Draft for review |
-| Depends on | `design/functional-requirements.md` v0.31 |
+| Depends on | `design/functional-requirements.md` v0.32 |
 
 | Version | Date | Change |
 |---|---|---|
@@ -81,6 +81,7 @@
 | 0.66 | 2026-12-04 | 7.8: what the leader is told when no advertiser is free follows guiDesign v0.76: that the phone's advertising is in use, not to switch another app off, which did not help on the phone it was seen on. No change to the protocol. |
 | 0.67 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended). 10.11: at the end the page stays readable until the singer leaves, and the documents are deleted and the memory written then, as guiDesign D-37 and both apps have it. |
 | 0.68 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended: a singer leaves the ended gathering on a tap); no protocol change. |
+| 0.69 | 2026-12-07 | Depends on FRD v0.32 (its platform section: the iPhone's language choice and update check); no protocol change. |
 
 ---
 

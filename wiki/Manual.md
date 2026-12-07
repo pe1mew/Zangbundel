@@ -8,7 +8,7 @@ The app itself contains no lyrics. Songs come from **libraries** that the leader
 
 **Android and iPhone.** Zangbundel is an Android app; leading a campfire takes an Android phone. On an iPhone there is a smaller app that can only sing along: see [On an iPhone](#12-on-an-iphone). A campfire therefore always needs one Android phone as its leader; the singers can use Android phones and iPhones together. Sections 1 to 11 describe the Android app.
 
-The app shows its screens in Dutch, English or German, following the phone's language unless you choose one under **Settings → Language**. This manual names the English labels; the [Dutch manual](Handleiding) has the Dutch ones. It belongs to version 0.5.9.
+The app shows its screens in Dutch, English or German, following the phone's language unless you choose one under **Settings → Language**. This manual names the English labels; the [Dutch manual](Handleiding) has the Dutch ones. It belongs to version 0.6.0.
 
 ---
 
@@ -211,7 +211,7 @@ Your data in short: the app sends something only during a campfire, over Bluetoo
 
 ## 12. On an iPhone
 
-The iPhone app is for **singing along**. It cannot lead a campfire: iOS lets an app broadcast only a name and a few identifiers, not the lyrics a leader sends. So it joins campfires that an Android phone leads. It has no libraries, songbook, setlists or memories, never uses the internet, and shows its screens in Dutch, English or German, following the iPhone's language.
+The iPhone app is for **singing along**. It cannot lead a campfire: iOS lets an app broadcast only a name and a few identifiers, not the lyrics a leader sends. So it joins campfires that an Android phone leads. It has no libraries, songbook, setlists or memories, uses the internet only when you tap *Check for a new version* on *About*, and shows its screens in Dutch, English or German: the iPhone's language, or the one chosen under *Language* in *Settings*.
 
 ### Installing
 
@@ -241,10 +241,10 @@ Tap **‹** at the left of the bar, swipe in from the left edge of the screen, o
 
 The two icons at the bottom of the first screen:
 
-- **Settings**: **Your name**, optional, as on Android: only the leader can read it, and without a name you are a singer with a number. It is saved as you type; empty the field to remove it. Tap **Done** to close.
-- **About**: the version, **What happens to my data?** and the **Manual**, which opens in your browser.
+- **Settings**: **Your name**, optional, as on Android: only the leader can read it, and without a name you are a singer with a number. It is saved as you type; empty the field to remove it. Above it, **Language**: **Automatic (phone language)**, Nederlands, English or Deutsch, as on Android. Go back with **‹** at the top left.
+- **About**: the version, a link to the project's page, **Check for a new version** (it needs the internet; with a newer one, **Open in the App Store**), **What happens to my data?** and the **Manual**, which opens in your browser.
 
-The iPhone app keeps only your name and the look of the lyrics (day or night, text size). Remove the app to delete everything.
+The iPhone app keeps only your name, the look of the lyrics (day or night, text size) and the language if you chose one. Remove the app to delete everything.
 
 ### When something goes wrong on an iPhone
 

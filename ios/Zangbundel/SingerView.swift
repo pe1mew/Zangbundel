@@ -110,7 +110,7 @@ final class SingerModel: ObservableObject {
 }
 
 /// The first screen: campfires nearby, and joining one. The texts come from the Android string files by their
-/// keys (`L`, architecture A-33): Dutch, English and German, following the phone's language.
+/// keys (`L`, architecture A-33): Dutch, English and German, the language chosen on *Instellingen* or the phone's (D-95).
 struct SingerHomeView: View {
     @StateObject private var model = SingerModel()
     @State private var asking: Campfire?

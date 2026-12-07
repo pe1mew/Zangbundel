@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.6.0 (2026120701)
+
+The lock beside a campfire that asks for a code is now drawn in the app's own colour, so it looks the same on every phone.
+
 ### 0.5.9 (2026120502)
 
 Nothing changes in the Android app. This version keeps the Android and iPhone apps at the same version number.

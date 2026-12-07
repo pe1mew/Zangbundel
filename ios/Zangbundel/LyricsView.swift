@@ -34,6 +34,10 @@ struct LyricsView: View {
     @State private var paused = false
     /// The row at the top when the page last had its size: what a rotation keeps in view (FR-DISP-04, D-42).
     @State private var kept: String?
+    /// The line at the top as the app went to the background, put back when it is in front again (found 2026-12-06:
+    /// after two hours away the page stood at the first song; the cause is not known).
+    @State private var away: String?
+    @Environment(\.scenePhase) private var phase
     /// D-81: the reception view, opened by a long press on the strip and closed by a tap; never by itself.
     @State private var reception = false
     /// The song whose title row is lit for a second after a push (D-43).
@@ -136,10 +140,19 @@ struct LyricsView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
+    /// Whether the page still has the row [id] (a song may have been trimmed while the app was away).
+    private func rowExists(_ id: String) -> Bool {
+        session.songs.contains { song in
+            id == Row.title(song.key) || (0..<(song.items?.count ?? 0)).contains { id == Row.item(song.key, $0) }
+        }
+    }
+
     /// Scrolls the page so that the row [id] is at the top.
     private func go(to id: String, animated: Bool = true) {
         top = id
         anchor = id
+        // A song pushed while the app is away decides where the page stands; the line kept at leaving is dropped.
+        away = nil
         DispatchQueue.main.async {
             if animated { withAnimation { proxy?.scrollTo(id, anchor: .top) } } else { proxy?.scrollTo(id, anchor: .top) }
         }
@@ -272,6 +285,19 @@ struct LyricsView: View {
             }
             // D-47: a song placed above the one at the top does not move the page.
             .onChange(of: session.songs.count) { _, _ in if let anchor { go(to: anchor, animated: false) } }
+            .onChange(of: phase) { _, now in
+                if now == .background { away = top ?? kept; return }
+                guard now == .active, let line = away else { return }
+                away = nil
+                #if DEBUG
+                print("singer: back in front, top \(top == line ? "unchanged" : "moved, put back")")
+                #endif
+                // A pushed song that arrived meanwhile went through go(to:), which drops [away] (D-43, D-70); otherwise
+                // the line comes back.
+                if top != line, rowExists(line) {
+                    DispatchQueue.main.async { reader.scrollTo(line, anchor: .top); top = line; anchor = line }
+                }
+            }
             // FR-SING-13: a sideways swipe jumps to the next verse or chorus (to the left) or the previous one.
             .simultaneousGesture(DragGesture(minimumDistance: 24).onChanged { _ in
                 #if DEBUG
@@ -311,8 +337,8 @@ struct LyricsView: View {
     @ViewBuilder private func row(_ item: LyricItem, size: CGFloat) -> some View {
         switch item.kind {
         case "line": LyricLine(text: item.text, size: size, color: colors.lyric)
-        // iOS's own italic: the bundled Roboto has no italic face, and a remark must read as one (D-94).
-        case "remark": Text(item.text).font(.system(size: UIFontMetrics.default.scaledValue(for: 16)).italic()).foregroundStyle(colors.secondary)
+        // Roboto's italic face, bundled for this (D-94).
+        case "remark": Text(item.text).font(Typography.fixed(UIFontMetrics.default.scaledValue(for: 16)).italic()).foregroundStyle(colors.secondary)
         case "gap": Spacer().frame(height: 12)
         default:
             Text(heading(item)).font(Typography.fixed(UIFontMetrics.default.scaledValue(for: 14))).foregroundStyle(colors.secondary).padding(.top, 20)

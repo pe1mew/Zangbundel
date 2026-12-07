@@ -2,8 +2,9 @@
 import Foundation
 import ZangbundelCore
 
-/// What the iOS app keeps: the name a singer chose for the leader (FR-SING-01), and the lyric page's theme and text
-/// size (FR-DISP-05, architecture A-36), which say nothing about who uses the phone.
+/// What the iOS app keeps: the name a singer chose for the leader (FR-SING-01), the lyric page's theme and text
+/// size (FR-DISP-05, architecture A-36) and the app's language when one is chosen (guiDesign D-95), which say
+/// nothing about who uses the phone.
 ///
 /// It is a small file in the app's own Application Support folder, in a folder iOS is told to leave out of
 /// every backup, written with data protection. It is deliberately not in `UserDefaults`, which is copied
@@ -65,6 +66,36 @@ enum SingerSettings {
             values.isExcludedFromBackup = true
             try folder.setResourceValues(values)
             try Data("\(night ? 1 : 0) \(size)".utf8).write(to: lookFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private static var languageFile: URL? { folder?.appendingPathComponent("app-language.txt", isDirectory: false) }
+
+    /// The app's language as stored (D-95), or nil for automatic, or when none is stored or it cannot be read.
+    static func language() -> String? {
+        guard let languageFile, let data = try? Data(contentsOf: languageFile), data.count <= 16,
+              let text = String(data: data, encoding: .utf8), !text.isEmpty, text.allSatisfy({ $0.isASCII && $0.isLetter }) else { return nil }
+        return text
+    }
+
+    /// Keeps the app's language beside the name, with the same protection; nil (automatic) removes the file.
+    /// False when it could not be written or removed.
+    @discardableResult
+    static func setLanguage(_ tag: String?) -> Bool {
+        guard var folder, let languageFile else { return false }
+        do {
+            guard let tag else {
+                if FileManager.default.fileExists(atPath: languageFile.path) { try FileManager.default.removeItem(at: languageFile) }
+                return true
+            }
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try folder.setResourceValues(values)
+            try Data(tag.utf8).write(to: languageFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             return true
         } catch {
             return false

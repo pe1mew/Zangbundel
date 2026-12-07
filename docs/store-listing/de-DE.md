@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.6.0 (2026120701)
+
+Das Schloss neben einem Lagerfeuer, das nach einem Code fragt, ist jetzt in der eigenen Farbe der App gezeichnet, sodass es auf jedem Telefon gleich aussieht.
+
 ### 0.5.9 (2026120502)
 
 In der Android-App ändert sich nichts. Diese Version gibt der Android- und der iPhone-App dieselbe Versionsnummer.

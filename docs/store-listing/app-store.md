@@ -1,6 +1,6 @@
 # Store listing – App Store (iPhone)
 
-The texts for App Store Connect, for the iPhone app, which only sings along (architecture A-34): it cannot lead, has no song libraries and does not go on the internet. Written 2026-12-05 from the Play listing (`nl-NL.md`, `en-US.md`) and `docs/IOS-RUNBOOK.md`. Apple's limits, as App Store Connect showed them on 2026-12-05: name ≤ 30, subtitle ≤ 30, promotional text ≤ 170, description ≤ 4000, keywords ≤ 100 (comma-separated, no spaces needed), review notes ≤ 4000. Plain text; App Store Connect ignores Markdown. `scripts/` has no check for these yet: count with `python3 -c` before pasting.
+The texts for App Store Connect, for the iPhone app, which only sings along (architecture A-34): it cannot lead and has no song libraries; it goes on the internet only for the update check on *Over* (from 0.6.0, assessment SP-54). Written 2026-12-05 from the Play listing (`nl-NL.md`, `en-US.md`) and `docs/IOS-RUNBOOK.md`. Apple's limits, as App Store Connect showed them on 2026-12-05: name ≤ 30, subtitle ≤ 30, promotional text ≤ 170, description ≤ 4000, keywords ≤ 100 (comma-separated, no spaces needed), review notes ≤ 4000. Plain text; App Store Connect ignores Markdown. `scripts/` has no check for these yet: count with `python3 -c` before pasting.
 
 Dutch is the primary language of the app record; English is the second. German may follow.
 
@@ -37,7 +37,7 @@ Liedbundels
 De app bevat zelf geen liedteksten. De leider heeft de liederen uit bundels die een groep of vereniging beheert, met hun eigen licentie. Op je iPhone heb je geen bundel nodig: de leider stuurt de tekst.
 
 Privacy
-Zangbundel verzamelt niets en stuurt niets naar de maker van de app. Geen account, geen advertenties, geen analytics; de app zelf gaat nooit op internet. Je naam (als je er een kiest) en de deelnamecode gaan versleuteld naar de telefoon van de leider. De app vraagt alleen om Bluetooth, nooit om je locatie.
+Zangbundel verzamelt niets en stuurt niets naar de maker van de app. Geen account, geen advertenties, geen analytics; de app gaat alleen op internet als je in Over naar een nieuwe versie zoekt. Je naam (als je er een kiest) en de deelnamecode gaan versleuteld naar de telefoon van de leider. De app vraagt alleen om Bluetooth, nooit om je locatie.
 
 Talen: Nederlands, Engels en Duits.
 
@@ -46,6 +46,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 ### Trefwoorden (≤ 100)
 
 kampvuur,zingen,liedteksten,liedbundel,scouting,liederen,kampliedjes,bluetooth,meezingen,kamp
+
+### Wat is er nieuw (≤ 4000), 0.6.0
+
+De app ziet eruit en werkt zoals de Android-app: dezelfde schermen, knoppen, dialogen en letter. Kies de taal van de app in Instellingen. In Over kun je zoeken naar een nieuwe versie; alleen dan gaat de app online, en dan alleen naar GitHub.
 
 ## English (en-US)
 
@@ -80,7 +84,7 @@ Song libraries
 The app contains no lyrics of its own. The leader has the songs from libraries that a group or association maintains, with their own licence. On your iPhone you need no library: the leader sends the words.
 
 Privacy
-Zangbundel collects nothing and sends nothing to the developer. No account, no ads, no analytics; the app itself never goes on the internet. Your name (if you choose one) and the join code go encrypted to the leader's phone. The app asks only for Bluetooth, never for your location.
+Zangbundel collects nothing and sends nothing to the developer. No account, no ads, no analytics; the app goes on the internet only when you check for a new version on About. Your name (if you choose one) and the join code go encrypted to the leader's phone. The app asks only for Bluetooth, never for your location.
 
 Languages: Dutch, English and German.
 
@@ -89,6 +93,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 ### Keywords (≤ 100)
 
 campfire,singalong,lyrics,songbook,scouting,camp,bluetooth,sing,songs,campfire songs
+
+### What's New in This Version (≤ 4000), 0.6.0
+
+The app looks and works like the Android app: the same screens, buttons, dialogs and typeface. Choose the app's language in Settings. On About you can check for a new version; only then does the app go online, and only to GitHub.
 
 ## For every language
 
@@ -113,4 +121,4 @@ Zangbundel is a songbook for a group singing around a campfire, with no internet
 4. On the iPhone, open Zangbundel, tap "Find campfires", allow Bluetooth, and tap the campfire in the list. The song appears; push another on the Android phone and the iPhone turns to it.
 5. To end, tap the bar at the top of the Android phone, choose "End the campfire" at the bottom of the panel and confirm with "Close"; the iPhone shows an orange bar, and tapping it leaves.
 
-No sign-in or demo account is needed: the app has no accounts. It collects no data, uses no internet, and asks only for Bluetooth. The lyrics come from publicly hosted song libraries (git repositories with their own licences) that the leader downloads; the app contains none.
+No sign-in or demo account is needed: the app has no accounts. It collects no data and asks only for Bluetooth; it goes online only when *Check for a new version* on About is tapped, to read the latest release number from GitHub. The lyrics come from publicly hosted song libraries (git repositories with their own licences) that the leader downloads; the app contains none.

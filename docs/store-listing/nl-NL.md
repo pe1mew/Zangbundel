@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.6.0 (2026120701)
+
+Het slotje naast een kampvuur dat om een code vraagt, is nu getekend in de eigen kleur van de app, zodat het er op elke telefoon hetzelfde uitziet.
+
 ### 0.5.9 (2026120502)
 
 Er verandert niets in de Android-app. Deze versie geeft de Android- en de iPhone-app hetzelfde versienummer.

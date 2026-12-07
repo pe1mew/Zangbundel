@@ -43,6 +43,8 @@ struct ConfigurationPage<Content: View>: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        // The back control as a chevron only: its word would be in the phone's language, not the app's (D-95).
+        .toolbarRole(.editor)
         .tint(Palette.white)
     }
 }
@@ -57,14 +59,18 @@ extension View {
 /// *Instellingen* (FR-SING-01, guiDesign D-44, D-94), as Android's: the group *Zingen* with the singer's name for the
 /// leader, optional, never filled in by the app, saved as it is typed. The field asks iOS for no content type and no
 /// corrections, so the keyboard does not offer the name from the user's contact card (assessment SP-49). Android's
-/// *Taal* comes with the language choice (to-do); *Statistieken* and *Alle gegevens verwijderen* are Android's only.
+/// *Taal* first (D-95); *Statistieken* and *Alle gegevens verwijderen* are Android's only.
 struct SettingsView: View {
     @State private var name = SingerSettings.name()
-    @State private var note = ""
+    /// The key of the note under the field, so that it follows a change of language.
+    @State private var note: String?
     @FocusState private var typing: Bool
 
     var body: some View {
         ConfigurationPage(title: L("settings_title")) {
+            // D-76, D-95 (FR-LANG-03): first, so it is found also by someone who cannot read the current language.
+            Text(L("settings_language")).font(Typography.titleMedium).accessibilityAddTraits(.isHeader)
+            LanguageMenu().panel()
             Text(L("settings_singing")).font(Typography.titleMedium).accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 8) {
                 OutlinedField(label: L("settings_name"), text: $name, hint: L("settings_name_hint"), focus: $typing)
@@ -73,12 +79,12 @@ struct SettingsView: View {
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .onChange(of: name) { _, typed in
-                        guard let kept = SingerSettings.setName(typed) else { note = L("ios_name_save_failed"); return }
+                        guard let kept = SingerSettings.setName(typed) else { note = "ios_name_save_failed"; return }
                         // The field shows what the leader gets, except a space still being typed at the end.
                         if kept != typed.trimmingCharacters(in: .whitespaces) { name = kept }
-                        note = L("settings_name_saved")
+                        note = "settings_name_saved"
                     }
-                if !note.isEmpty { Text(note).font(Typography.bodyMedium).lineSpacing(3).foregroundStyle(Palette.fireOrange) }
+                if let note { Text(L(note)).font(Typography.bodyMedium).lineSpacing(3).foregroundStyle(Palette.fireOrange) }
                 Text(L("settings_name_note") + " " + L("ios_name_clear")).font(Typography.bodySmall).lineSpacing(2).foregroundStyle(Palette.offWhite)
             }
             .panel()
@@ -89,8 +95,8 @@ struct SettingsView: View {
 
 /// *Over* (FR-GEN-07, guiDesign section 7, D-86 as far as it holds on iOS, D-94), as Android's: the name, version and
 /// build, that it is free software and carries no lyrics, the source repository as a link; then the privacy screen
-/// (FR-GEN-08) and the manual as outlined buttons. No libraries, signing fingerprint, install link or update check:
-/// the iOS app has no libraries, is signed by Apple and makes no network connection (architecture A-34).
+/// (FR-GEN-08) and the manual as outlined buttons, with the update check between (D-86, D-95). No libraries, signing
+/// fingerprint or install link: the iOS app has no libraries and is signed by Apple (architecture A-34).
 struct AboutView: View {
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
     private var build: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0 }
@@ -112,6 +118,7 @@ struct AboutView: View {
                 }
             }
             .panel()
+            UpdateCheckView(installed: version)
             NavigationLink(L("settings_privacy")) { PrivacyView() }.buttonStyle(OutlinedButtonStyle())
             if let manual = URL(string: L("about_manual_url")) {
                 Link(L("about_manual"), destination: manual).buttonStyle(OutlinedButtonStyle())
@@ -123,8 +130,8 @@ struct AboutView: View {
 
 /// *Je gegevens* (FR-GEN-08, assessment SP-07, D-94), as Android's: on the backdrop, a panel per part with its heading.
 /// What the iPhone app sends, its internet use, what it keeps and how to delete it, and location, in the UI language:
-/// Android's headings with the iPhone's own sentences, as it only sings (it sends only to the leader), has no
-/// libraries, no network and no "remove all data".
+/// Android's headings with the iPhone's own sentences, as it only sings (it sends only to the leader, and asks GitHub
+/// for the latest version only on a tap on *Over*, D-95), has no libraries and no "remove all data".
 struct PrivacyView: View {
     var body: some View {
         ConfigurationPage(title: L("privacy_title"), margin: 24) {
@@ -142,5 +149,80 @@ struct PrivacyView: View {
             Text(text)
         }
         .panel()
+    }
+}
+
+/// D-76, D-95: Android's language field, one line showing the choice, a tap opening the list: *Automatisch* and the
+/// app's languages, each in its own name. A choice shows at once in every screen and is kept.
+private struct LanguageMenu: View {
+    @State private var failed = false
+
+    var body: some View {
+        let language = AppLanguage.shared
+        VStack(alignment: .leading, spacing: 8) {
+            Menu {
+                Button(L("settings_language_auto")) { choose(nil) }
+                ForEach(AppLanguage.all, id: \.self) { tag in Button(AppLanguage.ownName(tag)) { choose(tag) } }
+            } label: {
+                HStack(spacing: 12) {
+                    Text(language.tag.map(AppLanguage.ownName) ?? L("settings_language_auto"))
+                        .multilineTextAlignment(.leading).lineLimit(2)
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrowtriangle.down.fill").font(.system(size: 10))
+                }
+                .foregroundStyle(Palette.white)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(outline, lineWidth: 1))
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(L("settings_language"))
+            .accessibilityValue(language.tag.map(AppLanguage.ownName) ?? L("settings_language_auto"))
+            if failed { Text(L("ios_name_save_failed")).font(Typography.bodySmall).lineSpacing(2).foregroundStyle(Palette.fireOrange) }
+        }
+    }
+
+    private func choose(_ tag: String?) {
+        failed = !AppLanguage.shared.choose(tag)
+    }
+}
+
+/// D-86, D-95 [FR-GEN-09], SP-54, as Android's: the button, the line that it needs the internet, and after a tap the
+/// answer; with a newer release, a button to the App Store. The answer lives only as long as the screen: leaving
+/// *Over* cancels a check still running, so no request is under way once a campfire can be joined (FR-GEN-09, G-13).
+private struct UpdateCheckView: View {
+    let installed: String
+    @State private var checking = false
+    @State private var result: UpdateCheck.Result?
+    @State private var task: Task<Void, Never>?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button(checking ? L("about_update_checking") : L("about_update_check")) {
+                checking = true
+                result = nil
+                task = Task {
+                    let answer = await UpdateCheck.check(installed: installed)
+                    if Task.isCancelled { return }
+                    result = answer
+                    checking = false
+                }
+            }
+            .buttonStyle(OutlinedButtonStyle())
+            .disabled(checking)
+            Text(L("about_update_note")).font(Typography.bodySmall).lineSpacing(2).foregroundStyle(Palette.offWhite)
+            switch result {
+            case let .newer(latest, mine):
+                Text(L("about_update_newer", latest, mine)).padding(.top, 4)
+                // The App Store's own page, a fixed address; nothing from GitHub's answer is opened (SP-54).
+                Link(L("ios_update_open_appstore"), destination: UpdateCheck.storePage).buttonStyle(OutlinedButtonStyle())
+            case let .current(latest): Text(L("about_update_current", latest)).padding(.top, 4)
+            case let .ahead(mine, latest): Text(L("about_update_ahead", mine, latest)).padding(.top, 4)
+            case .unreachable: Text(L("about_update_unreachable")).padding(.top, 4)
+            case nil: EmptyView()
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .onDisappear { task?.cancel(); task = nil; checking = false }
     }
 }

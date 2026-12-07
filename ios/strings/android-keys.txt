@@ -6,6 +6,13 @@ about_manual
 about_manual_url
 about_source_url
 about_title
+about_update_ahead
+about_update_check
+about_update_checking
+about_update_current
+about_update_newer
+about_update_note
+about_update_unreachable
 about_version
 app_name
 cancel
@@ -43,6 +50,8 @@ reception_song
 round_list
 round_next
 round_prev
+settings_language
+settings_language_auto
 settings_name
 settings_name_hint
 settings_name_note

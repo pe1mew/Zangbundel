@@ -1,0 +1,48 @@
+# Release checks 0.6.0 – 2026-12-07
+
+Test plan section 6.1 for Android version 0.6.0 (versionCode 2026120701), on the Mac, on the working tree of `main` at `344bdc0` with this release's changes, before they are committed. Compared with 0.5.9 (tag `v0.5.9`, `16a8dd0`). The iPhone's version follows Android's (`docs/IOS-RUNBOOK.md` Decisions); its checks G-11 to G-20 are below.
+
+**What changed in the Android app since 0.5.9:** the lock beside a campfire that asks for a code is the drawable `ic_lock.xml` in the app's orange-yellow instead of the 🔒 emoji (`HomeScreen.kt`, guiDesign D-94), and the two version lines in `app/build.gradle.kts` (`git diff v0.5.9 -- android`: three files). Nothing in `core/` or `platform/`.
+
+| Check | How | Result |
+|---|---|---|
+| **G-01** Permissions | `git diff v0.5.9` on the manifests; `aapt2 dump badging` of the release APK | **Pass.** No manifest changed; the APK reports 0.6.0 and 2026120701, with 14 permission lines, as 0.5.9. |
+| **G-02** Backup | `git diff v0.5.9` on the manifests and `res/xml` | **Pass.** Nothing changed. |
+| **G-03** Network during a campfire | `git diff v0.5.9 -- android/app/src` | **Pass by code.** The one source change draws an icon; it opens no connection. |
+| **G-04** Network during import | Packet capture | **Not run**, as for every release since 0.4.0: no capture app on the phones. |
+| **G-05** Logs | The diff | **Pass.** No log call added. |
+| **G-06** Dependencies | `git diff v0.5.9` on `android/gradle` and the build files | **Pass.** Unchanged but for the two version lines. |
+| **G-07** Reproducibility | A fresh clone of the tag against CI's unsigned APK | **For the Windows PC**, after the owner's tag. |
+| **G-08** Signature | `apksigner` on the GitHub APK and a Play install | **For the Windows PC** (GitHub APK) and a Play install later. |
+| **G-09** Fuzzing | Every target whose code changed | **Pass: no target is due.** No parser changed. |
+| **G-10** Assessment | `design/security-privacy-assessment.md` v0.59 | **Pass.** Since 0.5.9 the assessment gained SP-54, about the iPhone's update check; nothing changes what the Android app sends, keeps or asks for. |
+
+**Build.**
+- `./gradlew check assembleRelease assembleDebug`, with the Apple tests of `core:protocol` and `platform:apple` on macOS and in the iOS simulator, passes (2026-12-07, exit 0).
+- The unsigned release APK of the working tree: 5 909 990 bytes, SHA-256 `7dc58c559451cc46a4751b755444b68806a37015ef8e6a68884d1a127bceff8f`.
+- `check-design.sh` (FRD v0.32), `check-translation.py all`, `test-check-translation.py`, `ios-strings.py --check`, `ios-assets.py --check` and `store-metadata.sh --check` pass (2026-12-07).
+
+**For the Windows PC, after the owner's commit and tag `v0.6.0`:**
+- the bundle with the upload key, and the Play upload with the release notes of `docs/store-listing/`;
+- G-07 on a fresh clone of the tag against CI;
+- the APK signed with the app signing key for the GitHub release (G-08);
+- the F-Droid entry;
+- `README.md`, which still names 0.5.9 and says the iPhone app keeps nothing but the name and the look and never goes online.
+
+**For the Mac, after the tag:**
+- the iPhone archive from a clean checkout of `v0.6.0`, the binary checks below on it, and the export (G-11);
+- the upload, by the owner from Xcode's Organizer, and a new version 0.6.0 on App Store Connect with the *What's New* text of `docs/store-listing/app-store.md`;
+- G-19 (export compliance) once the build is processed; G-13's App Privacy Report on a phone with the TestFlight build.
+
+## The iPhone build
+
+**A trial archive of the working tree (2026-12-07), before the commit.** `xcodebuild archive`, Release, generic iOS: *ARCHIVE SUCCEEDED*. Not for upload: the archive that is uploaded is made from a clean checkout of the tag, as for 0.5.9, and these checks are repeated on it.
+
+| Check | Result on the trial archive |
+|---|---|
+| **G-13** (binary) | **Pass, as the rule stands from 0.6.0** (architecture A-38). `nm -u` shows `NSURLSession`, `NSURLSessionConfiguration` and the async-bytes API, and no socket, Network framework (`nw_`), `CFSocket`/`CFStream` or name-lookup symbol. A search of `ios/Zangbundel` for `URLSession`, `Data(contentsOf`, `NWConnection`, `import Network`, `WKWebView` and `AsyncImage` finds network code only in `UpdateCheck.swift`. Its request was measured on the Mac against a local server with the same session configuration: the headers are `User-Agent: Zangbundel/0.6.0`, `Accept: application/vnd.github+json`, `Accept-Language: en`, `Accept-Encoding: gzip, deflate` (iOS's) and `Connection`, and a 302 is returned as is, its target never requested. The App Privacy Report on a phone is still to do. |
+| **G-14** (binary) | **Pass.** No `RadioProbe` or `ConformanceView` symbol; no `singer:`, `Testvuur`, *Conformance corpus*, *Radio probe* or `storeshots` string; no corpus or song file in the bundle. |
+| **G-16** | **Pass.** `nl.pe1mew.zangbundel.app`, 0.6.0, 2026120701; one usage description (Bluetooth). |
+| **G-18** | **Pass.** The privacy manifest is byte-identical to the repository's. The bundle carries `Roboto.ttf` and `Roboto-Italic.ttf` with `OFL.txt`, their SHA-256 those of architecture section 8 (`d7598e12…`, `9725a847…`). |
+
+The update check's parsing and comparison pass the unit harness on the Mac, which also fails as it should on a seeded wrong expectation. On the XR, before this round's review fixes, the check answered *You have the latest version, 0.5.9* and the language choice redrew every screen at once; the build with the fixes is installed on the XR but not yet looked at, the phone being locked.

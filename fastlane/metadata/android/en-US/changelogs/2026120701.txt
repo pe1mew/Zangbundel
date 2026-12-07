@@ -1,0 +1,1 @@
+The lock beside a campfire that asks for a code is now drawn in the app's own colour, so it looks the same on every phone.

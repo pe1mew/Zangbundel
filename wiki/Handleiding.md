@@ -8,7 +8,7 @@ De app bevat zelf geen liedteksten. Liederen komen uit **bibliotheken** die de l
 
 **Android en iPhone.** Zangbundel is een Android-app; om een kampvuur te leiden heb je een Android-telefoon nodig. Voor de iPhone is er een kleinere app die alleen kan meezingen: zie [Op een iPhone](#12-op-een-iphone). Een kampvuur heeft dus altijd één Android-telefoon als leider; de zangers kunnen Android-telefoons en iPhones door elkaar gebruiken. Hoofdstuk 1 tot en met 11 gaan over de Android-app.
 
-De app toont zijn schermen in het Nederlands, Engels of Duits. Deze handleiding hoort bij versie 0.5.9.
+De app toont zijn schermen in het Nederlands, Engels of Duits. Deze handleiding hoort bij versie 0.6.0.
 
 ---
 
@@ -211,7 +211,7 @@ In het kort over je gegevens: de app stuurt alleen tijdens een kampvuur iets, vi
 
 ## 12. Op een iPhone
 
-De iPhone-app is om **mee te zingen**. Hij kan geen kampvuur leiden: iOS laat een app alleen een naam en een paar kenmerken uitzenden, niet de liedteksten die een leider stuurt. Hij doet dus mee met kampvuren die een Android-telefoon leidt. Hij heeft geen bibliotheken, zangbundel, setlists of herinneringen, gebruikt nooit internet, en toont zijn schermen in het Nederlands, Engels of Duits, net als de taal van de iPhone.
+De iPhone-app is om **mee te zingen**. Hij kan geen kampvuur leiden: iOS laat een app alleen een naam en een paar kenmerken uitzenden, niet de liedteksten die een leider stuurt. Hij doet dus mee met kampvuren die een Android-telefoon leidt. Hij heeft geen bibliotheken, zangbundel, setlists of herinneringen, gebruikt alleen internet als je in *Over* op *Zoeken naar een nieuwe versie* tikt, en toont zijn schermen in het Nederlands, Engels of Duits: de taal van de iPhone, of die je kiest bij *Taal* in *Instellingen*.
 
 ### Installeren
 
@@ -241,10 +241,10 @@ Tik op **‹** links in de balk, veeg vanaf de linkerrand van het scherm naar bi
 
 De twee pictogrammen onderaan het eerste scherm:
 
-- **Instellingen**: **Je naam**, niet verplicht, net als op Android: alleen de leider kan hem lezen, en zonder naam ben je een zanger met een nummer. Hij wordt bewaard terwijl je typt; maak het veld leeg om hem te verwijderen. Tik op **Klaar** om te sluiten.
-- **Over**: de versie, **Wat gebeurt er met mijn gegevens?** en de **Handleiding**, die in je browser opent.
+- **Instellingen**: **Je naam**, niet verplicht, net als op Android: alleen de leider kan hem lezen, en zonder naam ben je een zanger met een nummer. Hij wordt bewaard terwijl je typt; maak het veld leeg om hem te verwijderen. Daarboven **Taal**: **Automatisch (taal van de telefoon)**, Nederlands, English of Deutsch, net als op Android. Ga terug met **‹** linksboven.
+- **Over**: de versie, een link naar de projectpagina, **Zoeken naar een nieuwe versie** (daarvoor is internet nodig; is er een nieuwere, dan **Openen in de App Store**), **Wat gebeurt er met mijn gegevens?** en de **Handleiding**, die in je browser opent.
 
-De iPhone-app bewaart alleen je naam en hoe je de tekst leest (dag of nacht, tekstgrootte). Verwijder de app om alles te wissen.
+De iPhone-app bewaart alleen je naam, hoe je de tekst leest (dag of nacht, tekstgrootte) en de taal als je die hebt gekozen. Verwijder de app om alles te wissen.
 
 ### Als het niet lukt op een iPhone
 

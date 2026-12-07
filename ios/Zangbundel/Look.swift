@@ -122,7 +122,7 @@ struct OutlinedButtonStyle: ButtonStyle {
 /// The two words of a campfire in the app's language (FR-GATH-18, ble-protocol 6.6, guiDesign D-36): word `first`
 /// of the first list and word `second` of the second, joined by a hyphen, as `Fingerprint.words` on Android.
 func fingerprintText(_ campfire: Campfire) -> String {
-    let language = Bundle.main.preferredLocalizations.first ?? "en"
+    let language = AppLanguage.shared.shown
     guard let (first, second) = FingerprintWords.lists[language] ?? FingerprintWords.lists["en"],
           first.indices.contains(Int(campfire.first)), second.indices.contains(Int(campfire.second)) else { return "" }
     return first[Int(campfire.first)] + "-" + second[Int(campfire.second)]

@@ -24,8 +24,8 @@ android {
         applicationId = "nl.pe1mew.zangbundel.app" // permanent once uploaded to Play (RUNBOOK Decisions)
         minSdk = 26
         targetSdk = 36
-        versionCode = 2026120502 // YYYYMMDDnn, strictly increasing
-        versionName = "0.5.9"
+        versionCode = 2026120701 // YYYYMMDDnn, strictly increasing
+        versionName = "0.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

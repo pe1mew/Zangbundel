@@ -4,8 +4,8 @@
 |---|---|
 | Document | Functional Requirements Document (FRD) |
 | Project | Zangbundel – campfire songbook app |
-| Version | 0.31 (draft) |
-| Date | 2026-12-04 |
+| Version | 0.32 (draft) |
+| Date | 2026-12-07 |
 | Author | Remko Welling |
 | Status | Draft for review |
 
@@ -41,6 +41,7 @@
 | 0.29 | 2026-12-02 | **FR-BLE-19 amended** (the owner, after device test D-11): the words "without connecting for each song" are dropped. In the test an iPhone made a short repair connection for each song after the first, as an Android singer on the legacy carrier does (ble-protocol 7.6); the requirement is that an iOS singer receives the broadcast as an Android singer does. |
 | 0.30 | 2026-12-04 | **FR-DATA-01 amended** (the owner: "lyrics stay readable until leave"): what a gathering sent is deleted when the singer leaves; after the leader ends the gathering, or it is treated as ended, the lyrics on the screen may stay readable until then. FR-DATA-06 follows for a singer's device. guiDesign D-37 and the Android app already did this; the iPhone does since 2026-12-04 (`design/test-results/2026-12-04-ios-phone-run.md`). The privacy policy says so in the same change. |
 | 0.31 | 2026-12-04 | **FR-GATH-09 amended** (the owner: "bring FR-GATH-09 in line with what is built"): at the leader's end a singer device stops taking part, shows that the gathering has ended and lets the singer leave with one action, the lyrics readable until then; it no longer says the device leaves by itself. The scenario of section 3 says the same. As built in both apps (guiDesign D-34); the beacon stops once the end has been announced (ble-protocol 10.10). |
+| 0.32 | 2026-12-07 | **Section 2.4 amended** (the owner: the iPhone gets the language choice and the update check, as Android; guiDesign D-95, architecture A-38, assessment SP-54): FR-LANG-03 and FR-GEN-09 hold on iOS, and so do FR-NET-01 and FR-NET-03 for the update check, the iPhone's only use of the network. **FR-GEN-09 amended**: the place an update comes from includes the App Store. |
 | 0.10 | 2026-10-20 | Q8 closed: no UI languages beyond Dutch and English for now, no right-to-left support; Dutch is primary and English the fallback (`design/guiDesign.md` D-76, D-80). FR-LEAD-40 names the helper code *assistentcode* (guiDesign Q15). No requirement changed in substance. |
 
 ---
@@ -116,7 +117,7 @@ A device is not permanently a leader or a singer. Any installation on Android ca
 - **P1:** Android phones and tablets. The minimum Android version is fixed in the architecture document. BLE peripheral (advertising) mode is required on the leader's device and BLE central (scanning/connecting) mode on singer devices.
 - **Later:** iOS (iPhone/iPad), as a singer only *(v0.27)*. The BLE protocol and the song format must not depend on Android-only features in what a singer needs, so that Android and iOS devices can take part in the same gathering.
 
-**Which requirements hold on iOS** *(v0.27; the owner's decision of 2026-12-01, architecture A-34).* The iOS app only sings. Of this document, what a singer needs to take part holds for it: finding and joining a gathering, the singer's name, receiving and showing what the leader sends, leaving, and the security and privacy requirements. The requirements on leading (the leader's part of sections 6 and 7, FR-LEAD), on libraries and their distribution (FR-LIB, FR-NET), on setlists and on the campfire memory are requirements on the Android app. A song the leader marks display only [FR-LIB-22] cannot be shown on iOS, since there is no library; its title is shown.
+**Which requirements hold on iOS** *(v0.27; the owner's decision of 2026-12-01, architecture A-34).* The iOS app only sings. Of this document, what a singer needs to take part holds for it: finding and joining a gathering, the singer's name, receiving and showing what the leader sends, leaving, and the security and privacy requirements. The requirements on leading (the leader's part of sections 6 and 7, FR-LEAD), on libraries and their distribution (FR-LIB, FR-NET), on setlists and on the campfire memory are requirements on the Android app. *(v0.32:)* The language choice (FR-LANG-03) and the update check (FR-GEN-09) hold on iOS as well, and with the check FR-NET-01 and FR-NET-03: the check is the iOS app's only use of the network, and `api.github.com` its only server. A song the leader marks display only [FR-LIB-22] cannot be shown on iOS, since there is no library; its title is shown.
 
 ### 2.5 Phases
 
@@ -155,7 +156,7 @@ Many users are **under 18**. The app must be safe to hand to a child without any
 
 **FR-GEN-08** (MUST, P1) — The app MUST contain a privacy screen in plain language, in the UI language, readable by a 12-year-old, that says what the app sends (to nearby phones during a gathering: gathering state, lyrics, and, encrypted to the leader, the display name and requests), what it never sends (anything to the developer), what it keeps on the phone and how to delete it. It MUST be reachable from the first-use introduction (FR-GEN-06) before any permission is requested, and from the About screen. (Assessment SP-07.)
 
-**FR-GEN-09** (SHOULD, P1) — The About screen SHOULD let the user check whether a newer version of the app has been released, with the note that this needs an internet connection. The check MUST run only when the user taps it: never automatically, never in the background, never while a gathering runs, with no retry. It MUST read the app's latest release from the project's GitHub releases, which are the single source of truth for versions, and MUST send nothing but that request. The app MUST say which version it has and which version was released. When a newer version exists, it MUST offer to open the place the app was installed from (Google Play, F-Droid, or the GitHub release page), because that place decides when the update arrives there. (Added in v0.25, issue #6; assessment SP-38.)
+**FR-GEN-09** (SHOULD, P1) — The About screen SHOULD let the user check whether a newer version of the app has been released, with the note that this needs an internet connection. The check MUST run only when the user taps it: never automatically, never in the background, never while a gathering runs, with no retry. It MUST read the app's latest release from the project's GitHub releases, which are the single source of truth for versions, and MUST send nothing but that request. The app MUST say which version it has and which version was released. When a newer version exists, it MUST offer to open the place the app was installed from (Google Play, F-Droid, or the GitHub release page; on an iPhone the App Store), because that place decides when the update arrives there. (Added in v0.25, issue #6; assessment SP-38. v0.32: the App Store, assessment SP-54.)
 
 **FR-GEN-10** (MUST, P1) — On iOS the app MUST ask for the Bluetooth permission only, at the moment the user first searches for a gathering, after explaining in plain language why. It MUST NOT ask for location, camera, contacts, notifications or tracking; so the in-app scanner that FR-GATH-23 allows is not offered on iOS, where the phone's own camera app opens a join code. *(Added in v0.28.)*
 

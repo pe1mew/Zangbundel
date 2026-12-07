@@ -139,6 +139,167 @@
         }
       }
     },
+    "about_update_ahead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %1$@; die neueste Ausgabe ist %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have %1$@; the latest release is %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij hebt %1$@; de laatste uitgave is %2$@."
+          }
+        }
+      }
+    },
+    "about_update_check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach einer neuen Version suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for a new version"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoeken naar een nieuwe versie"
+          }
+        }
+      }
+    },
+    "about_update_checking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoeken…"
+          }
+        }
+      }
+    },
+    "about_update_current" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast die neueste Version, %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have the latest version, %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt de nieuwste versie, %@."
+          }
+        }
+      }
+    },
+    "about_update_newer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ ist erschienen. Du hast %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@ has been released. You have %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie %1$@ is uitgebracht. Jij hebt %2$@."
+          }
+        }
+      }
+    },
+    "about_update_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür ist eine Internetverbindung nötig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs an internet connection."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiervoor is internet nodig."
+          }
+        }
+      }
+    },
+    "about_update_unreachable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub ist nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub could not be reached. Check the internet connection and try again."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw."
+          }
+        }
+      }
+    },
     "about_version" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -881,19 +1042,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine. Die App auf dem iPhone verbindet sich nie mit dem Internet. Nur die Anleitung und die Projektseite öffnen sich in deinem Browser, wenn du unter Über darauf tippst. GitHub sieht dann deine Internetadresse, wie jede Website."
+            "value" : "Nur wenn du unter Über auf „Nach einer neuen Version suchen“ tippst: Die App fragt GitHub dann nach der Nummer der neuesten Version und sagt, welche Version sie selbst ist. Die Anleitung und die Projektseite öffnen sich in deinem Browser, wenn du unter Über darauf tippst. In beiden Fällen sieht GitHub deine Internetadresse, wie jede Website."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None. The app on the iPhone never connects to the internet. Only the manual and the project's page open in your browser, when you tap them on About. GitHub then sees your internet address, as any website does."
+            "value" : "Only when you tap Check for a new version on About: the app then asks GitHub for the number of the latest version, and says which version it is. The manual and the project's page open in your browser when you tap them on About. Either way GitHub sees your internet address, as any website does."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen. De app op de iPhone maakt nooit verbinding met het internet. Alleen de handleiding en de projectpagina openen in je browser, als je erop tikt in Over. GitHub ziet dan je internetadres, zoals elke website."
+            "value" : "Alleen als je in Over op Zoeken naar een nieuwe versie tikt: de app vraagt GitHub dan het nummer van de nieuwste versie en zegt welke versie hij zelf is. De handleiding en de projectpagina openen in je browser als je erop tikt in Over. In beide gevallen ziet GitHub je internetadres, zoals elke website."
           }
         }
       }
@@ -904,19 +1065,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur der Name, den du für die*den Leiter*in gewählt hast, und ob du die Liedtexte hell oder dunkel liest und wie groß. Die Liedtexte, die die*der Leiter*in geschickt hat, werden gelöscht, sobald du das Lagerfeuer verlässt."
+            "value" : "Nur der Name, den du für die*den Leiter*in gewählt hast, ob du die Liedtexte hell oder dunkel liest und wie groß, und die Sprache der App, wenn du eine gewählt hast. Die Liedtexte, die die*der Leiter*in geschickt hat, werden gelöscht, sobald du das Lagerfeuer verlässt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only the name you chose for the leader, and whether you read the lyrics light or dark and how large. The lyrics the leader sent are deleted as soon as you leave the campfire."
+            "value" : "Only the name you chose for the leader, whether you read the lyrics light or dark and how large, and the app's language if you chose one. The lyrics the leader sent are deleted as soon as you leave the campfire."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen de naam die je voor de leider hebt gekozen, en of je de liedteksten licht of donker leest en hoe groot. De liedteksten die de leider stuurde worden gewist zodra je het kampvuur verlaat."
+            "value" : "Alleen de naam die je voor de leider hebt gekozen, of je de liedteksten licht of donker leest en hoe groot, en de taal van de app als je die hebt gekozen. De liedteksten die de leider stuurde worden gewist zodra je het kampvuur verlaat."
           }
         }
       }
@@ -950,19 +1111,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur während eines Lagerfeuers, über Bluetooth, und nur an die*den Leiter*in: dass du mitmachst und gehst, den Teilnahmecode, wenn das Lagerfeuer danach fragt, deinen Namen, wenn du einen gewählt hast, und welche Teile eines Liedes dein Telefon verpasst hat. Nur die*der Leiter*in kann deinen Namen und den Code lesen. Nichts geht an die Macher*innen oder an sonst jemanden: keine Kontodaten und keine Werbung. Du wirst auch nicht verfolgt."
+            "value" : "Nur während eines Lagerfeuers, über Bluetooth, und nur an die*den Leiter*in: dass du mitmachst und gehst, den Teilnahmecode, wenn das Lagerfeuer danach fragt, deinen Namen, wenn du einen gewählt hast, und welche Teile eines Liedes dein Telefon verpasst hat. Nur die*der Leiter*in kann deinen Namen und den Code lesen. Sonst geht nichts an die Macher*innen oder an sonst jemanden, außer der Frage an GitHub unter Verbindung zum Internet: keine Kontodaten und keine Werbung. Du wirst auch nicht verfolgt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only during a campfire, over Bluetooth, and only to the leader: that you join and leave, the join code if the campfire asks for one, your name if you chose one, and which parts of a song your phone missed. Only the leader can read your name and the code. Nothing is sent to the makers or anyone else: no account details and no adverts. You are not tracked either."
+            "value" : "Only during a campfire, over Bluetooth, and only to the leader: that you join and leave, the join code if the campfire asks for one, your name if you chose one, and which parts of a song your phone missed. Only the leader can read your name and the code. Nothing else is sent to the makers or anyone else, apart from the question to GitHub under Connection to the internet: no account details and no adverts. You are not tracked either."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen tijdens een kampvuur, via Bluetooth, en alleen naar de leider: dat je meedoet en weggaat, de deelnamecode als het kampvuur erom vraagt, je naam als je er een hebt gekozen, en welke stukjes van een lied je telefoon heeft gemist. Alleen de leider kan je naam en de code lezen. Er wordt niets naar de makers of iemand anders verstuurd: geen accountgegevens en geen reclame. Ook word je niet gevolgd."
+            "value" : "Alleen tijdens een kampvuur, via Bluetooth, en alleen naar de leider: dat je meedoet en weggaat, de deelnamecode als het kampvuur erom vraagt, je naam als je er een hebt gekozen, en welke stukjes van een lied je telefoon heeft gemist. Alleen de leider kan je naam en de code lezen. Verder wordt er niets naar de makers of iemand anders verstuurd, behalve de vraag aan GitHub onder Verbinding met het internet: geen accountgegevens en geen reclame. Ook word je niet gevolgd."
           }
         }
       }
@@ -1055,6 +1216,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Houd de app open terwijl je meezingt. Verlaat je de app of vergrendel je je telefoon, dan komen er geen liedteksten binnen; open hem weer en hij haalt het vanzelf in."
+          }
+        }
+      }
+    },
+    "ios_update_open_appstore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im App Store öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in the App Store"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openen in de App Store"
           }
         }
       }
@@ -1331,6 +1515,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vorig lied"
+          }
+        }
+      }
+    },
+    "settings_language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal"
+          }
+        }
+      }
+    },
+    "settings_language_auto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch (Sprache des Telefons)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic (phone language)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch (taal van de telefoon)"
           }
         }
       }

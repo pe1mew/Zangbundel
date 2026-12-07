@@ -51,7 +51,7 @@ python3 scripts/ios-strings.py --check    # what CI runs: fails when a catalog i
 - Never edit a `.xcstrings` file by hand or in Xcode: change the string file, run the script, commit both.
 - A new language of the Android app needs its folder under `ios/strings/` and its code in the project's known regions; the script stops when the languages differ.
 
-The phone's language decides which is shown, English when the phone's language is none of them. To see another language in the simulator: `xcrun simctl launch <device> nl.pe1mew.zangbundel.app.debug -AppleLanguages "(de)"`.
+The language chosen under *Taal* on *Instellingen* decides which is shown (guiDesign D-95); with *Automatisch* the phone's language does, English when the phone's language is none of them. To see another language in the simulator: `xcrun simctl launch <device> nl.pe1mew.zangbundel.app.debug -AppleLanguages "(de)"`.
 
 ## The radio probe
 
