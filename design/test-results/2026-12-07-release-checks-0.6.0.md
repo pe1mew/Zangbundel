@@ -12,8 +12,8 @@ Test plan section 6.1 for Android version 0.6.0 (versionCode 2026120701), on the
 | **G-04** Network during import | Packet capture | **Not run**, as for every release since 0.4.0: no capture app on the phones. |
 | **G-05** Logs | The diff | **Pass.** No log call added. |
 | **G-06** Dependencies | `git diff v0.5.9` on `android/gradle` and the build files | **Pass.** Unchanged but for the two version lines. |
-| **G-07** Reproducibility | A fresh clone of the tag against CI's unsigned APK | **For the Windows PC**, after the owner's tag. |
-| **G-08** Signature | `apksigner` on the GitHub APK and a Play install | **For the Windows PC** (GitHub APK) and a Play install later. |
+| **G-07** Reproducibility | A fresh clone of the tag against CI's unsigned APK | **Pass** (2026-12-07, on the Windows PC). A fresh clone of tag `v0.6.0` (`c4b8ab6`, annotated, tag object `e29711a`, `core.autocrlf=false`) in `C:\Users\drasv\build\zangbundel-0.6.0`, `assembleRelease --no-daemon --no-build-cache --no-configuration-cache`, no `keystore.properties` (`BUILD SUCCESSFUL in 2m 29s`, 220 tasks executed), against CI's unsigned APK of the same commit (run 47891274432, push to `main`, success): both 5 909 990 bytes, SHA-256 `7dc58c559451cc46a4751b755444b68806a37015ef8e6a68884d1a127bceff8f`; `cmp` finds no difference. The same as the Mac's working-tree APK. |
+| **G-08** Signature | `apksigner verify -v --print-certs` (build-tools 34.0.0) on the GitHub APK and a Play install | **GitHub APK: pass** (2026-12-07, on the Windows PC). The owner signed the build of G-07 with apksigner 34.0.0 and the app signing key, `--v1-signing-enabled false`: v2 and v3 verified, v1 not, one signer, `CN=Remko Welling, O=PE1MEW, C=NL`, SHA-256 `57867b3f…a2c89b10`; versionCode 2026120701, versionName 0.6.0 (`aapt2 dump badging`, build-tools 36.0.0). Release https://github.com/pe1mew/Zangbundel/releases/tag/v0.6.0, published 2026-12-07 18:43 UTC (not a draft or pre-release, marked Latest), with `zangbundel-0.6.0.apk`, 5 919 170 bytes, SHA-256 `58405e0d06f231450a0a81f7aedd7ac80cc9d4479836afd50e9f655a092b095e`, the same as the file signed. The bundle, `C:\Users\drasv\build\zangbundel-0.6.0-2026120701.aab`, 7 721 055 bytes, SHA-256 `1eda0946a6509c08c36c45c79e88f1905f3be1f8d8451d4cb0a0417e4d0c5fb0`, is signed with the upload key `C0:A3:C6:…:95:17:2A` (built in a checkout whose `android/` is the tag's). **Play install: not yet.** |
 | **G-09** Fuzzing | Every target whose code changed | **Pass: no target is due.** No parser changed. |
 | **G-10** Assessment | `design/security-privacy-assessment.md` v0.59 | **Pass.** Since 0.5.9 the assessment gained SP-54, about the iPhone's update check; nothing changes what the Android app sends, keeps or asks for. |
 
@@ -33,6 +33,8 @@ Test plan section 6.1 for Android version 0.6.0 (versionCode 2026120701), on the
 - the iPhone archive from a clean checkout of `v0.6.0`, the binary checks below on it, and the export (G-11);
 - the upload, by the owner from Xcode's Organizer, and a new version 0.6.0 on App Store Connect with the *What's New* text of `docs/store-listing/app-store.md`;
 - G-19 (export compliance) once the build is processed; G-13's App Privacy Report on a phone with the TestFlight build.
+
+**After the tag (2026-12-07, the Windows PC).** The Android steps are all done: tag `v0.6.0` on `c4b8ab6` (annotated, tag object `e29711a`), G-07 passes, the GitHub release carries the APK signed with the app signing key (G-08 above), and F-Droid's build container builds the tag identically and accepts that APK's signature (`2026-12-07-fdroid-0.6.0.md`). The owner uploaded the bundle to Play on 2026-12-07. `README.md` names 0.6.0. G-08 on a Play install is still to do, on the Mac, once Play offers 0.6.0.
 
 ## The iPhone build
 

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.6.0 after the tag (2026-12-07, on the Windows PC): G-07 passes (a fresh clone of tag `v0.6.0` on `c4b8ab6` builds the same APK as CI and the Mac, `7dc58c55…`); the bundle is signed with the upload key and uploaded to Play by the owner; the GitHub release carries `zangbundel-0.6.0.apk` signed with the app signing key (G-08 on the GitHub APK, `58405e0d…`). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.6.0; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-07-fdroid-0.6.0.md`). G-08 on a Play install is still to do, on the Mac. The README's status says 0.6.0 for Android, and that the iPhone's 0.6.0 is being prepared, with the language choice and the update check, its one connection to the internet.
+
 ## [0.6.0] - 2026-12-07
 
 Version 0.6.0 (versionCode 2026120701) for both apps. Android: the lock beside a campfire that asks for a code is drawn in the app's orange-yellow instead of the phone's emoji (guiDesign D-94). The iPhone: it looks and works as the Android app (D-94), has Android's language choice and update check (D-95; the check is its one network connection, assessment SP-54) and puts back the page's line after a time in the background. Release checks on the Mac in `design/test-results/2026-12-07-release-checks-0.6.0.md`.
