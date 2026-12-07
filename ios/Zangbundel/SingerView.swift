@@ -115,47 +115,38 @@ struct SingerHomeView: View {
     @StateObject private var model = SingerModel()
     @State private var asking: Campfire?
     @State private var code = ""
-    @State private var naming = false
-    @State private var about = false
 
     var body: some View {
         NavigationStack {
             ConfigurationScreen {
-                if !model.searching {
-                    ScrollView {
-                        VStack(spacing: 24) {
-                            Text(L("app_name")).font(.largeTitle.bold())
-                            VStack(spacing: 16) {
-                                Text(L("ios_bluetooth_usage"))
-                                // FR-GATH-24, guiDesign D-89: every time, since the app keeps nothing to know it was read.
-                                Text(L("ios_stay_open")).foregroundStyle(Palette.offWhite)
-                            }
-                            .multilineTextAlignment(.center)
-                            .padding(16).textPanel()
-                            Button(L("ios_search")) { model.search() }.buttonStyle(PrimaryButtonStyle())
-                        }
-                        .padding(24)
-                        .frame(maxWidth: 560)
-                        .frame(maxWidth: .infinity)
+                // D-94: laid out as Android's first screen: the name large and centred, 48 from the top and 32 above
+                // what follows, the rest the full width.
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Text(L("app_name")).font(Typography.headlineLarge).multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, 48).padding(.bottom, 32)
+                        if !model.searching { start } else { campfires }
                     }
-                } else {
-                    campfires
+                    .padding(24)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
                 }
             }
             // guiDesign D-21, as on Android: a small row of icons at the bottom that never competes with joining.
             // Settings holds the name; Herinneringen is an Android feature (FRD 2.4, architecture A-34).
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 HStack(spacing: 32) {
-                    IconEntry(icon: "gearshape", label: L("home_settings")) { naming = true }
-                    IconEntry(icon: "info.circle", label: L("home_about")) { about = true }
+                    NavigationLink { SettingsView() } label: { IconEntry(icon: "gearshape.fill", label: L("home_settings")) }
+                        .buttonStyle(.plain)
+                    NavigationLink { AboutView() } label: { IconEntry(icon: "info.circle.fill", label: L("home_about")) }
+                        .buttonStyle(.plain)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 6).padding(.bottom, 4)
                 // So that the campfire cards do not show through the icons when the list scrolls under them.
                 .background(LinearGradient(colors: [.clear, Palette.black.opacity(0.85)], startPoint: .top, endPoint: .center).ignoresSafeArea())
             }
-            .navigationTitle(L("app_name"))
-            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 #if DEBUG
@@ -172,19 +163,22 @@ struct SingerHomeView: View {
                 #endif
             }
         }
-        .sheet(isPresented: $naming) { NameView() }
-        .sheet(isPresented: $about) { AboutView() }
         // guiDesign D-26: a campfire with a join code asks for it first.
         .coveredInBackground("join-code", while: asking != nil)
-        .alert(L("code_title", asking?.name ?? ""), isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), presenting: asking) { campfire in
-            TextField(L("code_label"), text: $code).keyboardType(.numberPad)
-            Button(L("code_join")) { model.join(campfire, code: code); code = "" }
-            Button(L("cancel"), role: .cancel) { code = "" }
-        } message: { _ in
-            Text(L("code_text"))
-        }
+        // D-94: iOS's back control on the pushed screens in white, as the rest of their text; the accent stays orange
+        // inside them (ConfigurationPage).
+        .tint(Palette.white)
+        .appDialog(
+            isPresented: asking != nil, title: L("code_title", asking?.name ?? ""), text: L("code_text"),
+            confirm: DialogButton(label: L("code_join"), enabled: !code.isEmpty) {
+                if let campfire = asking { model.join(campfire, code: code) }
+                asking = nil; code = ""
+            },
+            dismiss: DialogButton(label: L("cancel")) { asking = nil; code = "" },
+            onOutside: { asking = nil; code = "" }
+        ) { CodeDialogFields(code: $code) }
         .fullScreenCover(isPresented: Binding(get: { model.session.joined != nil }, set: { if !$0 { model.session.leave() } })) {
-            LyricsView(model: model)
+            LyricsView(model: model).tint(Palette.fireOrange)
         }
         #if DEBUG
         .onAppear {
@@ -217,34 +211,48 @@ struct SingerHomeView: View {
         #endif
     }
 
+    /// Before searching: why the app asks for Bluetooth and that it must stay open, then the button that asks
+    /// (FR-GEN-10, FR-GATH-24, D-89), left-aligned in a panel as Android's texts are (D-94).
+    private var start: some View {
+        VStack(spacing: 24) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(L("ios_bluetooth_usage"))
+                // FR-GATH-24, guiDesign D-89: every time, since the app keeps nothing to know it was read.
+                Text(L("ios_stay_open")).foregroundStyle(Palette.offWhite)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16).textPanel()
+            Button(L("ios_search")) { model.search() }.buttonStyle(PrimaryButtonStyle())
+        }
+    }
+
     @ViewBuilder private var campfires: some View {
         let session = model.session
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                switch session.bluetooth {
-                case "off": notice(L("ios_bluetooth_off"))
-                case "not_allowed": notice(L("ios_bluetooth_denied"))
-                case "not_supported": notice(L("ios_bluetooth_unsupported"))
-                default:
-                    if session.campfires.isEmpty {
-                        HStack(spacing: 12) { ProgressView().tint(Palette.white); Text(L("home_searching")) }
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(16).textPanel()
-                    } else {
-                        Text(L("home_nearby")).font(.headline).padding(.top, 8).accessibilityAddTraits(.isHeader)
-                        ForEach(session.campfires, id: \.id) { campfire in
-                            Button {
-                                if campfire.needsCode { code = ""; asking = campfire } else { model.join(campfire, code: nil) }
-                            } label: {
-                                card(campfire)
-                            }
-                            .buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 12) {
+            switch session.bluetooth {
+            case "off": notice(L("ios_bluetooth_off"))
+            case "not_allowed": notice(L("ios_bluetooth_denied"))
+            case "not_supported": notice(L("ios_bluetooth_unsupported"))
+            default:
+                if session.campfires.isEmpty {
+                    // As Android's: Material's spinner in the accent colour, 18 across.
+                    HStack(spacing: 12) {
+                        ProgressView().tint(Palette.fireOrange).scaleEffect(0.9).frame(width: 18, height: 18)
+                        Text(L("home_searching"))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(16).textPanel()
+                } else {
+                    Text(L("home_nearby")).font(Typography.titleMedium).accessibilityAddTraits(.isHeader)
+                    ForEach(session.campfires, id: \.id) { campfire in
+                        Button {
+                            if campfire.needsCode { code = ""; asking = campfire } else { model.join(campfire, code: nil) }
+                        } label: {
+                            card(campfire)
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
-            .padding(16)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
         }
     }
 
@@ -257,54 +265,20 @@ struct SingerHomeView: View {
     private func card(_ campfire: Campfire) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(campfire.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.white)
-                Text(fingerprintText(campfire) + " · " + signalText(campfire.rssi)).font(.system(size: 13)).foregroundStyle(Palette.offWhite)
+                Text(campfire.name).font(Typography.titleMedium).foregroundStyle(Palette.white)
+                Text(fingerprintText(campfire) + " · " + signalText(campfire.rssi)).font(Typography.bodySmall).lineSpacing(2).foregroundStyle(Palette.offWhite)
             }
             Spacer(minLength: 0)
-            if campfire.needsCode { Text("🔒").accessibilityLabel(L("start_code")) }
+            // D-94: drawn in the app's orange-yellow, not the phone's emoji, as on Android.
+            if campfire.needsCode {
+                Image(systemName: "lock.fill").resizable().scaledToFit().frame(width: 20, height: 20).foregroundStyle(Palette.fireOrangeLight)
+                    .padding(.leading, 8).accessibilityLabel(L("start_code"))
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
         .textPanel()
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// The singer's name for the leader (FR-SING-01, guiDesign D-44): optional, never filled in by the app, saved as
-/// it is typed. The field asks iOS for no content type and no corrections, so the keyboard does not offer the
-/// name from the user's contact card (assessment SP-49).
-struct NameView: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = SingerSettings.name()
-    @State private var note = ""
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField(L("settings_name_hint"), text: $name)
-                        .textContentType(nil)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.words)
-                        .submitLabel(.done)
-                        .onChange(of: name) { _, typed in
-                            guard let kept = SingerSettings.setName(typed) else { note = L("ios_name_save_failed"); return }
-                            // The field shows what the leader gets, except a space still being typed at the end.
-                            if kept != typed.trimmingCharacters(in: .whitespaces) { name = kept }
-                            note = L("settings_name_saved")
-                        }
-                } header: {
-                    Text(L("settings_name"))
-                } footer: {
-                    Text(L("settings_name_note") + " " + L("ios_name_clear")
-                         + (note.isEmpty ? "" : "\n\n" + note))
-                }
-            }
-            .navigationTitle(L("settings_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("settings_name_done")) { dismiss() } } }
-        }
-        .coveredInBackground("name")
     }
 }

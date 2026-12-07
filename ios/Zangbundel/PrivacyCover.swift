@@ -7,7 +7,7 @@ import UIKit
 /// *Instellingen*, a join code in either code dialog), the app covers itself with the launch artwork as it leaves
 /// the foreground, so that picture shows the artwork instead. The lyric page is not covered (option (a)).
 ///
-/// The cover is a window of its own above the alerts, because a SwiftUI overlay lies under a presented alert.
+/// The cover is a window of its own above everything the app draws, its own dialogs (D-94) and sheets included.
 @MainActor
 final class PrivacyCover {
     static let shared = PrivacyCover()

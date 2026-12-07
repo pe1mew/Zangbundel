@@ -18,6 +18,8 @@ struct ZangbundelApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            // D-94: the app's accent is fire orange, so what stays an iOS control takes Android's colour.
+            .tint(Palette.fireOrange)
             // Assessment SP-53 (c): screens with typed data are covered as the app leaves the foreground.
             .onChange(of: phase) { _, now in PrivacyCover.shared.phase(now) }
         }

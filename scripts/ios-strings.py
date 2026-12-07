@@ -18,7 +18,8 @@ The Android files are the one source of every text both apps show. Read here:
                                            which the first screen shows as well)
 
 The keys are unchanged. A value is Android's text with its XML and Android escapes resolved and its
-placeholders rewritten (`%s` to `%@`, `%d` to `%lld`). A plural becomes a plural variation. It also checks
+placeholders rewritten (`%s` to `%@`, `%d` to `%lld`). A plural becomes a plural variation. A text Android marks
+translatable="false" is only in `values/` and goes to every language as it is. It also checks
 that every key the Swift sources ask for is in the catalog, that the Xcode project knows every language,
 and that the project's base sentence for the Bluetooth question is the English one. Exit status 1 when out of step or on an error
 in the sources, 2 on wrong usage. Only the Python standard library is used.
@@ -150,11 +151,16 @@ def build():
         fail(f"languages differ: Android has {sorted(android_langs)}, ios/strings has {sorted(ios_langs)}")
     localizable, info = {}, {}
     collected = {}                        # key -> (plural?, {lang: value})
+    # A text Android marks translatable="false" (an address) is only in values/; every language takes it from there.
+    english = load(android_langs["en"] / "strings.xml")[0]
+    fixed = {el.get("name") for el in ET.parse(android_langs["en"] / "strings.xml").getroot() if el.tag == "string" and el.get("translatable") == "false"}
     for lang in android_langs:
         strings, plurals = load(android_langs[lang] / "strings.xml")
         for key in wanted:
             if key in strings:
                 collected.setdefault(key, (False, {}))[1][lang] = strings[key]
+            elif key in fixed:
+                collected.setdefault(key, (False, {}))[1][lang] = english[key]
             elif key in plurals:
                 collected.setdefault(key, (True, {}))[1][lang] = plurals[key]
             else:

@@ -219,7 +219,11 @@ private fun NearbyCard(g: Gathering.Nearby, onJoin: () -> Unit) {
             Text(g.name, style = MaterialTheme.typography.titleMedium)
             Text(fingerprintText(g.fingerprint) + " · " + stringResource(signal), style = MaterialTheme.typography.bodySmall, color = Palette.OffWhite)
         }
-        if (g.codeRequired) Text("🔒", modifier = Modifier.padding(start = 8.dp))
+        // guiDesign D-94: drawn in the app's orange-yellow, not the phone's emoji, so it looks alike on every phone.
+        if (g.codeRequired) Icon(
+            painterResource(R.drawable.ic_lock), stringResource(R.string.start_code),
+            Modifier.padding(start = 8.dp).size(20.dp), tint = Palette.FireOrangeLight,
+        )
     }
 }
 

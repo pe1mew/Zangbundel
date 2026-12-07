@@ -4,8 +4,8 @@
 |---|---|
 | Document | App architecture: technology choices, module boundaries, runtime structure, storage, build, testing, Android/iOS strategy |
 | Project | Zangbundel – campfire songbook app |
-| Document version | 0.53 (draft) |
-| Date | 2026-12-05 |
+| Document version | 0.54 (draft) |
+| Date | 2026-12-07 |
 | Author | Remko Welling |
 | Status | Decisions taken; open questions Q1, Q3 and Q4 wait for builds and field tests |
 | Depends on | `design/functional-requirements.md` v0.31; and, as they stand, `design/ble-protocol.md`, `design/song-format.md`, `design/guiDesign.md`, `design/security-privacy-assessment.md`, `docs/RUNBOOK.md` Decisions, `docs/FDROID-RUNBOOK.md` |
@@ -65,6 +65,7 @@
 | 0.51 | 2026-12-04 | Depends on FRD v0.30 (FR-DATA-01 amended): section 6's row for a running gathering says the received documents go when the singer leaves, the page staying readable after an end until then. No decision changes. |
 | 0.52 | 2026-12-04 | Depends on FRD v0.31 (FR-GATH-09 amended); no decision changes. |
 | 0.53 | 2026-12-05 | A-37 (owner): only an Android phone leads. Why a browser or Chrome app, a Mac and a Windows computer do not, written down as the decision's motivation. No other decision changes. |
+| 0.54 | 2026-12-07 | Section 8: the Roboto font file in the iPhone app (guiDesign D-94), SIL OFL 1.1, from Google Fonts. No decision changes. |
 
 ---
 
@@ -451,6 +452,7 @@ Every library the app may use. Licences are as published by each project and are
 | lazysodium-android, with JNA | Ed25519, X25519, sealed box (A-09) | MPL 2.0; JNA Apache 2.0 or LGPL 2.1 | no |
 | ZXing core | QR code generation (A-15) | Apache 2.0 | no |
 | `multiplatform-crypto-libsodium-bindings` (ionspin), carrying libsodium; **iOS only**, in `platform/apple` | Ed25519, X25519, sealed box on Apple platforms (A-31) | Apache 2.0; libsodium ISC | no |
+| Roboto, the variable font file `Roboto[wdth,wght].ttf` from `github.com/google/fonts` (`ofl/roboto`), as `ios/Zangbundel/Fonts/Roboto.ttf` with its `OFL.txt`, taken 2026-12-07 (SHA-256 `d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134`, the same blob as on GitHub); **iOS only**, a resource, no code | The Android app's font on the iPhone (guiDesign D-94) | SIL OFL 1.1 | no |
 | *Transitive, brought in by the libraries above:* Guava `listenablefuture` (WorkManager, Room), okio (DataStore), kotlinx atomicfu (coroutines), JetBrains annotations, JSpecify (AndroidX); named here since check G-06 (2026-10-27) | — | Apache 2.0 | no |
 | *Build tools only (A-27):* the Kotlin Multiplatform Gradle plugin and the Kotlin/Native compiler `kotlin-native-prebuilt`, with what the plugin brings to the build classpath (`swift-export-embeddable`, caffeine, OpenTelemetry API); the iOS and macOS variants of kotlinx-serialization, kotlinx-coroutines and (through coroutines) atomicfu for the Apple targets | Compiling the core for iOS and running its tests natively; nothing of it is in the Android app | Apache 2.0 | no |
 | *Test only:* JUnit 4, kotlin-test, kotlinx-coroutines-test, lazysodium-java, Jazzer (`jazzer-junit`, with the JUnit 5 Jupiter engine and platform launcher it runs on, in the `fuzz` source sets only), Compose UI test, AndroidX test runner | Tests (A-21) | Apache 2.0, MPL 2.0 (lazysodium), EPL (JUnit 4 and 5) | no |

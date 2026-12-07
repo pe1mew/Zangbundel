@@ -73,7 +73,7 @@ struct LyricsView: View {
             }
             if toolbar && !ended { toolbarView.padding(.top, 28).transition(.opacity) }
         }
-        .statusBarHidden(true)
+        // D-94: the status bar shows, as on Android; the home indicator stays out of the way of the lyrics.
         .persistentSystemOverlays(.hidden)
         // iOS's back gesture, a swipe in from the left edge, does what the back button does. Watched alongside the
         // page's own gestures, so nothing at the edge stops a tap or a scroll.
@@ -101,28 +101,24 @@ struct LyricsView: View {
         }
         // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.
         .coveredInBackground("wrong-code", while: session.status == "wrong_code")
-        .alert(L("code_title", session.joined?.name ?? ""), isPresented: Binding(get: { session.status == "wrong_code" }, set: { _ in })) {
-            TextField(L("code_label"), text: $code).keyboardType(.numberPad)
-            Button(L("code_join")) {
-                // An empty field cannot be sent, and the alert is gone by now: leave, as the cancel button does.
-                if SingerSession.companion.cleanCode(text: code).isEmpty { session.leave() } else { session.enterCode(code: code) }
-                code = ""
-            }
-            Button(L("cancel"), role: .cancel) { code = ""; session.leave() }
-        } message: {
-            Text(L("code_wrong"))
-        }
-        .alert(L("singer_leave_title"), isPresented: $confirmLeave) {
-            Button(L("singer_leave"), role: .destructive) { session.leave() }
-            Button(L("singer_stay"), role: .cancel) {}
-        } message: {
-            Text(L("singer_leave_text"))
-        }
-        .alert(L("words_title"), isPresented: $explainWords) {
-            Button(L("words_close"), role: .cancel) {}
-        } message: {
-            Text(L("words_text"))
-        }
+        .appDialog(
+            isPresented: session.status == "wrong_code", title: L("code_title", session.joined?.name ?? ""), text: L("code_wrong"),
+            confirm: DialogButton(label: L("code_join"), enabled: !code.isEmpty) { session.enterCode(code: code); code = "" },
+            // As on Android: cancelling, or a tap beside it, leaves the campfire.
+            dismiss: DialogButton(label: L("cancel")) { code = ""; session.leave() },
+            onOutside: { code = ""; session.leave() }
+        ) { CodeDialogFields(code: $code) }
+        .appDialog(
+            isPresented: confirmLeave, title: L("singer_leave_title"), text: L("singer_leave_text"),
+            confirm: DialogButton(label: L("singer_leave")) { confirmLeave = false; session.leave() },
+            dismiss: DialogButton(label: L("singer_stay")) { confirmLeave = false },
+            onOutside: { confirmLeave = false }
+        )
+        .appDialog(
+            isPresented: explainWords, title: L("words_title"), text: L("words_text"),
+            confirm: DialogButton(label: L("words_close")) { explainWords = false }, dismiss: nil,
+            onOutside: { explainWords = false }
+        )
         .sheet(isPresented: $list) { songList }
         .onChange(of: list) { _, open in
             #if DEBUG
@@ -169,7 +165,7 @@ struct LyricsView: View {
             Text(" · " + statusText).fixedSize()
             Spacer(minLength: 0)
         }
-        .font(.system(size: 13))
+        .font(Typography.fixed(13))
         .foregroundStyle(colors.secondary)
         .padding(.horizontal, 16)
         .frame(height: 24)
@@ -205,7 +201,7 @@ struct LyricsView: View {
         Button { session.leave() } label: {
             HStack(spacing: 12) {
                 Text("⚠").font(.system(size: 18))
-                Text(L("singer_ended_banner", session.joined?.name ?? "")).font(.system(size: 15, weight: .bold)).lineLimit(2)
+                Text(L("singer_ended_banner", session.joined?.name ?? "")).font(Typography.fixed(15, .bold)).lineLimit(2)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(Palette.nightBlueDark)
@@ -298,7 +294,7 @@ struct LyricsView: View {
             if i > 0 { Rectangle().fill(colors.divider).frame(height: 1) }
             HStack(spacing: 12) {
                 Rectangle().fill(current ? Palette.fireOrange : .clear).frame(width: cue == song.key ? 8 : 4, height: 24)
-                Text("\(i + 1) · \(song.title)").font(.system(size: UIFontMetrics.default.scaledValue(for: 22), weight: .bold))
+                Text("\(i + 1) · \(song.title)").font(Typography.fixed(UIFontMetrics.default.scaledValue(for: 22), .bold))
                     .foregroundStyle(colors.lyric)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
@@ -315,10 +311,11 @@ struct LyricsView: View {
     @ViewBuilder private func row(_ item: LyricItem, size: CGFloat) -> some View {
         switch item.kind {
         case "line": LyricLine(text: item.text, size: size, color: colors.lyric)
-        case "remark": Text(item.text).font(.system(size: UIFontMetrics.default.scaledValue(for: 16))).italic().foregroundStyle(colors.secondary)
+        // iOS's own italic: the bundled Roboto has no italic face, and a remark must read as one (D-94).
+        case "remark": Text(item.text).font(.system(size: UIFontMetrics.default.scaledValue(for: 16)).italic()).foregroundStyle(colors.secondary)
         case "gap": Spacer().frame(height: 12)
         default:
-            Text(heading(item)).font(.system(size: UIFontMetrics.default.scaledValue(for: 14))).foregroundStyle(colors.secondary).padding(.top, 20)
+            Text(heading(item)).font(Typography.fixed(UIFontMetrics.default.scaledValue(for: 14))).foregroundStyle(colors.secondary).padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
         }
     }
@@ -373,7 +370,7 @@ struct LyricsView: View {
             // D-29, FR-SING-14: away from the current song, the chip that returns to it in one tap.
             if current >= 0 && inView != current {
                 Button(L("singer_back_to_current")) { paused = false; go(to: Row.title(keys[current])) }
-                    .font(.system(size: 15, weight: .bold))
+                    .font(Typography.fixed(15, .bold))
                     .foregroundStyle(Palette.nightBlueDark)
                     .padding(.horizontal, 20).padding(.vertical, 12)
                     .background(Palette.fireOrange, in: Capsule())
@@ -415,7 +412,17 @@ struct LyricsView: View {
     private var songList: some View {
         let current = Int(session.current)
         let songs = Array(session.songs.enumerated())
-        return NavigationStack {
+        return VStack(spacing: 0) {
+            // D-94: Android's tab row with the one tab the iPhone has (no songbook, A-34): the name centred in
+            // Material's tab text, the orange line under it.
+            VStack(spacing: 0) {
+                Text(L("round_list")).font(Typography.titleSmall).foregroundStyle(Palette.white)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                Rectangle().fill(Palette.fireOrange).frame(height: 2)
+            }
+            .padding(.top, 12)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             List {
                 if current >= 0, current < songs.count { listRow(current, songs[current].element) }
                 ForEach(songs.filter { $0.offset != current }, id: \.offset) { i, song in listRow(i, song) }
@@ -433,7 +440,7 @@ struct LyricsView: View {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { confirmLeave = true }
                         }
                     } label: {
-                        Text(L("sheet_leave")).font(.body.bold()).foregroundStyle(Palette.fireOrange)
+                        Text(L("sheet_leave")).font(Typography.font(16, .body, .bold)).foregroundStyle(Palette.fireOrange)
                             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                             .padding(.horizontal, 16)
                             .contentShape(Rectangle())
@@ -444,9 +451,10 @@ struct LyricsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color(white: 0x12 / 255.0))
-            .navigationTitle(L("round_list"))
-            .navigationBarTitleDisplayMode(.inline)
         }
+        .background(Color(white: 0x12 / 255.0))
+        // Android's sheet has a handle at the top; this is iOS's.
+        .presentationDragIndicator(.visible)
         .presentationDetents([.medium, .large])
         .environment(\.colorScheme, .dark)
     }
@@ -460,7 +468,7 @@ struct LyricsView: View {
         } label: {
             HStack(spacing: 12) {
                 Rectangle().fill(current ? Palette.fireOrange : .clear).frame(width: 4, height: 24)
-                Text(song.title).font(.system(size: 18, weight: current ? .bold : .regular)).lineLimit(1)
+                Text(song.title).font(Typography.fixed(18, current ? .bold : .regular)).lineLimit(1)
                 Spacer(minLength: 0)
                 if !current { Text("✓").foregroundStyle(LyricColors.night.secondary) }
             }
@@ -505,7 +513,7 @@ struct LyricsView: View {
                             .foregroundStyle(following ? Palette.fireOrange : Palette.offWhite)
                         Text(L("toolbar_follow"))
                     }
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(Typography.fixed(15, .semibold))
                     .foregroundStyle(Palette.white)
                     .padding(.horizontal, 10).frame(minHeight: 48)
                     .contentShape(Rectangle())
@@ -521,7 +529,7 @@ struct LyricsView: View {
 
     private func toolButton(_ text: String, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
         Button(text, action: action)
-            .font(.system(size: 15, weight: .semibold))
+            .font(Typography.fixed(15, .semibold))
             .foregroundStyle(enabled ? Palette.white : Palette.offWhite.opacity(0.4))
             .padding(.horizontal, 10).frame(minHeight: 48)
             .disabled(!enabled)
@@ -560,8 +568,8 @@ struct SongInfoView: View {
         let info = song.info
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(info?.title ?? song.title).font(.system(size: 22, weight: .bold))
-                if let sub = info?.subtitle, !sub.isEmpty { Text(sub).font(.system(size: 16)).foregroundStyle(LyricColors.night.secondary) }
+                Text(info?.title ?? song.title).font(Typography.fixed(22, .bold))
+                if let sub = info?.subtitle, !sub.isEmpty { Text(sub).font(Typography.fixed(16)).foregroundStyle(LyricColors.night.secondary) }
                 Spacer().frame(height: 8)
                 field(L("info_lyricist"), info?.lyricists)
                 field(L("info_composer"), info?.composers)
@@ -585,8 +593,8 @@ struct SongInfoView: View {
     @ViewBuilder private func field(_ label: String, _ value: String?) -> some View {
         if let value, !value.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.system(size: 13)).foregroundStyle(LyricColors.night.secondary)
-                Text(value).font(.system(size: 16))
+                Text(label).font(Typography.fixed(13)).foregroundStyle(LyricColors.night.secondary)
+                Text(value).font(Typography.fixed(16))
             }
             .padding(.vertical, 6)
         }

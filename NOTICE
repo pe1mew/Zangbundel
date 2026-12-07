@@ -7,5 +7,9 @@ the background photograph are licensed under CC BY-SA 4.0 (credit: Remko
 Welling, PE1MEW).
 The home screen's library, memories, settings and About icons use path data
 from Google's Material Icons, licensed under the Apache License, Version 2.0.
+The iPhone app carries the Roboto font (The Roboto Project Authors), licensed
+under the SIL Open Font License, Version 1.1; see ios/Zangbundel/Fonts/OFL.txt.
+The lock icon on the home screen uses path data from Google's Material Icons,
+licensed under the Apache License, Version 2.0.
 Documentation and designs are licensed under CC BY-NC 4.0. See license.md.
 Song lyrics are not part of this project.

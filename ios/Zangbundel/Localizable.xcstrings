@@ -93,6 +93,29 @@
         }
       }
     },
+    "about_source_url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel"
+          }
+        }
+      }
+    },
     "about_title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -858,19 +881,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine. Die App auf dem iPhone verbindet sich nie mit dem Internet. Nur die Anleitung öffnet sich in deinem Browser, wenn du darauf tippst. GitHub sieht dann deine Internetadresse, wie jede Website."
+            "value" : "Keine. Die App auf dem iPhone verbindet sich nie mit dem Internet. Nur die Anleitung und die Projektseite öffnen sich in deinem Browser, wenn du unter Über darauf tippst. GitHub sieht dann deine Internetadresse, wie jede Website."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None. The app on the iPhone never connects to the internet. Only the manual opens in your browser, when you tap it. GitHub then sees your internet address, as any website does."
+            "value" : "None. The app on the iPhone never connects to the internet. Only the manual and the project's page open in your browser, when you tap them on About. GitHub then sees your internet address, as any website does."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen. De app op de iPhone maakt nooit verbinding met het internet. Alleen de handleiding opent in je browser, als je erop tikt. GitHub ziet dan je internetadres, zoals elke website."
+            "value" : "Geen. De app op de iPhone maakt nooit verbinding met het internet. Alleen de handleiding en de projectpagina openen in je browser, als je erop tikt in Over. GitHub ziet dan je internetadres, zoals elke website."
           }
         }
       }
@@ -1335,29 +1358,6 @@
         }
       }
     },
-    "settings_name_done" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klaar"
-          }
-        }
-      }
-    },
     "settings_name_hint" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1446,6 +1446,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wat gebeurt er met mijn gegevens?"
+          }
+        }
+      }
+    },
+    "settings_singing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singing"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zingen"
           }
         }
       }

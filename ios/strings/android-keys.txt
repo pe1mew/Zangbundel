@@ -4,6 +4,7 @@ about_free
 about_links_note
 about_manual
 about_manual_url
+about_source_url
 about_title
 about_version
 app_name
@@ -43,11 +44,11 @@ round_list
 round_next
 round_prev
 settings_name
-settings_name_done
 settings_name_hint
 settings_name_note
 settings_name_saved
 settings_privacy
+settings_singing
 settings_title
 sheet_leave
 singer_back_to_current

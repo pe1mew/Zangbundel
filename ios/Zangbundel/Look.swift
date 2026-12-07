@@ -27,7 +27,9 @@ struct ConfigurationScreen<Content: View>: View {
             .ignoresSafeArea()
             LinearGradient(colors: [Palette.nightBlueDark.opacity(0.6), Palette.black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-            content.foregroundStyle(Palette.white)
+            // D-94: Android's body text, white, unless a view says otherwise.
+            // Material's body text is 24 high at 16; Roboto's own lines are about 19, so 5 more between lines.
+            content.foregroundStyle(Palette.white).font(Typography.bodyLarge).lineSpacing(5)
         }
         .background(Palette.nightBlueDark.ignoresSafeArea())
         .accessibilityElement(children: .contain)
@@ -53,14 +55,67 @@ extension View {
     }
 }
 
-/// D-14: the primary button, fire orange with dark text.
+/// D-94: Android's type scale, Material 3's defaults as the Android app keeps them, in points one to one with sp.
+/// Each size scales with the phone's text size from its nearest iOS style, as sp does with Android's font size.
+/// In Roboto, which the app carries (D-94); iOS falls back to its own font at the same size if it cannot load it.
+enum Typography {
+    static let headlineLarge = font(32, .largeTitle)
+    static let headlineMedium = font(28, .title)
+    static let titleLarge = font(22, .title2)
+    static let titleMedium = font(16, .headline, .medium)
+    static let titleSmall = font(14, .subheadline, .medium)
+    static let bodyLarge = font(16, .body)
+    static let bodyMedium = font(14, .callout)
+    static let bodySmall = font(12, .footnote)
+    static let labelLarge = font(14, .callout, .medium)
+
+    static func font(_ size: CGFloat, _ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> Font {
+        Font.custom("Roboto", size: size, relativeTo: style).weight(weight)
+    }
+
+    /// Roboto at a size that is already final (fixed, or scaled by the caller), where the app had iOS's font.
+    static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        Font.custom("Roboto", fixedSize: size).weight(weight)
+    }
+
+    /// The lyric lines' font for UIKit (D-18, D-94): Roboto at `size`, iOS's own if the font is missing.
+    static func lyric(_ size: CGFloat) -> UIFont {
+        UIFont(name: "Roboto", size: size) ?? UIFont.systemFont(ofSize: size)
+    }
+}
+
+/// Material 3's dark outline colour, which the Android theme leaves at its default.
+let outline = Color(red: 0x93 / 255.0, green: 0x8F / 255.0, blue: 0x99 / 255.0)
+
+/// D-14, D-94: the primary button as Android's: fire orange with dark text, a pill the full width and 56 high.
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .font(Typography.labelLarge)
             .foregroundStyle(Palette.nightBlueDark)
-            .padding(.horizontal, 24).frame(minHeight: 48)
-            .background(Palette.fireOrange.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Palette.fireOrange.opacity(configuration.isPressed ? 0.88 : 1), in: Capsule())
+            .contentShape(Capsule())
+    }
+}
+
+/// D-94: Android's outlined button as the Android app shows it on the backdrop: a pill the full width with a thin
+/// grey outline and white text.
+struct OutlinedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typography.labelLarge)
+            .foregroundStyle(Palette.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(Palette.white.opacity(configuration.isPressed ? 0.1 : 0), in: Capsule())
+            .overlay(Capsule().strokeBorder(outline, lineWidth: 1))
+            // 40 to see, 48 to touch, as Material's minimum touch target (D-18, NFR-ACC-01).
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
     }
 }
 
@@ -94,8 +149,8 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay {
                     VStack(spacing: 0) {
-                        Text(L("app_name")).font(.system(size: 34))
-                        Text(L("welcome_version", version)).font(.system(size: 16))
+                        Text(L("app_name")).font(Typography.fixed(34))
+                        Text(L("welcome_version", version)).font(Typography.fixed(16))
                     }
                     .opacity(shown)
                     .offset(y: 110 + 30)
@@ -175,7 +230,7 @@ struct LyricLine: UIViewRepresentable {
         style.maximumLineHeight = size * 36 / 28
         style.lineBreakMode = .byWordWrapping
         label.attributedText = NSAttributedString(string: text, attributes: [
-            .font: UIFont.systemFont(ofSize: size), .foregroundColor: UIColor(color), .paragraphStyle: style,
+            .font: Typography.lyric(size), .foregroundColor: UIColor(color), .paragraphStyle: style,
         ])
     }
 
@@ -229,7 +284,7 @@ struct ReceptionIsland: View {
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 4) {
                         Rectangle().fill(row.current ? Palette.fireOrange : .clear).frame(width: 3, height: 12)
-                        Text(label(row)).font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.offWhite)
+                        Text(label(row)).font(Typography.fixed(11, .medium)).foregroundStyle(Palette.offWhite)
                             .lineLimit(1).truncationMode(.tail)
                             .frame(width: grid ? 88 : 40, alignment: .leading)
                         Blocks(blocks: row.blocks, emptyAsPending: row.onAir && row.position > 0)
