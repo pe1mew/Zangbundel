@@ -25,6 +25,7 @@ Moved verbatim from `CLAUDE.md` on 2026-10-25 to keep the project file under abo
 | `android/README.md` | Build and test commands, module table, where `keystore.properties` goes. |
 | `android/gradle/libs.versions.toml` | Every toolchain and dependency version, pinned (A-19); a new dependency needs a row in architecture section 8. `gradle/verification-metadata.xml` holds the checksums. |
 | `android/app/build.gradle.kts` | Application ID, `versionCode`/`versionName`, build types, signing from `keystore.properties`, lint rules, bundle splits off. |
+| `docs/ANSSI-DECLARATION.md` | France: what decree 2007-663 requires of the app, the owner's steps to the App Store in France, a French draft of the declaration's technical part. |
 | `docs/FDROID-RUNBOOK.md` | F-Droid: requirements check, signing decision, anti-features, in-repo store metadata, fdroiddata metadata file, local test, merge request, updates. |
 
 ## Design sections and code paths
@@ -78,6 +79,7 @@ Zangbundel/
 ├── fastlane/metadata/android/    ← F-Droid's store texts and graphics, generated; never edit by hand
 ├── docs/
 │   ├── RUNBOOK.md                ← Google Play setup, signing, tracks, release flow
+│   ├── ANSSI-DECLARATION.md      ← France: the declaration to ANSSI, steps and draft
 │   ├── FDROID-RUNBOOK.md         ← F-Droid requirements, signing decision, metadata, submission
 │   ├── TRANSLATING.md            ← for translators and reviewers: rules, the check script, pull requests
 │   ├── privacy-policy.md         ← published for the Play listing (EN + NL)
