@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- iOS runbook: the TestFlight checklist item ticked (2026-12-08): both groups, *Intern* and *Scouting*, test 0.6.0 after Beta App Review. `ITSAppUsesNonExemptEncryption` stays unset by the owner's decision until the France code exists.
 - **France: the ANSSI declaration drafted** (2026-12-08): `docs/ANSSI-DECLARATION.md` reads decree 2007-663 as in force, the decree alone (a prior declaration appears needed, no Annexe 1 exemption appears to fit, one month after a complete dossier), lists the owner's steps through App Store Connect and `Info.plist`, and drafts the technical part in French. Not filed. The Android app seals the same payloads and is available in France, so the same reasoning applies to it; whether to name it too is the owner's decision.
 - **Wiki for 0.6.0 published** (2026-12-08, the owner: "publish the wiki"): *Manual* and *Handleiding* with the iPhone's language choice and update check pushed to the GitHub wiki (`a5eba53`); the five live pages are byte-identical to `wiki/`.
 - **iPhone 0.6.0 on the App Store** (2026-12-08): Apple's App Review approved 0.6.0 (2026120701) and, with automatic release, it went live (14:11 UTC, Apple's lookup API). README's iPhone bullet and the iOS runbook say so. The same build passed Beta App Review and is in *Testing* for the external TestFlight group *Scouting*.
