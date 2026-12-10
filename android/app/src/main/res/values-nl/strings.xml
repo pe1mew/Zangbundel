@@ -338,6 +338,8 @@
     <string name="about_version">Versie %1$s (%2$d)</string>
     <string name="about_formats">Liedformaat %1$s · archief %2$s · Bluetooth-protocol %3$s</string>
     <string name="about_free">Vrije software onder de Apache 2.0-licentie. De app bevat geen liedteksten: die komen uit bibliotheken met een eigen licentie.</string>
+    <string name="about_warranty">Zonder enige garantie: de app wordt geleverd zoals hij is, en de makers zijn niet aansprakelijk voor schade door het gebruik ervan, voor zover de wet dat toestaat (artikel 7 en 8 van de licentie).</string>
+    <string name="about_licence">Lees de licentie</string>
     <string name="about_libraries">Bibliotheken</string>
     <string name="about_no_libraries">Nog geen bibliotheken.</string>
     <string name="about_library_version">versie %s</string>

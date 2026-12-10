@@ -340,6 +340,8 @@
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_formats">Liedformat %1$s · Archiv %2$s · Bluetooth-Protokoll %3$s</string>
     <string name="about_free">Freie Software unter der Apache-2.0-Lizenz. Die App enthält keine Liedtexte: Sie kommen aus Bibliotheken mit eigener Lizenz.</string>
+    <string name="about_warranty">Ohne jede Gewährleistung: Die App wird so bereitgestellt, wie sie ist, und ihre Urheber*innen haften nicht für Schäden aus ihrer Nutzung, soweit das Gesetz es zulässt (Abschnitte 7 und 8 der Lizenz).</string>
+    <string name="about_licence">Lizenz lesen</string>
     <string name="about_libraries">Bibliotheken</string>
     <string name="about_no_libraries">Noch keine Bibliotheken.</string>
     <string name="about_library_version">Version %s</string>

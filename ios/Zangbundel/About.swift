@@ -94,7 +94,8 @@ struct SettingsView: View {
 }
 
 /// *Over* (FR-GEN-07, guiDesign section 7, D-86 as far as it holds on iOS, D-94), as Android's: the name, version and
-/// build, that it is free software and carries no lyrics, the source repository as a link; then the privacy screen
+/// build, that it is free software and carries no lyrics, that it comes without warranty or liability (D-96), the source
+/// repository and the licence as links; then the privacy screen
 /// (FR-GEN-08) and the manual as outlined buttons, with the update check between (D-86, D-95). No libraries, signing
 /// fingerprint or install link: the iOS app has no libraries and is signed by Apple (architecture A-34).
 struct AboutView: View {
@@ -107,10 +108,21 @@ struct AboutView: View {
                 Text(L("app_name")).font(Typography.titleLarge)
                 Text(L("about_version", version, build))
                 Text(L("about_free")).font(Typography.bodySmall).lineSpacing(2).foregroundStyle(Palette.offWhite).padding(.top, 8)
+                // D-96: no warranty and no liability, as far as the law allows (the licence's sections 7 and 8).
+                Text(L("about_warranty")).font(Typography.bodySmall).lineSpacing(2).foregroundStyle(Palette.offWhite).padding(.top, 4)
                 // Section 7: the source as a link in this panel, handed to the browser (SP-32); the app does not go online.
                 if let source = URL(string: L("about_source_url")) {
                     Link(destination: source) {
                         Text(L("about_source_url").replacingOccurrences(of: "https://", with: ""))
+                            .font(Typography.bodySmall).lineSpacing(2).underline().foregroundStyle(Palette.fireOrange)
+                            .frame(minHeight: 48).contentShape(Rectangle())
+                    }
+                    .padding(.vertical, -4)
+                }
+                // D-96: the licence itself, in the browser.
+                if let licence = URL(string: L("about_licence_url")) {
+                    Link(destination: licence) {
+                        Text(L("about_licence"))
                             .font(Typography.bodySmall).lineSpacing(2).underline().foregroundStyle(Palette.fireOrange)
                             .frame(minHeight: 48).contentShape(Rectangle())
                     }

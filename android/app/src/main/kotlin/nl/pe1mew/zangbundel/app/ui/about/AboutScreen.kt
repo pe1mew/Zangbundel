@@ -83,11 +83,19 @@ fun AboutScreen(onPrivacy: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.about_free), style = MaterialTheme.typography.bodySmall, color = Palette.OffWhite)
+                // D-96: no warranty and no liability, as far as the law allows (the licence's sections 7 and 8).
+                Text(stringResource(R.string.about_warranty), style = MaterialTheme.typography.bodySmall, color = Palette.OffWhite,
+                    modifier = Modifier.padding(top = 4.dp))
                 // Section 7 (v0.56, the owner's choice): the source as a link in this tile, opened in the browser.
                 val source = stringResource(R.string.about_source_url)
                 Text(source.removePrefix("https://"), style = MaterialTheme.typography.bodySmall, color = Palette.FireOrange,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.padding(top = 4.dp).clickable { open(context, source) }.padding(vertical = 8.dp))
+                // D-96: the licence itself, in the browser.
+                val licence = stringResource(R.string.about_licence_url)
+                Text(stringResource(R.string.about_licence), style = MaterialTheme.typography.bodySmall, color = Palette.FireOrange,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier.clickable { open(context, licence) }.padding(vertical = 8.dp))
             }
             UpdateCheck(container)
             Text(stringResource(R.string.about_libraries), style = MaterialTheme.typography.titleMedium)

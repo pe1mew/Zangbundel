@@ -1,6 +1,8 @@
 # The Android texts the iOS app shows (architecture A-33), one key per line.
 # scripts/ios-strings.py takes these from android/app/src/main/res/values*/strings.xml.
 about_free
+about_licence
+about_licence_url
 about_links_note
 about_manual
 about_manual_url
@@ -14,6 +16,7 @@ about_update_newer
 about_update_note
 about_update_unreachable
 about_version
+about_warranty
 app_name
 cancel
 code_join

@@ -24,6 +24,52 @@
         }
       }
     },
+    "about_licence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lizenz lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the licence"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lees de licentie"
+          }
+        }
+      }
+    },
+    "about_licence_url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel/blob/main/LICENSE"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel/blob/main/LICENSE"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/pe1mew/Zangbundel/blob/main/LICENSE"
+          }
+        }
+      }
+    },
     "about_links_note" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -319,6 +365,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versie %1$@ (%2$lld)"
+          }
+        }
+      }
+    },
+    "about_warranty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne jede Gewährleistung: Die App wird so bereitgestellt, wie sie ist, und ihre Urheber*innen haften nicht für Schäden aus ihrer Nutzung, soweit das Gesetz es zulässt (Abschnitte 7 und 8 der Lizenz)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without any warranty: the app is provided as is, and its makers are not liable for damage from its use, as far as the law allows (sections 7 and 8 of the licence)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder enige garantie: de app wordt geleverd zoals hij is, en de makers zijn niet aansprakelijk voor schade door het gebruik ervan, voor zover de wet dat toestaat (artikel 7 en 8 van de licentie)."
           }
         }
       }
