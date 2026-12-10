@@ -22,6 +22,14 @@ struct ZangbundelApp: App {
             .tint(Palette.fireOrange)
             // Assessment SP-53 (c): screens with typed data are covered as the app leaves the foreground.
             .onChange(of: phase) { _, now in PrivacyCover.shared.phase(now) }
+            // guiDesign D-35: the home screen takes a join link, joins it once it can, and says when a valid one came,
+            // which skips the welcome screen.
+            .onOpenURL { url in JoinLinkInbox.shared.receive(url) }
+            // A universal link from the camera comes as a web-browsing activity; taken the same way.
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                if let url = activity.webpageURL { JoinLinkInbox.shared.receive(url) }
+            }
+            .onChange(of: JoinLinkInbox.shared.skipWelcome) { _, skip in if skip { welcomed = true } }
         }
     }
 

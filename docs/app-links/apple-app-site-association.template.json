@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "<TEAM>.nl.pe1mew.zangbundel.app",
+          "<TEAM>.nl.pe1mew.zangbundel.app.debug"
+        ],
+        "components": [
+          { "/": "/Zangbundel/j/*", "comment": "The join QR code (ble-protocol 6.5); the payload is in the fragment, which iOS hands to the app and never sends." },
+          { "/": "/Zangbundel/j", "comment": "The same without the trailing slash." }
+        ]
+      }
+    ]
+  }
+}

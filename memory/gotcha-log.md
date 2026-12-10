@@ -465,6 +465,12 @@
 **Root cause**: With `destination` `upload` the exported package is uploaded and never written to `-exportPath`.
 **Fix**: Next time, export once with `destination` `export` (and `manageAppVersionAndBuildNumber` false, so the build number stays) to read the entitlements with `codesign -d --entitlements -`, then upload that archive. 0.6.0's G-11 stays not done.
 
+
+### A universal link opened the app but did not reach it while it was running (2026-12-10)
+**Problem**: Scanning the join QR code with the iPhone camera opened Zangbundel (the universal link worked), but the app did not join while it was already running; a cold start from the camera did join.
+**Root cause**: The app took links only in SwiftUI's `onOpenURL`. A universal link reaches a running app as a web-browsing user activity, which `onOpenURL` did not deliver in this case; a `zangbundel:` link and a launch with `devicectl --payload-url` did arrive there, so those tests passed while the camera path failed.
+**Fix**: `onContinueUserActivity(NSUserActivityTypeBrowsingWeb)` beside `onOpenURL` (`ios/Zangbundel/ZangbundelApp.swift`), both into `JoinLinkInbox.receive`; the warm scan then joined on the XR. If a link is tested by launching with a URL, then test the real delivery path too (the camera for a universal link): the launch path is not the one users take.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.

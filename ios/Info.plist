@@ -3,11 +3,26 @@
 <!-- The keys Xcode cannot generate from build settings; it merges the generated ones into this file.
      The launch screen (guiDesign D-04, iOS note): night blue with the icon's artwork in the middle, as Android's
      system splash. The colour and the image are written by scripts/ios-assets.py.
+     CFBundleURLTypes: the app's own scheme for the join link, zangbundel://j/<payload> (ble-protocol 6.5), which the
+     join page's button opens on an iPhone (guiDesign D-35, assessment SP-55).
      UIAppFonts: Roboto and its italic, Android's font, so the text looks as on Android (guiDesign D-94); SIL OFL 1.1, its licence in
      Fonts/OFL.txt, which the app carries beside it. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>nl.pe1mew.zangbundel.join</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>zangbundel</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Roboto.ttf</string>

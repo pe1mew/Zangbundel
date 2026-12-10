@@ -8,6 +8,8 @@ final class SingerModel: ObservableObject {
     private(set) lazy var session = SingerSession(onChange: { [weak self] in self?.changed() })
     @Published private(set) var searching = false
     @Published private(set) var revision = 0
+    /// D-35: when the joining screen began to look, or looked again; kept here so a code asked meanwhile does not reset it.
+    @Published var linkSince = Date()
     private var closing: NSObjectProtocol?
 
     #if DEBUG
@@ -77,6 +79,28 @@ final class SingerModel: ObservableObject {
         session.join(id: campfire.id, code: code, name: name.isEmpty ? nil : name)
     }
 
+    /// guiDesign D-35: uses the waiting join link once it can. A link that is not a join link is dropped and false
+    /// is returned, so the screen can say so; one that comes while a campfire is joined changes nothing, as on
+    /// Android; a valid one waits until Bluetooth is on, which the first screen asks for as usual (D-89).
+    func takeLink() -> Bool {
+        let inbox = JoinLinkInbox.shared
+        guard let link = inbox.pending else { return true }
+        // During a campfire a link changes nothing and says nothing, as on Android.
+        if session.joined != nil { inbox.pending = nil; return true }
+        guard session.isJoinLink(link: link) else { inbox.pending = nil; return false }
+        // D-35: a valid link skips the welcome screen; a link that is not one does not.
+        inbox.skipWelcome = true
+        guard session.bluetooth == "on" else { return true }
+        inbox.pending = nil
+        linkSince = Date()
+        let name = SingerSettings.name()
+        #if DEBUG
+        // Never the link itself: it holds the leader's key and maybe the join code (assessment SP-55).
+        print("singer: joining from a join link, name \(name.isEmpty ? "not set" : "set")")
+        #endif
+        return session.joinLink(link: link, name: name.isEmpty ? nil : name)
+    }
+
     #if DEBUG
     /// `-singer auto` on the command line: search at once and join the first open campfire heard.
     var autoJoin = false
@@ -115,6 +139,8 @@ struct SingerHomeView: View {
     @StateObject private var model = SingerModel()
     @State private var asking: Campfire?
     @State private var code = ""
+    /// D-35: a link that is not a Zangbundel campfire says so.
+    @State private var badLink = false
 
     var body: some View {
         NavigationStack {
@@ -177,9 +203,24 @@ struct SingerHomeView: View {
             dismiss: DialogButton(label: L("cancel")) { asking = nil; code = "" },
             onOutside: { asking = nil; code = "" }
         ) { CodeDialogFields(code: $code) }
+        .appDialog(
+            isPresented: badLink, title: nil, text: L("join_link_invalid"),
+            confirm: DialogButton(label: L("words_close")) { badLink = false },
+            dismiss: nil, onOutside: { badLink = false }
+        )
         .fullScreenCover(isPresented: Binding(get: { model.session.joined != nil }, set: { if !$0 { model.session.leave() } })) {
-            LyricsView(model: model).tint(Palette.fireOrange)
+            // D-35: a campfire joined from a join link shows the joining screen until the leader has let the singer in;
+            // a refused code is asked again over it, as on Android.
+            if model.session.viaLink && (model.session.status == "connecting" || model.session.status == "wrong_code") {
+                JoiningView(model: model)
+            } else {
+                LyricsView(model: model).tint(Palette.fireOrange)
+            }
         }
+        // D-35: a join link is taken when it comes, and again on every change of the session until it is used.
+        .onChange(of: JoinLinkInbox.shared.pending) { _, _ in if !model.takeLink() { badLink = true } }
+        .onChange(of: model.revision) { _, _ in if !model.takeLink() { badLink = true } }
+        .onAppear { if !model.takeLink() { badLink = true } }
         #if DEBUG
         .onAppear {
             let arguments = CommandLine.arguments

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Associated Domains: the join QR code's https link opens the app straight from the camera (ble-protocol 6.5,
+     guiDesign D-35, assessment SP-55). iOS checks https://pe1mew.github.io/.well-known/apple-app-site-association,
+     published from docs/app-links/apple-app-site-association.template.json (docs/IOS-RUNBOOK.md Step 6). -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:pe1mew.github.io</string>
+	</array>
+</dict>
+</plist>

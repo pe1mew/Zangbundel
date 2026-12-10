@@ -84,7 +84,7 @@ Zangbundel/
 │   ├── TRANSLATING.md            ← for translators and reviewers: rules, the check script, pull requests
 │   ├── privacy-policy.md         ← published for the Play listing (EN + NL)
 │   ├── privacy/, j/              ← GitHub Pages: rendered privacy policy, join-and-install page
-│   ├── app-links/                ← assetlinks template and intent filters for App Links
+│   ├── app-links/                ← assetlinks, Apple app-site-association template, intent filters (join link)
 │   ├── fdroid/                   ← F-Droid build metadata, copied into a fork of fdroiddata at submission
 │   └── store-listing/            ← listing texts and graphics for Play, the source of fastlane/
 ├── wiki/                         ← sources of the GitHub wiki: Home, Handleiding (nl), Manual (en); the owner pushes them to the wiki repo

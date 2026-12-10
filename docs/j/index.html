@@ -17,6 +17,8 @@
 
   Payload (CBOR map): 1 ver, 2 gid (5 bytes), 3 pk (32 bytes), 4 code (text, optional),
   5 name (text, optional). Only ver and name are used here; pk and code are never shown.
+  On an iPhone the store button is the App Store's and "Open in Zangbundel" the zangbundel: link,
+  which the iPhone app takes (guiDesign D-35).
 -->
 <style>
   :root { color-scheme: light; }
@@ -142,7 +144,16 @@
   function show(id) { document.getElementById(id).classList.remove("hidden"); }
   function setAll(selector, fn) { var els = document.querySelectorAll(selector); for (var i = 0; i < els.length; i++) fn(els[i]); }
 
-  setAll("[data-play]", function (a) { a.href = PLAY; });
+  // On an iPhone or iPad the store is the App Store (the iPhone app only sings, architecture A-34). iPadOS
+  // says it is a Mac, so a touch screen decides there.
+  var STORE_IOS = "https://apps.apple.com/app/zangbundel/id6843350688";
+  var isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+                (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  setAll("[data-play]", function (a) {
+    if (!isApple) { a.href = PLAY; return; }
+    a.href = STORE_IOS;
+    a.textContent = a.textContent.replace("via Google Play", "via de App Store").replace("from Google Play", "from the App Store");
+  });
 
   function render() {
     setAll("section > div", function (d) { d.classList.add("hidden"); });

@@ -38,6 +38,14 @@ info_melody
 info_source
 info_tags
 info_year
+join_link_invalid
+joining_again
+joining_closer
+joining_found
+joining_home
+joining_not_this
+joining_searching
+joining_title
 privacy_delete_title
 privacy_internet_title
 privacy_keeps_title

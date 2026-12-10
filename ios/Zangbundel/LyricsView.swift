@@ -106,7 +106,7 @@ struct LyricsView: View {
         // guiDesign D-26: a code the leader refused brings the question back; cancelling leaves the campfire.
         .coveredInBackground("wrong-code", while: session.status == "wrong_code")
         .appDialog(
-            isPresented: session.status == "wrong_code", title: L("code_title", session.joined?.name ?? ""), text: L("code_wrong"),
+            isPresented: session.status == "wrong_code", title: L("code_title", session.joined.map(campfireName) ?? ""), text: L("code_wrong"),
             confirm: DialogButton(label: L("code_join"), enabled: !code.isEmpty) { session.enterCode(code: code); code = "" },
             // As on Android: cancelling, or a tap beside it, leaves the campfire.
             dismiss: DialogButton(label: L("cancel")) { code = ""; session.leave() },
@@ -170,7 +170,7 @@ struct LyricsView: View {
     private var strip: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            Text(session.joined?.name ?? "").lineLimit(1).truncationMode(.tail).layoutPriority(0)
+            Text(session.joined.map(campfireName) ?? "").lineLimit(1).truncationMode(.tail).layoutPriority(0)
             Text(" · ").fixedSize()
             Text(session.joined.map(fingerprintText) ?? "").underline().fixedSize()
                 .onTapGesture { explainWords = true }
@@ -214,7 +214,7 @@ struct LyricsView: View {
         Button { session.leave() } label: {
             HStack(spacing: 12) {
                 Text("⚠").font(.system(size: 18))
-                Text(L("singer_ended_banner", session.joined?.name ?? "")).font(Typography.fixed(15, .bold)).lineLimit(2)
+                Text(L("singer_ended_banner", session.joined.map(campfireName) ?? "")).font(Typography.fixed(15, .bold)).lineLimit(2)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(Palette.nightBlueDark)

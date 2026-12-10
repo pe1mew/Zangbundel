@@ -17,6 +17,7 @@ import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.core.protocol.beacon.Beacon
 import nl.pe1mew.zangbundel.core.protocol.beacon.BeaconCodec
 import nl.pe1mew.zangbundel.core.protocol.beacon.GatheringList
+import nl.pe1mew.zangbundel.core.protocol.beacon.JoinLink
 import nl.pe1mew.zangbundel.core.protocol.engine.Admission
 import nl.pe1mew.zangbundel.core.protocol.engine.SingerEngine
 import nl.pe1mew.zangbundel.core.protocol.frame.Reassembler
@@ -116,6 +117,15 @@ class SingerSession(private val onChange: () -> Unit) {
      */
     var status: String = ""
         private set
+    /** Joined from a join link (guiDesign D-35): the leader's key is pinned from the link's QR code. */
+    var viaLink: Boolean = false
+        private set
+    /** D-35: the engine has heard the campfire of the link and is checking it. */
+    var found: Boolean = false
+        private set
+    /** D-35, FR-GATH-19: a campfire with the link's identifier was heard, but its state is not signed by the link's key. */
+    var notTheCampfire: Boolean = false
+        private set
     /** The songs of the page, in order (guiDesign D-29). */
     var songs: List<SungSong> = emptyList()
         private set
@@ -210,8 +220,39 @@ class SingerSession(private val onChange: () -> Unit) {
         val target = heard[id] ?: return
         val typed = code?.let(::cleanCode)?.ifEmpty { null }
         if (joined != null || (target.beacon.codeRequired && typed == null)) return
-        val gid: GatheringId = target.beacon.gid
-        joined = campfire(id, target.beacon, target.rssi)
+        sing(target.beacon.gid, campfire(id, target.beacon, target.rssi), typed, name, pinnedKey = null)
+    }
+
+    /**
+     * Joins the campfire of a join link (ble-protocol 6.5, guiDesign D-35, FR-GATH-19, FR-GATH-20): the
+     * `https` form of the QR code or the `zangbundel:` form the join page's button opens. The leader's key is
+     * pinned from the link before anything is heard, and the link's join code is used without asking. The
+     * campfire need not be in [campfires]: one shown only by its QR code is listed with the lock but can be
+     * joined only this way (D-22). Its name is the link's, never an unsigned beacon's; empty when the link has
+     * none, and the screen then shows the two words, as Android does (D-35). Returns false
+     * when [link] is not a valid join link (malformed, or a key that does not match the identifier), true
+     * otherwise; a link that comes while a campfire is joined changes nothing.
+     */
+    fun joinLink(link: String, name: String?): Boolean {
+        val parsed = JoinLink.parse(link, crypto) ?: return false
+        if (joined != null) return true
+        val gid = parsed.gid
+        val shown = Campfire(
+            gid.bytes.toHexString2(), parsed.name ?: "", parsed.code != null,
+            gid.bytes[0].toInt() and 0xFF, gid.bytes[1].toInt() and 0xFF, heard[gid.bytes.toHexString2()]?.rssi ?: 0,
+        )
+        sing(gid, shown, parsed.code?.let(::cleanCode)?.ifEmpty { null }, name, pinnedKey = parsed.pk)
+        return true
+    }
+
+    /** Whether [link] is a valid join link (ble-protocol 6.5), checked as [joinLink] checks it; joins nothing. */
+    fun isJoinLink(link: String): Boolean = JoinLink.parse(link, crypto) != null
+
+    private fun sing(gid: GatheringId, shown: Campfire, typed: String?, name: String?, pinnedKey: ByteArray?) {
+        joined = shown
+        viaLink = pinnedKey != null
+        found = false
+        notTheCampfire = false
         status = "connecting"
         forget()
         delivered = 0
@@ -220,7 +261,10 @@ class SingerSession(private val onChange: () -> Unit) {
         val job = Job(scope.coroutineContext[Job])
         val own = CoroutineScope(scope.coroutineContext + job)
         admission = Admission(admitted = typed == null, keep = { it.forThePage })
-        val e = SingerEngine(transport, crypto, own, ::now, chooses = { it.gid == gid }, name = name?.let(::cleanName)?.ifEmpty { null }, code = typed)
+        val e = SingerEngine(
+            transport, crypto, own, ::now, chooses = { it.gid == gid }, name = name?.let(::cleanName)?.ifEmpty { null }, code = typed,
+            pinnedKey = pinnedKey,
+        )
         engine = e
         singing = job
         // Only this engine's events: one left a moment ago may still end its own campfire while it tells its leader.
@@ -253,6 +297,8 @@ class SingerSession(private val onChange: () -> Unit) {
             while (isActive) {
                 delay(FOLLOW_EVERY_MS)
                 if (engine !== e) break
+                // D-35: heard and being checked, as Android's joining screen says.
+                if (viaLink && !found && e.machine.state != SingerState.IDLE) { found = true; onChange() }
                 val next = when (e.machine.state) {
                     SingerState.RECONNECTING -> if (status == "connected") "reconnecting" else null
                     SingerState.LISTENING, SingerState.REPAIRING -> if (status == "reconnecting") "connected" else null
@@ -288,6 +334,7 @@ class SingerSession(private val onChange: () -> Unit) {
                 JoinResponse.WRONG_CODE -> status = "wrong_code"
                 else -> status = "refused"
             }
+            is SingerEngine.Event.NotTheCampfire -> notTheCampfire = true
             is SingerEngine.Event.Ended -> {
                 // As on Android (guiDesign D-37): the page stays readable until the singer leaves, and what the campfire
                 // sent goes then ([leave], FR-DATA-01 as amended in FRD v0.30); the reception view and the song bar stop.
@@ -466,6 +513,9 @@ class SingerSession(private val onChange: () -> Unit) {
         engine = null
         singing = null
         joined = null
+        viaLink = false
+        found = false
+        notTheCampfire = false
         status = ""
         forget()
         onChange()

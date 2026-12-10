@@ -3,4 +3,7 @@
 // the Apple ID in Xcode) goes in Local.xcconfig beside this file, which git ignores.
 // The version and build number follow the Android app's (the owner, 2026-12-05): written by scripts/ios-assets.py.
 #include "Version.xcconfig"
+
+// Associated Domains for the join link from the camera (docs/IOS-RUNBOOK.md Step 6, assessment SP-55).
+CODE_SIGN_ENTITLEMENTS = Zangbundel/Zangbundel.entitlements
 #include? "Local.xcconfig"

@@ -128,6 +128,12 @@ func fingerprintText(_ campfire: Campfire) -> String {
     return first[Int(campfire.first)] + "-" + second[Int(campfire.second)]
 }
 
+/// A campfire's name as the screens show it: its own, or its two words when it has none, which happens only after
+/// a join link without a name (guiDesign D-35, as Android's `link.name ?: wordsOf(gid)`).
+func campfireName(_ campfire: Campfire) -> String {
+    campfire.name.isEmpty ? fingerprintText(campfire) : campfire.name
+}
+
 /// D-22, as on Android: the signal in words, from the strength the campfire was last heard at.
 func signalText(_ rssi: Int32) -> String {
     rssi >= -65 ? L("home_signal_strong") : rssi >= -80 ? L("home_signal_fair") : L("home_signal_weak")
