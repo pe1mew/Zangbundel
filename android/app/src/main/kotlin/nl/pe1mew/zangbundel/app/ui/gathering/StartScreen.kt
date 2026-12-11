@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +24,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,6 +83,9 @@ fun StartScreen() {
     LaunchedEffect(Unit) { setlists = container.setlists.all() }
     ConfigurationScreen {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
+            // Issue 18: everything above *Starten* scrolls, so the button stays on screen on a small phone held
+            // sideways, under the ‹ row of D-98 and the name's hint; the setlists are a plain list inside it.
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             Text(stringResource(R.string.start_title), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))
             // D-25 (v0.95): no longer than the beacon carries, so singers see the whole name in their list.
@@ -103,9 +104,9 @@ fun StartScreen() {
             Choice(stringResource(R.string.start_qr_only), stringResource(R.string.start_qr_only_detail), protection == PROTECTION_QR) { protection = PROTECTION_QR }
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.start_setlist), style = MaterialTheme.typography.titleMedium)
-            LazyColumn(Modifier.weight(1f).fillMaxWidth().textPanel(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                item { Choice(stringResource(R.string.start_no_setlist), null, chosen == null) { chosen = null } }
-                items(setlists, key = { it.uid }) { s ->
+            Column(Modifier.fillMaxWidth().textPanel()) {
+                Choice(stringResource(R.string.start_no_setlist), null, chosen == null) { chosen = null }
+                for (s in setlists) key(s.uid) {
                     Choice(s.title, pluralStringResource(R.plurals.library_songs, s.songs, s.songs), chosen == s.uid) { chosen = s.uid }
                 }
             }
@@ -116,6 +117,7 @@ fun StartScreen() {
                     Text(stringResource(R.string.start_battery), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp))
                     TextButton(onClick = { openBatterySettings(context) }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.battery_settings)) }
                 }
+            }
             }
             // guiDesign D-24 (v0.77): a failed start is a dialog, so that the text never takes the setlist's room.
             failed?.let { StartFailedDialog(it) { failed = null } }
