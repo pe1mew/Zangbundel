@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package nl.pe1mew.zangbundel.app.ui
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -10,6 +13,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -120,14 +127,14 @@ fun ZangbundelApp() {
             composable(Routes.INTRO) {
                 IntroScreen(onPrivacy = { navController.navigate(Routes.PRIVACY) }, onDone = { navController.navigate(Routes.HOME) { popUpTo(Routes.INTRO) { inclusive = true } } })
             }
-            composable(Routes.PRIVACY) { PrivacyScreen() }
-            composable(Routes.SETTINGS) {
+            screen(Routes.PRIVACY) { PrivacyScreen() }
+            screen(Routes.SETTINGS) {
                 SettingsScreen(onStatistics = { navController.navigate(Routes.STATISTICS) }, onAllRemoved = { navController.navigate(Routes.INTRO) { popUpTo(0) { inclusive = true } } })
             }
-            composable(Routes.STATISTICS) { StatisticsScreen() }
-            composable(Routes.ABOUT) { AboutScreen(onPrivacy = { navController.navigate(Routes.PRIVACY) }) }
+            screen(Routes.STATISTICS) { StatisticsScreen() }
+            screen(Routes.ABOUT) { AboutScreen(onPrivacy = { navController.navigate(Routes.PRIVACY) }) }
             composable(Routes.HOME) { HomeScreen { route -> navController.navigate(route) } }
-            composable(Routes.SONGBOOK) {
+            screen(Routes.SONGBOOK) {
                 SongbookScreen(
                     onLibraries = { navController.navigate(Routes.LIBRARY) },
                     onSetlists = { navController.navigate(Routes.SETLISTS) },
@@ -135,7 +142,7 @@ fun ZangbundelApp() {
                     onDone = { navController.popBackStack() },
                 )
             }
-            composable(
+            screen(
                 Routes.SONG,
                 arguments = listOf(
                     navArgument(SongViewModel.LIBRARY) { type = NavType.StringType },
@@ -143,30 +150,30 @@ fun ZangbundelApp() {
                     navArgument(SongViewModel.LIST) { type = NavType.BoolType; defaultValue = false },
                 ),
             ) { SongScreen() }
-            composable(Routes.LIBRARY) { LibraryScreen() }
-            composable(Routes.START) { StartScreen() }
-            composable(Routes.MEMORIES) { MemoriesScreen(onOpen = { navController.navigate("memory/$it") }) }
-            composable(Routes.MEMORY, arguments = listOf(navArgument("uid") { type = NavType.LongType })) { entry ->
+            screen(Routes.LIBRARY) { LibraryScreen() }
+            screen(Routes.START) { StartScreen() }
+            screen(Routes.MEMORIES) { MemoriesScreen(onOpen = { navController.navigate("memory/$it") }) }
+            screen(Routes.MEMORY, arguments = listOf(navArgument("uid") { type = NavType.LongType })) { entry ->
                 MemoryScreen(entry.arguments!!.getLong("uid"), onSong = { l, s -> navController.navigate("song/$l/$s") }, onDeleted = { navController.popBackStack() })
             }
             composable(Routes.LEADER) { LeaderScreen() }
             composable(Routes.SUMMARY) { SummaryScreen(onDone = { navController.popBackStack(Routes.HOME, inclusive = false) }) }
             composable(Routes.SINGER) { SingerScreen() }
-            composable(Routes.SETLISTS) {
+            screen(Routes.SETLISTS) {
                 SetlistsScreen(onOpen = { navController.navigate("setlist/$it") }, onOpenShipped = { navController.navigate("libsetlist/${it.libraryId}/${it.setlistId}") })
             }
-            composable(
+            screen(
                 Routes.LIBRARY_SETLIST,
                 arguments = listOf(navArgument(LibrarySetlistViewModel.LIBRARY) { type = NavType.StringType }, navArgument(LibrarySetlistViewModel.SETLIST) { type = NavType.StringType }),
             ) {
                 // The copy replaces the read-only view, so back from the copy returns to the setlists.
                 LibrarySetlistScreen(onDuplicated = { navController.navigate("setlist/$it") { popUpTo(Routes.LIBRARY_SETLIST) { inclusive = true } } })
             }
-            composable(Routes.SETLIST, arguments = listOf(navArgument(SetlistViewModel.UID) { type = NavType.LongType })) {
+            screen(Routes.SETLIST, arguments = listOf(navArgument(SetlistViewModel.UID) { type = NavType.LongType })) {
                 SetlistScreen(onAddSongs = { navController.navigate(Routes.SONGBOOK) })
             }
             if (Diagnostics.AVAILABLE) {
-                composable(Diagnostics.ROUTE) { RadioCheckScreen() }
+                screen(Diagnostics.ROUTE) { RadioCheckScreen() }
             }
         }
         // D-50 as of v0.66, FR-LIB-18: a library file from another app opens the library screen's import over whatever
@@ -201,4 +208,21 @@ object Routes {
     const val SETLIST = "setlist/{${SetlistViewModel.UID}}"
     /** Library and setlist ids have id syntax (song-format 3.2, 13.2). */
     const val LIBRARY_SETLIST = "libsetlist/{${LibrarySetlistViewModel.LIBRARY}}/{${LibrarySetlistViewModel.SETLIST}}"
+}
+
+/**
+ * A route with the ‹ back button of D-98 (issue 18): its screen gets [LocalBack], which goes through the activity's
+ * back dispatcher, so a screen that catches the system back (an open panel, a question) catches the button too.
+ * Home, the first-use screens, the campfire and its summary are plain [composable]s and have none.
+ */
+private fun NavGraphBuilder.screen(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
+) = composable(route, arguments) { entry ->
+    val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    // Only while this screen is the resumed one: a second tap during the exit animation would otherwise go back once
+    // more, from home out of the app.
+    val back = dispatcher?.let { d -> { if (entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) d.onBackPressed() } }
+    CompositionLocalProvider(LocalBack provides back) { content(entry) }
 }

@@ -6,12 +6,15 @@
     <string name="notification_channel_gathering">Gathering</string>
     <!-- Fixed and neutral, also on the lock screen (architecture A-06, assessment SP-17). -->
     <string name="notification_gathering_running">Campfire running</string>
+    <string name="notification_gathering_ended">Campfire ended</string>
+    <string name="notification_gathering_ending">Telling the singers, for a minute at most</string>
     <!-- Reception bar (guiDesign D-81). -->
     <string name="reception_song">Song</string>
     <string name="reception_setlist">List</string>
     <string name="reception_description">Reception of the list and each song, block by block. Tap to hide.</string>
     <!-- Shared buttons. -->
     <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
     <string name="done">Done</string>
     <!-- Home screen (guiDesign D-21). -->
     <string name="home_start">Lead a campfire</string>
@@ -24,7 +27,7 @@
     <string name="songbook_sort_az">A–Z</string>
     <string name="songbook_sort_za">Z–A</string>
     <string name="songbook_clear">Clear filters</string>
-    <string name="songbook_empty">No songs yet. Add a library to fill the songbook.</string>
+    <string name="songbook_empty">No songs yet. Add a library under <b>Libraries</b> to fill the songbook.</string>
     <string name="songbook_none">No songs found.</string>
     <string name="song_verse">Verse</string>
     <string name="song_verse_n">Verse %d</string>
@@ -154,7 +157,7 @@
     <!-- Setlists (guiDesign D-53, D-54). -->
     <string name="songbook_setlists">Setlists</string>
     <string name="setlists_title">Setlists</string>
-    <string name="setlists_empty">No setlists yet. Make one, then fill it from the songbook.</string>
+    <string name="setlists_empty">No setlists yet. A setlist is the songs you plan for a campfire, in order; the ones you make stay on this phone until you delete them. Make one with <b>New setlist</b>, then fill it from the songbook.</string>
     <string name="setlists_new">New setlist</string>
     <string name="setlists_rename">Rename</string>
     <string name="setlists_duplicate">Duplicate</string>
@@ -205,9 +208,11 @@
     <string name="home_signal_fair">Within reach</string>
     <string name="home_signal_weak">Far away</string>
     <string name="home_need_songs">Load songs first: only then can you start a campfire.</string>
+    <string name="home_need_songs_hint">No songs yet: add a library in the <b>Songbook</b> first.</string>
     <string name="home_to_songbook">To the Songbook</string>
     <string name="start_title">Start a campfire</string>
     <string name="start_name">Name of the campfire</string>
+    <string name="start_name_hint">At most %d letters, so every singer sees the whole name. é and the like count as two.</string>
     <string name="start_default_name">Campfire %s</string>
     <string name="start_setlist">Setlist</string>
     <string name="start_no_setlist">No setlist</string>
@@ -306,18 +311,18 @@
     <string name="intro_title">How it works</string>
     <string name="intro_leader">One phone is the campfire leader. The leader picks the songs and sends the lyrics over Bluetooth to every phone nearby. No internet is needed for that.</string>
     <string name="intro_singer">Everyone else sings along: open the app and tap the campfire in the list, or scan the QR code of the leader with your camera. The lyrics appear by themselves.</string>
-    <string name="intro_songs">Songs come from libraries you add in the Songbook. To sing along you need none: the leader sends each song.</string>
+    <string name="intro_songs">Songs come from libraries you add in the <b>Songbook</b>. To sing along you need none: the leader sends each song.</string>
     <string name="intro_privacy">What happens to my data?</string>
     <string name="intro_start">Start</string>
     <string name="privacy_title">Your data</string>
     <string name="privacy_sends_title">What the app sends</string>
     <string name="privacy_sends">Only during a campfire, over Bluetooth: the campfire and the lyrics. A name or a request can only be read by the campfire leader. Nothing is sent to the makers or anyone else: no account details and no adverts. You are not tracked either.</string>
     <string name="privacy_internet_title">Connection to the internet</string>
-    <string name="privacy_internet">Only to download a library or setlist from the address you enter or choose, or, when you tap Check for a new version in About, to ask GitHub which version is the latest. That website sees what you ask for and the internet address of the Wi-Fi or the provider you are online through.</string>
+    <string name="privacy_internet">Only to download a library or setlist from the address you enter or choose; if you switch on <b>Check automatically on Wi-Fi</b>, once a day to ask whether your libraries have a new version; and to look up the latest version of the app when you tap <b>Check for a new version</b> in <b>About</b>. Those websites see what you ask for and the internet address of the Wi-Fi or the provider you are online through.</string>
     <string name="privacy_keeps_title">What stays on your phone</string>
-    <string name="privacy_keeps">Libraries, setlists, settings and the memories. The lyrics the leader sent are deleted after the campfire. If you lead and switch on statistics, also a summary of each campfire without any names; it only leaves your phone if you share it yourself.</string>
+    <string name="privacy_keeps">Libraries, settings, the <b>Memories</b>, and the setlists you make or import: a setlist is the songs you plan for a campfire, in order, and it stays until you delete it. The lyrics the leader sent are deleted after the campfire. If you lead and switch on statistics, also a summary of each campfire without any names; it only leaves your phone if you share it yourself.</string>
     <string name="privacy_delete_title">How to delete what stays on your phone</string>
-    <string name="privacy_delete">Remove all data in Settings deletes everything. You can also delete things one by one, or remove the app.</string>
+    <string name="privacy_delete"><b>Remove all data</b> in <b>Settings</b> deletes everything. You can also delete things one by one, or remove the app.</string>
     <string name="privacy_location_title">Location</string>
     <string name="privacy_location">It is never read. On Android 11 and older the app asks for that permission only because looking for Bluetooth devices needs it there.</string>
     <string name="settings_title">Settings</string>
@@ -373,7 +378,7 @@
     <string name="resume_title">The campfire stopped</string>
     <string name="resume_stopped_now">Stopped less than a minute ago</string>
     <string name="resume_stopped">Stopped %1$d min ago</string>
-    <string name="resume_text">The app closed while you were leading. Resume to carry on with the same singers and songs.</string>
+    <string name="resume_text">The app closed while you were leading. Tap <b>Resume</b> to carry on with the same singers and songs.</string>
     <string name="resume_resume">Resume</string>
     <string name="resume_restart">Start over</string>
     <string name="resume_failed">Could not resume. Switch Bluetooth on and try again.</string>
@@ -417,7 +422,7 @@
     <string name="singer_back_to_current">Back to the current song</string>
     <!-- The automatic update check on Wi-Fi (guiDesign D-50, FR-LIB-13). -->
     <string name="library_auto_check">Check automatically on Wi-Fi</string>
-    <string name="library_auto_check_hint">Once a day, on Wi-Fi only. Nothing is downloaded until you tap Update.</string>
+    <string name="library_auto_check_hint">Once a day, on Wi-Fi only. Nothing is downloaded until you tap <b>Update</b>.</string>
     <string name="library_update_available">New version available</string>
     <string name="library_update_available_version">New version available: %1$s</string>
     <!-- Campfire statistics (guiDesign D-60, D-62; assessment SP-16). -->
@@ -427,7 +432,7 @@
     <string name="statistics_kept">When you lead a campfire with this switched on, the phone keeps: the date; which songs you sent, when (counted from the start) and how long each lasted; the songs on the setlist you did not sing; how many singers had joined, once a minute; how well your phone\'s Bluetooth reached them; and the version of the app.</string>
     <string name="statistics_never_title">What is never kept</string>
     <string name="statistics_never">Names, the name of the campfire, anything about one singer, which phones took part, the time of day, or where you were.</string>
-    <string name="statistics_leaves">Nothing is sent anywhere. It only leaves this phone if you tap Share and choose an app yourself, for instance to send it to the people who make Zangbundel.</string>
+    <string name="statistics_leaves">Nothing is sent anywhere. It only leaves this phone if you tap <b>Share</b> and choose an app yourself, for instance to send it to the people who make Zangbundel.</string>
     <string name="statistics_switch">Keep statistics</string>
     <string name="statistics_season">This season</string>
     <string name="statistics_none">Nothing kept yet.</string>
@@ -463,7 +468,7 @@
     <!-- guiDesign D-84: the app's own package to a phone without internet (FR-DIST-05). -->
     <string name="install_offline">Share without internet</string>
     <string name="install_offline_intro">For an Android phone nearby that has no internet. The app is about %1$d MB.</string>
-    <string name="install_offline_step1">Tap Share, choose Quick Share or Bluetooth, then the other phone.</string>
+    <string name="install_offline_step1">Tap <b>Share</b>, choose Quick Share or Bluetooth, then the other phone.</string>
     <string name="install_offline_step2">On the other phone: accept the file and open it.</string>
     <string name="install_offline_step3">If that phone asks to allow installing from this source, allow it for the app that opens the file, install, and switch it off again afterwards.</string>
     <string name="install_offline_step4">Open Zangbundel and choose the campfire.</string>

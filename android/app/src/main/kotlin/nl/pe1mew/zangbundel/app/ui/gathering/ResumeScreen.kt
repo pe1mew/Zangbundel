@@ -26,6 +26,7 @@ import nl.pe1mew.zangbundel.core.protocol.Transport
 import nl.pe1mew.zangbundel.app.Log
 import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.gathering.Gathering
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.fingerprintText
 import nl.pe1mew.zangbundel.app.ui.textPanel
@@ -53,7 +54,7 @@ fun ResumeScreen(offer: Gathering.ResumeOffer, now: () -> Long, onResume: suspen
                 Spacer(Modifier.height(8.dp))
                 Text(if (minutes < 1) stringResource(R.string.resume_stopped_now) else stringResource(R.string.resume_stopped, minutes))
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.resume_text))
+                Text(boldStringResource(R.string.resume_text))
             }
             // guiDesign D-67 (v0.77): as on the start screen, a dialog; this screen does not scroll.
             failed?.let { StartFailedDialog(it) { failed = null } }

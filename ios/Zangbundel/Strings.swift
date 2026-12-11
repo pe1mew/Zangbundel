@@ -14,6 +14,19 @@ func L(_ key: String, _ arguments: CVarArg...) -> String {
     String(format: NSLocalizedString(key, bundle: AppLanguage.shared.bundle, comment: ""), locale: nil, arguments: arguments)
 }
 
+/// A text with the parts between `**` bold (guiDesign D-97): the name of a button or screen in an explanatory text,
+/// as `scripts/ios-strings.py` writes Android's `<b>`. Not Markdown: a lone `*`, as in *Sänger\*innen*, stays as it is,
+/// and nothing else is read as markup.
+func boldNames(_ text: String) -> AttributedString {
+    var out = AttributedString()
+    for (i, part) in text.components(separatedBy: "**").enumerated() {
+        var piece = AttributedString(part)
+        if i % 2 == 1 { piece.inlinePresentationIntent = .stronglyEmphasized }
+        out += piece
+    }
+    return out
+}
+
 /// The app's language (guiDesign D-76, D-95; FR-LANG-03), as on Android: automatic (the phone's, English when the
 /// app does not have it) or one of the app's languages, kept beside the name (`SingerSettings`).
 @Observable final class AppLanguage {

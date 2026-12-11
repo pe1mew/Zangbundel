@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.ZangbundelApp
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.textPanel
 
@@ -88,7 +89,7 @@ fun IntroScreen(onPrivacy: () -> Unit, onDone: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (text in listOf(R.string.intro_leader, R.string.intro_singer, R.string.intro_songs)) {
-                    Text(stringResource(text), modifier = Modifier.fillMaxWidth().textPanel().padding(16.dp))
+                    Text(boldStringResource(text), modifier = Modifier.fillMaxWidth().textPanel().padding(16.dp))
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -124,7 +125,7 @@ fun PrivacyScreen() {
                     Column(Modifier.fillMaxWidth().textPanel().padding(16.dp)) {
                         Text(stringResource(head), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(4.dp))
-                        Text(stringResource(body))
+                        Text(boldStringResource(body))
                     }
                 }
             }

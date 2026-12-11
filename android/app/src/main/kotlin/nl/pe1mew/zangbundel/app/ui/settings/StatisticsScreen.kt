@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.ZangbundelApp
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.setlists.rememberShare
 import nl.pe1mew.zangbundel.app.ui.textPanel
@@ -76,7 +77,7 @@ fun StatisticsScreen() {
                 Text(stringResource(R.string.statistics_kept))
                 Text(stringResource(R.string.statistics_never_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.statistics_never))
-                Text(stringResource(R.string.statistics_leaves))
+                Text(boldStringResource(R.string.statistics_leaves))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.statistics_switch), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Switch(checked = on, onCheckedChange = { v -> scope.launch { settings.setStatisticsOn(v) } })

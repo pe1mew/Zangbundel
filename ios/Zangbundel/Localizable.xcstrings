@@ -1088,19 +1088,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leere das Namensfeld in den Einstellungen, um deinen Namen zu löschen. Entferne die App, um alles zu löschen."
+            "value" : "Leere das Namensfeld in den **Einstellungen**, um deinen Namen zu löschen. Entferne die App, um alles zu löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empty the name field in Settings to delete your name. Remove the app to delete everything."
+            "value" : "Empty the name field in **Settings** to delete your name. Remove the app to delete everything."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maak het naamveld leeg in Instellingen om je naam te wissen. Verwijder de app om alles te wissen."
+            "value" : "Maak het naamveld leeg in **Instellingen** om je naam te wissen. Verwijder de app om alles te wissen."
           }
         }
       }
@@ -1111,19 +1111,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur wenn du unter Über auf „Nach einer neuen Version suchen“ tippst: Die App fragt GitHub dann nach der Nummer der neuesten Version und sagt, welche Version sie selbst ist. Die Anleitung und die Projektseite öffnen sich in deinem Browser, wenn du unter Über darauf tippst. In beiden Fällen sieht GitHub deine Internetadresse, wie jede Website."
+            "value" : "Nur wenn du unter **Über** auf **Nach einer neuen Version suchen** tippst: Die App fragt GitHub dann nach der Nummer der neuesten Version und sagt, welche Version sie selbst ist. Die Anleitung und die Projektseite öffnen sich in deinem Browser, wenn du unter **Über** darauf tippst. In beiden Fällen sieht GitHub deine Internetadresse, wie jede Website."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only when you tap Check for a new version on About: the app then asks GitHub for the number of the latest version, and says which version it is. The manual and the project's page open in your browser when you tap them on About. Either way GitHub sees your internet address, as any website does."
+            "value" : "Only when you tap **Check for a new version** on **About**: the app then asks GitHub for the number of the latest version, and says which version it is. The manual and the project's page open in your browser when you tap them on **About**. Either way GitHub sees your internet address, as any website does."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen als je in Over op Zoeken naar een nieuwe versie tikt: de app vraagt GitHub dan het nummer van de nieuwste versie en zegt welke versie hij zelf is. De handleiding en de projectpagina openen in je browser als je erop tikt in Over. In beide gevallen ziet GitHub je internetadres, zoals elke website."
+            "value" : "Alleen als je in **Over** op **Zoeken naar een nieuwe versie** tikt: de app vraagt GitHub dan het nummer van de nieuwste versie en zegt welke versie hij zelf is. De handleiding en de projectpagina openen in je browser als je erop tikt in **Over**. In beide gevallen ziet GitHub je internetadres, zoals elke website."
           }
         }
       }

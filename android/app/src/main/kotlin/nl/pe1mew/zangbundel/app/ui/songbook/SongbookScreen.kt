@@ -44,6 +44,7 @@ import java.util.Locale
 import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.ZangbundelApp
 import nl.pe1mew.zangbundel.app.library.SongbookFilter
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.textPanel
 import nl.pe1mew.zangbundel.app.ui.theme.Palette
@@ -90,7 +91,7 @@ fun SongbookScreen(
             Spacer(Modifier.height(8.dp))
             if (!state.loading && state.entries.isEmpty()) {
                 Column(Modifier.fillMaxWidth().textPanel().padding(16.dp)) {
-                    Text(stringResource(R.string.songbook_empty))
+                    Text(boldStringResource(R.string.songbook_empty))
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = onLibraries, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.songbook_libraries)) }
                 }

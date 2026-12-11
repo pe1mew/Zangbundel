@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,9 +53,7 @@ import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.textPanel
 import nl.pe1mew.zangbundel.app.ui.theme.Palette
 import nl.pe1mew.zangbundel.core.protocol.Transport
-import nl.pe1mew.zangbundel.core.protocol.payload.Info
 import nl.pe1mew.zangbundel.platform.storage.PreparedSetlist
-import java.text.SimpleDateFormat
 import java.util.Date
 
 /**
@@ -71,7 +70,8 @@ fun StartScreen() {
     val context = LocalContext.current
     val container = remember { (context.applicationContext as ZangbundelApp).container }
     val scope = rememberCoroutineScope()
-    val proposed = stringResource(R.string.start_default_name, SimpleDateFormat("d MMM", LocalConfiguration.current.locales[0]).format(Date()))
+    val resources = LocalResources.current
+    val proposed = CampfireName.proposed({ resources.getString(R.string.start_default_name, it) }, LocalConfiguration.current.locales[0], Date())
     var name by rememberSaveable { mutableStateOf(proposed) }
     var chosen by rememberSaveable { mutableStateOf<Long?>(null) }
     var protection by rememberSaveable { mutableIntStateOf(PROTECTION_OPEN) }
@@ -87,7 +87,15 @@ fun StartScreen() {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             Text(stringResource(R.string.start_title), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))
-            OutlinedTextField(name, { name = it.take(Info.NAME_MAX_CHARS) }, singleLine = true, label = { Text(stringResource(R.string.start_name)) }, modifier = Modifier.fillMaxWidth())
+            // D-25 (v0.95): no longer than the beacon carries, so singers see the whole name in their list.
+            OutlinedTextField(
+                // A letter that does not fit is refused; text pasted at the end is cut to fit. Cutting an insertion in
+                // the middle would drop the name's end instead, unseen.
+                name, { name = if (CampfireName.fits(it)) it else if (it.startsWith(name)) CampfireName.fit(it) else name }, singleLine = true,
+                label = { Text(stringResource(R.string.start_name)) },
+                supportingText = { Text(stringResource(R.string.start_name_hint, CampfireName.MAX_BYTES)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.start_protection), style = MaterialTheme.typography.titleMedium)
             Choice(stringResource(R.string.start_open), null, protection == PROTECTION_OPEN) { protection = PROTECTION_OPEN }

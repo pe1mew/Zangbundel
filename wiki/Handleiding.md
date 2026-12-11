@@ -110,7 +110,7 @@ Zet de **batterijbespaarstand uit** en neem een **powerbank** mee: een kampvuur 
 
 1. Tik op het startscherm op **Kampvuur leiden**. De app luistert eerst 5 seconden (*Even luisteren…*) of er al een kampvuur in de buurt is. Is dat zo, dan zegt de app *Er brandt al een kampvuur*: zing daar mee, of ga buiten bereik.
 2. Kies op **Kampvuur starten**:
-   - **Naam van het kampvuur** (voorgesteld: *Kampvuur* met de datum);
+   - **Naam van het kampvuur** (voorgesteld: *Kampvuur* met de datum), hoogstens 15 letters, zodat elke zanger de hele naam ziet in de lijst;
    - **Wie mag meedoen**:
      - **Iedereen in de buurt**: zangers tikken op het kampvuur in hun lijst;
      - **Met een deelnamecode**: vier cijfers die je hardop zegt. Dat houdt toevallige voorbijgangers buiten; wie lang genoeg blijft proberen kan vier cijfers raden;

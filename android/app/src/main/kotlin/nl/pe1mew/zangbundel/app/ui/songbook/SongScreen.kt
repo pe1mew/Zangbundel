@@ -68,6 +68,7 @@ import kotlinx.coroutines.withContext
 import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.ZangbundelApp
 import nl.pe1mew.zangbundel.app.library.SetlistBook
+import nl.pe1mew.zangbundel.app.ui.BackButton
 import nl.pe1mew.zangbundel.app.ui.KeepTopLine
 import nl.pe1mew.zangbundel.app.ui.LineKeeper
 import nl.pe1mew.zangbundel.app.ui.LyricBody
@@ -231,6 +232,8 @@ fun SongScreen(model: SongViewModel = viewModel(factory = SongViewModel.Factory)
     Column(Modifier.fillMaxSize().background(colors.background)) {
         // The system bars keep light icons (MainActivity); a black band under each keeps them readable on white.
         Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color.Black))
+        // D-98: the ‹ back button on a row of its own above the pages, in the lyric colours.
+        BackButton(tint = colors.secondary)
         // D-85 as amended in v0.62: the round buttons of D-30 in a row, dimming when not touched.
         var touched by remember { mutableLongStateOf(0L) }
         var dimmed by remember { mutableStateOf(false) }

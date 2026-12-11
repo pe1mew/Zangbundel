@@ -24,6 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -149,6 +150,14 @@ fun HomeScreen(onOpen: (String) -> Unit) {
                     ) {
                         Text(if (ready && left > 0 && !noSongs) stringResource(R.string.home_listening, left) else stringResource(R.string.home_start))
                     }
+                    // Issue 18: the reason stands under the button too, so nobody has to guess that a tap explains it.
+                    if (noSongs && ready) Text(
+                        boldStringResource(R.string.home_need_songs_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Palette.OffWhite,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp))

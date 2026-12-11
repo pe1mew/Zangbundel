@@ -18,7 +18,8 @@ The Android files are the one source of every text both apps show. Read here:
                                            which the first screen shows as well)
 
 The keys are unchanged. A value is Android's text with its XML and Android escapes resolved and its
-placeholders rewritten (`%s` to `%@`, `%d` to `%lld`). A plural becomes a plural variation. A text Android marks
+placeholders rewritten (`%s` to `%@`, `%d` to `%lld`); a `<b>` around a button's or screen's name becomes
+`**` around it (guiDesign D-97), which the app draws bold. A plural becomes a plural variation. A text Android marks
 translatable="false" is only in `values/` and goes to every language as it is. It also checks
 that every key the Swift sources ask for is in the catalog, that the Xcode project knows every language,
 and that the project's base sentence for the Bluetooth question is the English one. Exit status 1 when out of step or on an error
@@ -48,9 +49,17 @@ def fail(text):
 
 def text_of(el, where):
     """An element's text as Android shows it: white space collapsed, escapes resolved, a quoted value unquoted."""
-    if len(el):
-        fail(f"{where}: markup inside a text (<{el[0].tag}>) is not converted")
+    # guiDesign D-97: <b> around the name of a button or screen becomes ** around it, which the app draws bold
+    # (Strings.swift, boldNames()). No other markup is converted, and a <b> holds plain text only.
     raw = el.text or ""
+    if "**" in raw or any("**" in (c.tail or "") for c in el):
+        fail(f"{where}: ** outside <b> would turn the rest of the text bold on the iPhone")
+    for child in el:
+        if child.tag != "b" or len(child) or not (child.text or "").strip():
+            fail(f"{where}: markup inside a text (<{child.tag}>) is not converted; only <b> around plain text is")
+        if "**" in child.text:
+            fail(f"{where}: ** inside <b>")
+        raw += "**" + child.text + "**" + (child.tail or "")
     quoted = len(raw.strip()) >= 2 and raw.strip()[0] == '"' and raw.strip()[-1] == '"'
     raw = raw.strip()[1:-1] if quoted else re.sub(r"\s+", " ", raw).strip()
     if re.search(r'(?<!\\)"', raw):

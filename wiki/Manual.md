@@ -110,7 +110,7 @@ Switch **battery saver off** and bring a **power bank**: a campfire lasts hours,
 
 1. On the home screen tap **Lead a campfire**. The app first listens for 5 seconds for a campfire nearby. If there is one, the app says *A campfire is already running*: sing along there, or move out of range.
 2. On the start screen choose:
-   - **Name of the campfire** (proposed: *Campfire* with the date);
+   - **Name of the campfire** (proposed: *Campfire* with the date), at most 15 letters, so every singer sees the whole name in the list;
    - **Who may join**:
      - **Everyone nearby**: singers tap the campfire in their list;
      - **With a join code**: four digits you say aloud. That keeps chance visitors out; someone who keeps trying long enough can guess four digits;

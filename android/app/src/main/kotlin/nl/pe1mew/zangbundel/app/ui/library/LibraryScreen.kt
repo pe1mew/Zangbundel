@@ -61,6 +61,7 @@ import nl.pe1mew.zangbundel.app.R
 import nl.pe1mew.zangbundel.app.library.DefaultLibrary
 import nl.pe1mew.zangbundel.app.library.LibraryRepository
 import nl.pe1mew.zangbundel.app.library.plain
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.songbook.ColourSquare
 import nl.pe1mew.zangbundel.app.ui.textPanel
@@ -131,7 +132,7 @@ private fun ColumnScope.Libraries(
         Row(Modifier.fillMaxWidth().textPanel().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.library_auto_check))
-                Text(stringResource(R.string.library_auto_check_hint), style = MaterialTheme.typography.bodySmall)
+                Text(boldStringResource(R.string.library_auto_check_hint), style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = autoCheck, onCheckedChange = onAutoCheck)
         }

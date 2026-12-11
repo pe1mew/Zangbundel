@@ -158,7 +158,7 @@ struct PrivacyView: View {
     private func part(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(Typography.titleMedium).accessibilityAddTraits(.isHeader)
-            Text(text)
+            Text(boldNames(text))
         }
         .panel()
     }

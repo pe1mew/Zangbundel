@@ -5,12 +5,15 @@
     <string name="app_name">Zangbundel</string>
     <string name="notification_channel_gathering">Kampvuur</string>
     <string name="notification_gathering_running">Kampvuur actief</string>
+    <string name="notification_gathering_ended">Kampvuur beëindigd</string>
+    <string name="notification_gathering_ending">De zangers worden nog hoogstens een minuut ingelicht</string>
     <!-- Ontvangstbalk (guiDesign D-81). -->
     <string name="reception_song">Lied</string>
     <string name="reception_setlist">Lijst</string>
     <string name="reception_description">Ontvangst van de lijst en elk lied, blok voor blok. Tik om te verbergen.</string>
     <!-- Gedeelde knoppen. -->
     <string name="cancel">Annuleren</string>
+    <string name="back">Terug</string>
     <string name="done">Klaar</string>
     <!-- Startscherm (guiDesign D-21). -->
     <string name="home_start">Kampvuur leiden</string>
@@ -23,7 +26,7 @@
     <string name="songbook_sort_az">A–Z</string>
     <string name="songbook_sort_za">Z–A</string>
     <string name="songbook_clear">Wis filters</string>
-    <string name="songbook_empty">Nog geen liederen. Voeg een bibliotheek toe om de zangbundel te vullen.</string>
+    <string name="songbook_empty">Nog geen liederen. Voeg onder <b>Bibliotheken</b> een bibliotheek toe om de zangbundel te vullen.</string>
     <string name="songbook_none">Geen liederen gevonden.</string>
     <string name="song_verse">Couplet</string>
     <string name="song_verse_n">Couplet %d</string>
@@ -153,7 +156,7 @@
     <!-- Setlists (guiDesign D-53, D-54). -->
     <string name="songbook_setlists">Setlists</string>
     <string name="setlists_title">Setlists</string>
-    <string name="setlists_empty">Nog geen setlists. Maak er een en vul hem vanuit de zangbundel.</string>
+    <string name="setlists_empty">Nog geen setlists. Een setlist is de liederen die je voor een kampvuur klaarzet, op volgorde; wat je maakt blijft op deze telefoon tot je het verwijdert. Maak er een met <b>Nieuwe setlist</b> en vul hem uit de zangbundel.</string>
     <string name="setlists_new">Nieuwe setlist</string>
     <string name="setlists_rename">Naam wijzigen</string>
     <string name="setlists_duplicate">Dupliceren</string>
@@ -204,9 +207,11 @@
     <string name="home_signal_fair">Binnen bereik</string>
     <string name="home_signal_weak">Ver weg</string>
     <string name="home_need_songs">Laad eerst liederen: pas dan kun je een kampvuur starten.</string>
+    <string name="home_need_songs_hint">Nog geen liederen: voeg eerst een bibliotheek toe in de <b>Zangbundel</b>.</string>
     <string name="home_to_songbook">Naar de Zangbundel</string>
     <string name="start_title">Kampvuur starten</string>
     <string name="start_name">Naam van het kampvuur</string>
+    <string name="start_name_hint">Hoogstens %d letters, zodat elke zanger de hele naam ziet. é en dergelijke tellen voor twee.</string>
     <string name="start_default_name">Kampvuur %s</string>
     <string name="start_setlist">Setlist</string>
     <string name="start_no_setlist">Geen setlist</string>
@@ -305,18 +310,18 @@
     <string name="intro_title">Zo werkt het</string>
     <string name="intro_leader">Eén telefoon is de kampvuurleider. De leider kiest de liederen en stuurt de tekst via Bluetooth naar alle telefoons in de buurt. Internet is daarvoor niet nodig.</string>
     <string name="intro_singer">De anderen zingen mee: open de app en tik op het kampvuur in de lijst, of scan de QR-code van de leider met je camera. De tekst verschijnt vanzelf.</string>
-    <string name="intro_songs">Liederen komen uit bibliotheken die je toevoegt in de Zangbundel. Om mee te zingen heb je er geen nodig: de leider stuurt elk lied.</string>
+    <string name="intro_songs">Liederen komen uit bibliotheken die je toevoegt in de <b>Zangbundel</b>. Om mee te zingen heb je er geen nodig: de leider stuurt elk lied.</string>
     <string name="intro_privacy">Wat gebeurt er met mijn gegevens?</string>
     <string name="intro_start">Beginnen</string>
     <string name="privacy_title">Je gegevens</string>
     <string name="privacy_sends_title">Wat de app verstuurt</string>
     <string name="privacy_sends">Alleen tijdens een kampvuur, via Bluetooth: het kampvuur en de liedteksten. Een naam of een verzoek kan alleen de kampvuurleider lezen. Er wordt niets naar de makers of iemand anders verstuurd: geen accountgegevens en geen reclame. Ook word je niet gevolgd.</string>
     <string name="privacy_internet_title">Verbinding met het internet</string>
-    <string name="privacy_internet">Alleen om een bibliotheek of setlist te downloaden van de url die jij opgeeft of kiest, of om GitHub te vragen wat de nieuwste versie is als je in Over op Zoeken naar een nieuwe versie tikt. Die website ziet wat je vraagt en het internetadres van de wifi of de provider waarmee je online bent.</string>
+    <string name="privacy_internet">Alleen om een bibliotheek of setlist te downloaden van de url die jij opgeeft of kiest; als je <b>Automatisch controleren op wifi</b> aanzet, één keer per dag om te vragen of je bibliotheken een nieuwe versie hebben; en om de nieuwste versie van de app op te zoeken als je in <b>Over</b> op <b>Zoeken naar een nieuwe versie</b> tikt. Die websites zien wat je vraagt en het internetadres van de wifi of de provider waarmee je online bent.</string>
     <string name="privacy_keeps_title">Wat op je telefoon blijft</string>
-    <string name="privacy_keeps">Bibliotheken, setlists, instellingen en de herinneringen. De liedteksten van de leider worden gewist na het kampvuur. Als je leidt en statistieken aanzet, ook een overzicht van elk kampvuur zonder namen; dat gaat alleen van je telefoon af als je het zelf deelt.</string>
+    <string name="privacy_keeps">Bibliotheken, instellingen, de <b>Herinneringen</b>, en de setlists die je maakt of importeert: een setlist is de liederen die je voor een kampvuur klaarzet, op volgorde, en hij blijft tot je hem verwijdert. De liedteksten van de leider worden gewist na het kampvuur. Als je leidt en statistieken aanzet, ook een overzicht van elk kampvuur zonder namen; dat gaat alleen van je telefoon af als je het zelf deelt.</string>
     <string name="privacy_delete_title">Hoe je wist wat op je telefoon blijft</string>
-    <string name="privacy_delete">Met Alle gegevens verwijderen in Instellingen wis je alles. Je kunt ook per onderdeel wissen, of de app verwijderen.</string>
+    <string name="privacy_delete">Met <b>Alle gegevens verwijderen</b> in <b>Instellingen</b> wis je alles. Je kunt ook per onderdeel wissen, of de app verwijderen.</string>
     <string name="privacy_location_title">Locatie</string>
     <string name="privacy_location">Die wordt nooit uitgelezen. Op Android 11 en ouder vraagt de app die toestemming alleen omdat zoeken naar Bluetooth-apparaten daar die toestemming nodig heeft.</string>
     <string name="settings_title">Instellingen</string>
@@ -370,7 +375,7 @@
     <string name="resume_title">Het kampvuur is gestopt</string>
     <string name="resume_stopped_now">Gestopt, minder dan een minuut geleden</string>
     <string name="resume_stopped">Gestopt, %1$d min geleden</string>
-    <string name="resume_text">De app sloot terwijl je leidde. Hervat om verder te gaan met dezelfde zangers en liederen.</string>
+    <string name="resume_text">De app sloot terwijl je leidde. Tik op <b>Hervatten</b> om verder te gaan met dezelfde zangers en liederen.</string>
     <string name="resume_resume">Hervatten</string>
     <string name="resume_restart">Opnieuw beginnen</string>
     <string name="resume_failed">Hervatten lukte niet. Zet Bluetooth aan en probeer het opnieuw.</string>
@@ -413,7 +418,7 @@
     <string name="singer_back_to_current">Terug naar het huidige lied</string>
     <!-- Automatisch controleren op wifi (guiDesign D-50, FR-LIB-13). -->
     <string name="library_auto_check">Automatisch controleren op wifi</string>
-    <string name="library_auto_check_hint">Eén keer per dag, alleen op wifi. Er wordt niets gedownload tot je op Bijwerken tikt.</string>
+    <string name="library_auto_check_hint">Eén keer per dag, alleen op wifi. Er wordt niets gedownload tot je op <b>Bijwerken</b> tikt.</string>
     <string name="library_update_available">Nieuwe versie beschikbaar</string>
     <string name="library_update_available_version">Nieuwe versie beschikbaar: %1$s</string>
     <!-- Statistieken van kampvuren (guiDesign D-60, D-62; assessment SP-16). -->
@@ -423,7 +428,7 @@
     <string name="statistics_kept">Als je een kampvuur leidt terwijl dit aan staat, bewaart de telefoon: de datum; welke liederen je stuurde, wanneer (geteld vanaf het begin) en hoe lang elk duurde; de liederen op de setlist die je niet zong; hoeveel zangers er waren aangemeld, één keer per minuut; hoe goed de Bluetooth van je telefoon hen bereikte; en de versie van de app.</string>
     <string name="statistics_never_title">Wat nooit bewaard wordt</string>
     <string name="statistics_never">Namen, de naam van het kampvuur, iets over één zanger, welke telefoons meededen, de tijd van de dag, of waar je was.</string>
-    <string name="statistics_leaves">Er wordt niets verstuurd. Het gaat alleen van deze telefoon af als jij op Delen tikt en zelf een app kiest, bijvoorbeeld om het naar de makers van Zangbundel te sturen.</string>
+    <string name="statistics_leaves">Er wordt niets verstuurd. Het gaat alleen van deze telefoon af als jij op <b>Delen</b> tikt en zelf een app kiest, bijvoorbeeld om het naar de makers van Zangbundel te sturen.</string>
     <string name="statistics_switch">Statistieken bewaren</string>
     <string name="statistics_season">Dit seizoen</string>
     <string name="statistics_none">Nog niets bewaard.</string>
@@ -459,7 +464,7 @@
     <!-- guiDesign D-84: het eigen installatiebestand naar een telefoon zonder internet (FR-DIST-05). -->
     <string name="install_offline">Delen zonder internet</string>
     <string name="install_offline_intro">Voor een Android-telefoon in de buurt zonder internet. De app is ongeveer %1$d MB.</string>
-    <string name="install_offline_step1">Tik op Delen, kies Quick Share of Bluetooth en dan de andere telefoon.</string>
+    <string name="install_offline_step1">Tik op <b>Delen</b>, kies Quick Share of Bluetooth en dan de andere telefoon.</string>
     <string name="install_offline_step2">Op de andere telefoon: accepteer het bestand en open het.</string>
     <string name="install_offline_step3">Vraagt die telefoon om installeren uit deze bron toe te staan: sta het toe voor de app die het bestand opent, installeer, en zet het daarna weer uit.</string>
     <string name="install_offline_step4">Open Zangbundel en kies het kampvuur.</string>

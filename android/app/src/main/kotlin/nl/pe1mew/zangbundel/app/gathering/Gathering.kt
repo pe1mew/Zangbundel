@@ -735,6 +735,9 @@ class Gathering(
                 }
             }
         }
+        // Issue 18: for that minute the notification says the campfire has ended, not that it runs. Sent before the
+        // tail starts, so that its stop always comes after it and cannot be undone by it.
+        GatheringService.ending(context)
         endTail.start(linger = { l.end() }) {
             s?.cancel()
             GatheringService.stop(context)

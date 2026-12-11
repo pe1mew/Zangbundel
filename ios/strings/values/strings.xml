@@ -16,9 +16,9 @@
     <string name="ios_status_needs_code">join code needed</string>
     <string name="ios_status_refused">the leader did not let you in</string>
     <string name="ios_name_clear">Empty the field to remove your name from this phone.</string>
-    <string name="ios_privacy_internet">Only when you tap Check for a new version on About: the app then asks GitHub for the number of the latest version, and says which version it is. The manual and the project\'s page open in your browser when you tap them on About. Either way GitHub sees your internet address, as any website does.</string>
+    <string name="ios_privacy_internet">Only when you tap <b>Check for a new version</b> on <b>About</b>: the app then asks GitHub for the number of the latest version, and says which version it is. The manual and the project\'s page open in your browser when you tap them on <b>About</b>. Either way GitHub sees your internet address, as any website does.</string>
     <string name="ios_privacy_keeps">Only the name you chose for the leader, whether you read the lyrics light or dark and how large, and the app\'s language if you chose one. The lyrics the leader sent are deleted as soon as you leave the campfire.</string>
-    <string name="ios_privacy_delete">Empty the name field in Settings to delete your name. Remove the app to delete everything.</string>
+    <string name="ios_privacy_delete">Empty the name field in <b>Settings</b> to delete your name. Remove the app to delete everything.</string>
     <string name="ios_privacy_location">It is never read, and the app does not ask for it.</string>
     <string name="ios_privacy_sends">Only during a campfire, over Bluetooth, and only to the leader: that you join and leave, the join code if the campfire asks for one, your name if you chose one, and which parts of a song your phone missed. Only the leader can read your name and the code. Nothing else is sent to the makers or anyone else, apart from the question to GitHub under Connection to the internet: no account details and no adverts. You are not tracked either.</string>
     <string name="ios_update_open_appstore">Open in the App Store</string>

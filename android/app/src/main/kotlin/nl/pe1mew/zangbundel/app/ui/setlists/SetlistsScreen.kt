@@ -59,6 +59,7 @@ import nl.pe1mew.zangbundel.app.library.LibraryRepository
 import nl.pe1mew.zangbundel.app.library.SetlistBook
 import nl.pe1mew.zangbundel.app.library.SetlistTransfer
 import nl.pe1mew.zangbundel.app.library.readPicked
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.ConfigurationScreen
 import nl.pe1mew.zangbundel.app.ui.library.ReportText
 import nl.pe1mew.zangbundel.app.ui.songbook.ColourSquare
@@ -147,7 +148,7 @@ fun SetlistsScreen(onOpen: (Long) -> Unit, onOpenShipped: (LibrarySetlist) -> Un
             Spacer(Modifier.height(16.dp))
             val list = state.setlists
             if (list != null && list.isEmpty() && state.shipped.isEmpty()) {
-                Text(stringResource(R.string.setlists_empty), modifier = Modifier.fillMaxWidth().textPanel().padding(16.dp))
+                Text(boldStringResource(R.string.setlists_empty), modifier = Modifier.fillMaxWidth().textPanel().padding(16.dp))
                 Spacer(Modifier.weight(1f))
             } else {
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.songbook.ColourSquare
 import nl.pe1mew.zangbundel.platform.storage.SongbookEntry
 import androidx.compose.foundation.shape.CircleShape
@@ -195,7 +196,7 @@ private fun BrowseList(songbook: List<SongbookEntry>, onBrowse: (SongbookEntry) 
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
         // A singer's phone often has no library: say so, with the way to fill the songbook.
-        if (songbook.isEmpty()) Text(stringResource(R.string.songbook_empty), color = LyricColors.Night.secondary, modifier = Modifier.padding(16.dp))
+        if (songbook.isEmpty()) Text(boldStringResource(R.string.songbook_empty), color = LyricColors.Night.secondary, modifier = Modifier.padding(16.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(shown, key = { it.libraryId + "/" + it.songId }) { e ->
                 Row(Modifier.fillMaxWidth().clickable { onBrowse(e) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

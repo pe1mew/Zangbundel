@@ -7,12 +7,15 @@
     <string name="notification_channel_gathering">Lagerfeuer</string>
     <!-- Fixed and neutral, also on the lock screen (architecture A-06, assessment SP-17). -->
     <string name="notification_gathering_running">Lagerfeuer läuft</string>
+    <string name="notification_gathering_ended">Lagerfeuer beendet</string>
+    <string name="notification_gathering_ending">Die Sänger*innen werden noch höchstens eine Minute benachrichtigt</string>
     <!-- Reception bar (guiDesign D-81). -->
     <string name="reception_song">Lied</string>
     <string name="reception_setlist">Liste</string>
     <string name="reception_description">Empfang der Liste und jedes Lieds, Block für Block. Tippen zum Ausblenden.</string>
     <!-- Shared buttons. -->
     <string name="cancel">Abbrechen</string>
+    <string name="back">Zurück</string>
     <string name="done">Fertig</string>
     <!-- Home screen (guiDesign D-21). -->
     <string name="home_start">Lagerfeuer leiten</string>
@@ -25,7 +28,7 @@
     <string name="songbook_sort_az">A–Z</string>
     <string name="songbook_sort_za">Z–A</string>
     <string name="songbook_clear">Filter löschen</string>
-    <string name="songbook_empty">Noch keine Lieder. Füge eine Bibliothek hinzu, um das Liederbuch zu füllen.</string>
+    <string name="songbook_empty">Noch keine Lieder. Füge unter <b>Bibliotheken</b> eine Bibliothek hinzu, um das Liederbuch zu füllen.</string>
     <string name="songbook_none">Keine Lieder gefunden.</string>
     <string name="song_verse">Strophe</string>
     <string name="song_verse_n">Strophe %d</string>
@@ -155,7 +158,7 @@
     <!-- Setlists (guiDesign D-53, D-54). -->
     <string name="songbook_setlists">Setlists</string>
     <string name="setlists_title">Setlists</string>
-    <string name="setlists_empty">Noch keine Setlists. Lege eine an und fülle sie dann aus dem Liederbuch.</string>
+    <string name="setlists_empty">Noch keine Setlists. Eine Setlist sind die Lieder, die du für ein Lagerfeuer planst, in ihrer Reihenfolge; was du erstellst, bleibt auf diesem Telefon, bis du es löschst. Erstelle eine mit <b>Neue Setlist</b> und fülle sie aus dem Liederbuch.</string>
     <string name="setlists_new">Neue Setlist</string>
     <string name="setlists_rename">Umbenennen</string>
     <string name="setlists_duplicate">Duplizieren</string>
@@ -206,10 +209,12 @@
     <string name="home_signal_fair">In Reichweite</string>
     <string name="home_signal_weak">Weit weg</string>
     <string name="home_need_songs">Lade zuerst Lieder: erst dann kannst du ein Lagerfeuer starten.</string>
+    <string name="home_need_songs_hint">Noch keine Lieder: Füge zuerst im <b>Liederbuch</b> eine Bibliothek hinzu.</string>
     <string name="home_to_songbook">Zum Liederbuch</string>
     <string name="start_title">Lagerfeuer starten</string>
     <string name="start_name">Name des Lagerfeuers</string>
-    <string name="start_default_name">Lagerfeuer %s</string>
+    <string name="start_name_hint">Höchstens %d Buchstaben, damit alle Sänger*innen den ganzen Namen sehen. é und Ähnliches zählen doppelt.</string>
+    <string name="start_default_name">Feuer %s</string>
     <string name="start_setlist">Setlist</string>
     <string name="start_no_setlist">Keine Setlist</string>
     <string name="start_protection">Wer darf mitmachen</string>
@@ -307,18 +312,18 @@
     <string name="intro_title">So funktioniert es</string>
     <string name="intro_leader">Ein Telefon leitet das Lagerfeuer. Die*Der Leiter*in wählt die Lieder aus und schickt die Liedtexte über Bluetooth an jedes Telefon in der Nähe. Dafür braucht es kein Internet.</string>
     <string name="intro_singer">Alle anderen singen mit: Öffne die App und tippe auf das Lagerfeuer in der Liste, oder scanne den QR-Code der*des Leiter*in mit deiner Kamera. Die Liedtexte erscheinen von selbst.</string>
-    <string name="intro_songs">Lieder kommen aus Bibliotheken, die du im Liederbuch hinzufügst. Zum Mitsingen brauchst du keine: Die*Der Leiter*in schickt jedes Lied.</string>
+    <string name="intro_songs">Lieder kommen aus Bibliotheken, die du im <b>Liederbuch</b> hinzufügst. Zum Mitsingen brauchst du keine: Die*Der Leiter*in schickt jedes Lied.</string>
     <string name="intro_privacy">Was passiert mit meinen Daten?</string>
     <string name="intro_start">Los geht\'s</string>
     <string name="privacy_title">Deine Daten</string>
     <string name="privacy_sends_title">Was die App sendet</string>
     <string name="privacy_sends">Nur während eines Lagerfeuers, über Bluetooth: das Lagerfeuer und die Liedtexte. Einen Namen oder einen Wunsch kann nur die*der Leiter*in des Lagerfeuers lesen. Nichts geht an die Macher*innen oder an sonst jemanden: keine Kontodaten und keine Werbung. Du wirst auch nicht verfolgt.</string>
     <string name="privacy_internet_title">Verbindung zum Internet</string>
-    <string name="privacy_internet">Nur um eine Bibliothek oder Setlist von der Adresse herunterzuladen, die du eingibst oder auswählst, oder um GitHub nach der neuesten Version zu fragen, wenn du unter Über auf Nach einer neuen Version suchen tippst. Diese Website sieht, was du abrufst, und die Internetadresse des WLANs oder des Anbieters, über den du online bist.</string>
+    <string name="privacy_internet">Nur um eine Bibliothek oder Setlist von der Adresse herunterzuladen, die du eingibst oder auswählst; wenn du <b>Im WLAN automatisch prüfen</b> einschaltest, einmal am Tag, um zu fragen, ob es neue Versionen deiner Bibliotheken gibt; und um die neueste Version der App nachzuschlagen, wenn du unter <b>Über</b> auf <b>Nach einer neuen Version suchen</b> tippst. Diese Websites sehen, was du abrufst, und die Internetadresse des WLANs oder des Anbieters, über den du online bist.</string>
     <string name="privacy_keeps_title">Was auf deinem Telefon bleibt</string>
-    <string name="privacy_keeps">Bibliotheken, Setlists, Einstellungen und die Erinnerungen. Die Liedtexte, die die*der Leiter*in geschickt hat, werden nach dem Lagerfeuer gelöscht. Wenn du leitest und Statistiken einschaltest, auch eine Zusammenfassung jedes Lagerfeuers ohne Namen; sie verlässt dein Telefon nur, wenn du sie selbst teilst.</string>
+    <string name="privacy_keeps">Bibliotheken, Einstellungen, die <b>Erinnerungen</b> und die Setlists, die du erstellst oder importierst: Eine Setlist sind die Lieder, die du für ein Lagerfeuer planst, in ihrer Reihenfolge, und sie bleibt, bis du sie löschst. Die Liedtexte, die die*der Leiter*in geschickt hat, werden nach dem Lagerfeuer gelöscht. Wenn du leitest und Statistiken einschaltest, auch eine Zusammenfassung jedes Lagerfeuers ohne Namen; sie verlässt dein Telefon nur, wenn du sie selbst teilst.</string>
     <string name="privacy_delete_title">So löschst du, was auf deinem Telefon bleibt</string>
-    <string name="privacy_delete">Alle Daten entfernen in den Einstellungen löscht alles. Du kannst auch einzelne Dinge löschen oder die App entfernen.</string>
+    <string name="privacy_delete"><b>Alle Daten entfernen</b> in den <b>Einstellungen</b> löscht alles. Du kannst auch einzelne Dinge löschen oder die App entfernen.</string>
     <string name="privacy_location_title">Standort</string>
     <string name="privacy_location">Er wird nie gelesen. Auf Android 11 und älter fragt die App nur nach dieser Berechtigung, weil die Suche nach Bluetooth-Geräten sie dort braucht.</string>
     <string name="settings_title">Einstellungen</string>
@@ -372,7 +377,7 @@
     <string name="resume_title">Das Lagerfeuer wurde unterbrochen</string>
     <string name="resume_stopped_now">Vor weniger als einer Minute unterbrochen</string>
     <string name="resume_stopped">Vor %1$d Min. unterbrochen</string>
-    <string name="resume_text">Die App wurde geschlossen, während du geleitet hast. Setze fort, um mit denselben Sänger*innen und Liedern weiterzumachen.</string>
+    <string name="resume_text">Die App wurde geschlossen, während du geleitet hast. Tippe auf <b>Fortsetzen</b>, um mit denselben Sänger*innen und Liedern weiterzumachen.</string>
     <string name="resume_resume">Fortsetzen</string>
     <string name="resume_restart">Neu beginnen</string>
     <string name="resume_failed">Fortsetzen nicht möglich. Schalte Bluetooth ein und versuche es noch einmal.</string>
@@ -416,7 +421,7 @@
     <string name="singer_back_to_current">Zurück zum aktuellen Lied</string>
     <!-- The automatic update check on Wi-Fi (guiDesign D-50, FR-LIB-13). -->
     <string name="library_auto_check">Im WLAN automatisch prüfen</string>
-    <string name="library_auto_check_hint">Einmal am Tag, nur im WLAN. Heruntergeladen wird erst, wenn du auf Aktualisieren tippst.</string>
+    <string name="library_auto_check_hint">Einmal am Tag, nur im WLAN. Heruntergeladen wird erst, wenn du auf <b>Aktualisieren</b> tippst.</string>
     <string name="library_update_available">Neue Version verfügbar</string>
     <string name="library_update_available_version">Neue Version verfügbar: %1$s</string>
     <!-- Campfire statistics (guiDesign D-60, D-62; assessment SP-16). -->
@@ -426,7 +431,7 @@
     <string name="statistics_kept">Wenn du ein Lagerfeuer leitest, während dies eingeschaltet ist, speichert das Telefon: das Datum; welche Lieder du geschickt hast, wann (ab dem Start gezählt) und wie lange jedes dauerte; die Lieder der Setlist, die du nicht gesungen hast; wie viele Sänger*innen beigetreten waren, einmal pro Minute; wie gut das Bluetooth deines Telefons sie erreicht hat; und die Version der App.</string>
     <string name="statistics_never_title">Was nie gespeichert wird</string>
     <string name="statistics_never">Namen, der Name des Lagerfeuers, irgendetwas über einzelne Sänger*innen, welche Telefone dabei waren, die Uhrzeit oder wo du warst.</string>
-    <string name="statistics_leaves">Nichts wird irgendwohin gesendet. Es verlässt dieses Telefon nur, wenn du auf Teilen tippst und selbst eine App wählst, zum Beispiel um es an die Macher*innen von Zangbundel zu schicken.</string>
+    <string name="statistics_leaves">Nichts wird irgendwohin gesendet. Es verlässt dieses Telefon nur, wenn du auf <b>Teilen</b> tippst und selbst eine App wählst, zum Beispiel um es an die Macher*innen von Zangbundel zu schicken.</string>
     <string name="statistics_switch">Statistiken speichern</string>
     <string name="statistics_season">Diese Saison</string>
     <string name="statistics_none">Noch nichts gespeichert.</string>
@@ -462,7 +467,7 @@
     <!-- guiDesign D-84: the app's own package to a phone without internet (FR-DIST-05). -->
     <string name="install_offline">Ohne Internet teilen</string>
     <string name="install_offline_intro">Für ein Android-Telefon in der Nähe, das kein Internet hat. Die App ist etwa %1$d MB groß.</string>
-    <string name="install_offline_step1">Tippe auf Teilen, wähle Quick Share oder Bluetooth und dann das andere Telefon.</string>
+    <string name="install_offline_step1">Tippe auf <b>Teilen</b>, wähle Quick Share oder Bluetooth und dann das andere Telefon.</string>
     <string name="install_offline_step2">Auf dem anderen Telefon: Nimm die Datei an und öffne sie.</string>
     <string name="install_offline_step3">Fragt das Telefon, ob Installationen aus dieser Quelle erlaubt sind: Erlaube es für die App, die die Datei öffnet, installiere, und schalte es danach wieder aus.</string>
     <string name="install_offline_step4">Öffne Zangbundel und wähle das Lagerfeuer.</string>

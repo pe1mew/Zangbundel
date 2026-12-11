@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import nl.pe1mew.zangbundel.app.R
+import nl.pe1mew.zangbundel.app.ui.boldStringResource
 import nl.pe1mew.zangbundel.app.ui.theme.Palette
 import nl.pe1mew.zangbundel.core.protocol.beacon.JoinLink
 
@@ -93,7 +94,7 @@ private fun OfflineSteps(onBack: () -> Unit, onClose: () -> Unit) {
             listOf(R.string.install_offline_step1, R.string.install_offline_step2, R.string.install_offline_step3, R.string.install_offline_step4).forEachIndexed { i, step ->
                 Row(Modifier.fillMaxWidth()) {
                     Text("${i + 1}.", color = Palette.FireOrange, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))
-                    Text(stringResource(step), color = Palette.White, fontSize = 16.sp)
+                    Text(boldStringResource(step), color = Palette.White, fontSize = 16.sp)
                 }
             }
             val chooser = stringResource(R.string.install_offline_share)
