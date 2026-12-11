@@ -186,12 +186,13 @@
 
 **Kotlin/Native adds ',' and '(' ')' (2026-11-29)**: a test in `src/commonTest` of a multiplatform module also compiles for iOS and macOS, where a comma or parentheses in a backtick name is "Name contains illegal characters". 30 names in `core/protocol` changed when twelve test classes moved there (a comma became " -"). In `src/commonTest`, use a dash or "and".
 
-### Tapping a remembered coordinate after the screen changed (2026-10-25) [x4]
+### Tapping a remembered coordinate after the screen changed (2026-10-25) [x6] [PROMOTED]
 **Problem**: After a button was added to the two-phone test, a tap meant for *Stoppen* on the S23 hit the new *Extended set onderzoeken* and started a probe that advertised for a minute.
 **Root cause**: The tap reused coordinates read before the layout changed.
 **Fix**: Find every control by its text in a fresh `uiautomator dump` immediately before tapping (the `tap <label>` helper of the later runs); check the log afterwards for what actually started.
 **Again 2026-10-26, twice**: a tap meant for the orange ended bar missed after the layout changed (bounds from `uiautomator` fixed it); and on the Huawei a coordinate copied from the S23 landed in the status bar, because the two phones' bars differ in height. 
 **Again 2026-11-28, twice**: after Back had left the app, a tap at the old *Kampvuur leiden* spot opened Google search on the S9's home screen; and a tab position read from the Play build opened *Radiocheck* in the debug build, whose home screen has one more row. Also: a Compose `uiautomator dump` lists a closed drawer's contents, so check open or shut with a screenshot.The text-lookup helper has its own trap for transient UI: `uiautomator dump` takes 2–4 s on the Huawei, longer than a toolbar that hides after 3 s, so tap such UI by coordinates read from a screenshot of that phone, taken right after opening it.
+**Again 2026-12-11, in a browser**: App Store Connect's export compliance dialog grew after an answer and a *Save* clicked at its old place missed (entry of 2026-12-11).
 
 ### A local value named like a receiver property shadows it in Compose lambdas (2026-10-26)
 **Problem**: Inside `pointerInput { detectTapGestures { … size.height … } }` the compiler reported "Function invocation 'height(...)' expected": `size` resolved to the screen's own `val size = LYRIC_SIZES_SP[…]` (an `Int`), not to `PointerInputScope.size`.
@@ -464,12 +465,33 @@
 **Problem**: G-11 (the entitlements of the exported app) could not be run on 0.6.0: `xcodebuild -exportArchive` with `destination` `upload` sent the build and left no `.ipa` behind.
 **Root cause**: With `destination` `upload` the exported package is uploaded and never written to `-exportPath`.
 **Fix**: Next time, export once with `destination` `export` (and `manageAppVersionAndBuildNumber` false, so the build number stays) to read the entitlements with `codesign -d --entitlements -`, then upload that archive. 0.6.0's G-11 stays not done.
+**Applied 2026-12-11 for 0.7.0**: export with `destination` `export` first, G-11 read on the `.ipa`, then the same archive uploaded with `destination` `upload`.
 
 
 ### A universal link opened the app but did not reach it while it was running (2026-12-10)
 **Problem**: Scanning the join QR code with the iPhone camera opened Zangbundel (the universal link worked), but the app did not join while it was already running; a cold start from the camera did join.
 **Root cause**: The app took links only in SwiftUI's `onOpenURL`. A universal link reaches a running app as a web-browsing user activity, which `onOpenURL` did not deliver in this case; a `zangbundel:` link and a launch with `devicectl --payload-url` did arrive there, so those tests passed while the camera path failed.
 **Fix**: `onContinueUserActivity(NSUserActivityTypeBrowsingWeb)` beside `onOpenURL` (`ios/Zangbundel/ZangbundelApp.swift`), both into `JoinLinkInbox.receive`; the warm scan then joined on the XR. If a link is tested by launching with a URL, then test the real delivery path too (the camera for a universal link): the launch path is not the one users take.
+
+### The release archive failed: its profile lacked the entitlement the debug build had (2026-12-11)
+**Problem**: The first Release archive of 0.7.0 failed with "Provisioning profile … doesn't include the Associated Domains capability", although the debug build with the same entitlement had run on the XR the day before.
+**Root cause**: A new entitlement (here `applinks:` for the QR link, SP-55) was added to the profiles the debug builds used; the Release archive asks for its own profile, which Xcode had not regenerated.
+**Fix**: `xcodebuild archive -allowProvisioningUpdates` lets Xcode add the capability and fetch a new profile; the archive then succeeded (run 2026-12-11). If a change adds an entitlement, then make a trial Release archive before the tag, not only a debug build.
+
+### A release note claimed "every screen" where three screens differ (2026-12-11)
+**Problem**: The 0.7.0 release notes in three languages said every screen has a ‹ back button; home, first use and the campfire have none (D-98). The changelog summary left out first use as well. Found by the pre-commit review.
+**Root cause**: The notes were written from the feature's name, not from the decision's list of exceptions.
+**Fix**: "Most screens now have…" in nl, en and de, the fastlane copies regenerated. If a user-facing text says *every*, *all* or *never* about the app, then read the decision's exceptions before writing it.
+
+### TestFlight: submitting from the build page left the external group unattached (2026-12-11)
+**Problem**: Build 2026121101 was sent to Beta App Review from its own page (*Group* +, *Scouting*, *Submit for Review*); the build page then offered *Remove from Review* but listed only *Intern*, and *Scouting*'s *Builds* tab did not list the build.
+**Root cause**: Not known. Observed only: after adding the build from the group's own page (*Builds* +), *Scouting* listed 0.7.0 as *Waiting for Review*.
+**Fix**: After a TestFlight submission, open the external group's *Builds* tab and check the build is listed; if not, add it there. Whether Apple would have attached it on approval was not tested.
+
+### An App Store Connect dialog moved after an answer, and Save was clicked where it had been (2026-12-11)
+**Problem**: The export compliance answers for 0.7.0 were not saved the first time; *Missing Compliance* stayed after a reload.
+**Root cause**: Choosing *No* for France grew the dialog with an information box, which moved *Save* down; the click used the position from the screenshot taken before the answer. Same mechanism as "Tapping a remembered coordinate after the screen changed".
+**Fix**: Answered again, screenshot after the last answer, *Save* clicked at its new place; *Missing Compliance* gone after a reload. In a browser, click by `ref` from `find` rather than by a coordinate after anything on the page changed.
 
 ## Promoted
 
@@ -500,8 +522,9 @@
 | 2026-10-26 | Shell heredocs with mixed quotes fail before anything runs | **7** - 2026-10-25 three inline edit scripts in one session (protocol docs, test screen, decisions); 2026-10-26 report strings (parse error) and a `python -c` whose backticks were substituted silently; 2026-10-26 after promotion: a heredoc edit of `SingerScreen.kt` and a `sed` that dropped a backslash | `memory/MEMORY.md` Recently Promoted; 2026-10-26 also Claude Code's auto-loaded user memory, since the index is not read every session |
 | 2026-11-06 | A command given to the owner relies on a variable or folder from elsewhere | **3** - 2026-11-03 apksigner sign without `ANDROID_HOME`; 2026-11-06 apksigner verify without `ANDROID_HOME`; 2026-11-06 `gh release create` with a relative APK path from the repository folder | `memory/MEMORY.md` Recently Promoted; FDROID-RUNBOOK Step 6 commands made self-contained |
 | 2026-10-26 | JVM test names cannot carry ':', ';' or '.' | **4** - 2026-10-25 ';' and ':'; 2026-10-26 ':' (`LibraryRepositoryTest`); 2026-10-26 '.' | Claude Code's auto-loaded user memory |
-| 2026-12-04 | A negative claim written without the check that would show the opposite | **4** - 2026-11-30 a fuzz record's "no fuzz target reaches `engine/`", wrong; 2026-12-02 a proposal's "cannot be fetched from an ended leader", wrong, found by the review; 2026-12-04 after promotion, a code comment's "a Row with a weighted name does not centre", unshown (the phone ran the release app), taken back the same hour; 2026-12-07 after promotion, SP-54's "no header but the fixed user agent", false (URLSession adds `Accept-Language` itself), found by two reviews and settled by a local echo server | `memory/MEMORY.md` Recently Promoted |
+| 2026-12-04 | A negative claim written without the check that would show the opposite | **5** - 2026-11-30 a fuzz record's "no fuzz target reaches `engine/`", wrong; 2026-12-02 a proposal's "cannot be fetched from an ended leader", wrong, found by the review; 2026-12-04 after promotion, a code comment's "a Row with a weighted name does not centre", unshown (the phone ran the release app), taken back the same hour; 2026-12-07 after promotion, SP-54's "no header but the fixed user agent", false (URLSession adds `Accept-Language` itself), found by two reviews and settled by a local echo server; 2026-12-11 after promotion, caught by the author before staging: a release record's "G-12, G-15 and G-20 are unchanged since 0.6.0", never run, replaced by "not yet run for 0.7.0" | `memory/MEMORY.md` Recently Promoted |
 | 2026-12-04 | A result reported beyond the build or the path it was seen on | **4** - 2026-11-30 "verbonden" read as accepted and `delay=0` as no pause; 2026-12-03 a release record crediting the released rule with a result of the earlier build, found by the review; 2026-12-04 after promotion, the same day, not caught by the rule: four statements of the lost-leave investigation said more than their counts (see the entry), found by the reviews; 2026-12-04 again, the iOS look: the design notes said "seen on the XR" for things only shown or not tried (the back button's question, the left-edge swipe, the empty reception rows), found by the reviews of stages 1 to 4 | `memory/MEMORY.md` Recently Promoted |
+| 2026-12-11 | Tapping a remembered coordinate after the screen changed | **6** - 2026-10-25 a new button under *Stoppen* on the S23; 2026-10-26 twice, the ended bar after a layout change and an S23 coordinate on the Huawei; 2026-11-28 twice, the home screen after Back and the debug build's extra row; 2026-12-11 in a browser, App Store Connect's compliance dialog grew after an answer | `memory/MEMORY.md` Recently Promoted |
 
 ## Mechanized
 
