@@ -48,3 +48,20 @@ Test plan section 6.1 for Android version 0.7.0 (versionCode 2026121101), on the
 | **G-18** | **Pass.** The privacy manifest is byte-identical to the repository's. The bundle carries `Roboto.ttf` and `Roboto-Italic.ttf` with `OFL.txt`, their SHA-256 those of architecture section 8 (`d7598e12…`, `9725a847…`). |
 
 G-12, G-15, G-17, G-19 and G-20 are run on the archive of the tag and the build in App Store Connect.
+
+**Archived and exported 2026-12-11, from a clean checkout of `8fba9de`** (the commit the tag `v0.7.0` is on, tag object `8b1ea0f`). A detached worktree of the tag with no change (`git status --porcelain` empty, `git describe --tags` gives `v0.7.0`), with only the git-ignored `ios/Local.xcconfig` and `android/local.properties` copied in. `xcodebuild archive -allowProvisioningUpdates`, Release, generic iOS: *ARCHIVE SUCCEEDED*.
+
+| Check | Result on the archive of the tag |
+|---|---|
+| **G-11** | **Pass.** One usage description (Bluetooth); no `UIBackgroundModes` or queried schemes; one URL type, `zangbundel`. The App Store export (`xcodebuild -exportArchive`, method `app-store-connect`, destination `export`: *EXPORT SUCCEEDED*) signs the app with the application and team identifiers, `com.apple.developer.associated-domains` with `applinks:pe1mew.github.io` only, `beta-reports-active` true and `get-task-allow` false. |
+| **G-13** (binary) | **Pass.** As on the trial archive: the URL session's symbols and no socket, Network-framework or name-lookup symbol; network code only in `UpdateCheck.swift`. |
+| **G-14** | **Pass.** No test symbol or string. |
+| **G-16** | **Pass.** `nl.pe1mew.zangbundel.app`, 0.7.0, 2026121101. |
+| **G-17** | **Pass so far.** Clean checkout of the tag; App Store Connect's build number to be read after the upload. |
+| **G-18** | **Pass.** Privacy manifest byte-identical to the repository's; the Roboto files' SHA-256 those of architecture section 8. |
+
+**Uploaded 2026-12-11 17:23** (the owner: "Upload it"), with `xcodebuild -exportArchive`, destination `upload`, of the same archive: *Upload succeeded*, the package processing at Apple. G-19 and the second half of G-17 follow once the build is processed. G-12, G-15 and G-20 are not yet run for 0.7.0.
+
+**App Store Connect (2026-12-11, at the owner's word "Set it up"):** version 0.7.0 created. *What's New* in Dutch and English and the description with the QR-code bullet set from `docs/store-listing/app-store.md`; the live descriptions before the change equalled the file's previous text, and after saving and a reload each field's SHA-1 equals that of the file's text. Build 2026121101 processed (TestFlight: *Expires in 90 days*) and attached. **G-17: pass** (App Store Connect shows build 2026121101). **G-19: pass.** The build showed *Missing Compliance*; answered as for 0.6.0: standard encryption algorithms, not distributed in France; *Missing Compliance* gone after a reload. **Submitted for review** (2026-12-11, the owner: "Submit for review"): *1 Item Submitted*; automatic release, all users at once, the rating kept, as for 0.6.0.
+
+**TestFlight (2026-12-11, the owner: "also submit testflight"):** build 2026121101's *What to Test* set to the Dutch *What's New* text, the external group *Scouting* chosen with *Automatically notify testers*, and *Submit for Review* pressed. The build page then offers *Remove from Review*, so it is in Beta App Review. *Scouting* is not yet listed among the build's groups; whether the group is attached once Apple approves is to be checked then.
