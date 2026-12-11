@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.7.0 (2026121101)
+
+De naam van een kampvuur is nu hoogstens 15 letters, zodat zangers de hele naam zien. De meeste schermen hebben nu een terugknop ‹, en in de uitleg staan namen van knoppen vet. Zonder liederen staat onder Kampvuur leiden waarom je nog niet kunt starten. Na het beëindigen zegt de melding dat het kampvuur voorbij is. Over zegt dat de app zonder garantie komt.
+
 ### 0.6.0 (2026120701)
 
 Het slotje naast een kampvuur dat om een code vraagt, is nu getekend in de eigen kleur van de app, zodat het er op elke telefoon hetzelfde uitziet.

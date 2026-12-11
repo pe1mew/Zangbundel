@@ -114,7 +114,7 @@ Zet de **batterijbespaarstand uit** en neem een **powerbank** mee: een kampvuur 
    - **Wie mag meedoen**:
      - **Iedereen in de buurt**: zangers tikken op het kampvuur in hun lijst;
      - **Met een deelnamecode**: vier cijfers die je hardop zegt. Dat houdt toevallige voorbijgangers buiten; wie lang genoeg blijft proberen kan vier cijfers raden;
-     - **Alleen via de QR-code**: zangers scannen de QR-code van je scherm; zo komt niemand anders binnen. Aan te raden voor jonge groepen. Een iPhone kan nog niet op deze manier meedoen: zingen er iPhones mee, kies dan een van de andere twee;
+     - **Alleen via de QR-code**: zangers scannen de QR-code van je scherm; zo komt niemand anders binnen. Aan te raden voor jonge groepen. Vanaf versie 0.7.0 doet een iPhone ook op deze manier mee;
    - **Setlist**, of **Geen setlist**.
 3. Tik op **Starten**. De eerste keer legt de app uit dat er een melding komt zolang het kampvuur loopt, en vraagt Android of dat mag. Weigeren mag: het kampvuur werkt dan precies hetzelfde.
 
@@ -157,7 +157,7 @@ Stopt de app terwijl je leidt, open hem dan binnen 10 minuten opnieuw: je krijgt
 ### Meedoen
 
 - **Uit de lijst**: open de app. Onder *Kampvuren in de buurt* staat elk kampvuur met zijn twee woorden en hoe dichtbij het is (*Dichtbij*, *Binnen bereik*, *Ver weg*). Tik erop. Staat er een slotje, typ dan de **deelnamecode** die de leider zegt.
-- **Met de QR-code**: scan de QR-code op het scherm van de leider met je **camera-app**. Zangbundel opent en zoekt het kampvuur (*Kampvuur zoeken…*, *Gevonden, controleren…*). Heb je de app nog niet, dan opent een webpagina die naar Google Play leidt. Op een iPhone werkt dit nog niet.
+- **Met de QR-code**: scan de QR-code op het scherm van de leider met je **camera-app**. Zangbundel opent en zoekt het kampvuur (*Kampvuur zoeken…*, *Gevonden, controleren…*). Heb je de app nog niet, dan opent een webpagina die naar Google Play leidt, of op een iPhone naar de App Store. Op een iPhone werkt dit vanaf versie 0.7.0.
 
 Zie je twee kampvuren met bijna dezelfde naam? Vraag de leider naar **de twee woorden**. Staat jouw telefoon in een andere taal dan die van de leider, dan zie je dezelfde woorden vertaald.
 
@@ -222,7 +222,7 @@ Installeer Zangbundel via de [App Store](https://apps.apple.com/app/zangbundel/i
 1. Open de app. Die zegt waarvoor hij Bluetooth gebruikt; tik op **Kampvuren zoeken**. De eerste keer vraagt iOS of Zangbundel Bluetooth mag gebruiken: sta het toe.
 2. Onder **Kampvuren in de buurt** staat elk kampvuur met zijn twee woorden en hoe dichtbij het is. Tik erop. Staat er een slotje, typ dan de **deelnamecode** die de leider zegt en tik op **Meedoen**.
 
-De **QR-code** van de leider werkt nog niet op een iPhone, en een kampvuur met **Alleen via de QR-code** staat niet in de lijst. Zingen er iPhones mee, dan kiest de leider **Iedereen in de buurt** of **Met een deelnamecode**.
+Vanaf versie 0.7.0 doet de iPhone ook mee via de **QR-code** van de leider: scan hem met de **camera-app**, en Zangbundel opent en doet mee. Een kampvuur met **Alleen via de QR-code** staat niet in de lijst; de code scannen is dan de weg naar binnen.
 
 **Houd de app open** terwijl je meezingt. Ga je naar een andere app of vergrendel je de iPhone, dan komen er geen liedteksten binnen; open de app weer en hij haalt het vanzelf in. Zolang je in een kampvuur zit, blijft het scherm aan.
 

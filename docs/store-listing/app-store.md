@@ -27,6 +27,7 @@ Eén telefoon is de leider: die start een kampvuur en kiest de liederen; de app 
 Zo werkt het op je iPhone
 • Tik op Kampvuren zoeken; de kampvuren in de buurt verschijnen met hun naam en twee woorden waarmee je het goede kampvuur herkent.
 • Tik op het kampvuur om mee te doen, met de deelnamecode als de leider daarom vraagt. Geen account, geen registratie.
+• Of scan de QR-code op het scherm van de leider met je camera: Zangbundel opent en doet meteen mee.
 • De leider kiest een lied; de tekst verschijnt op je scherm. Alle liederen van de avond staan onder elkaar, het huidige met een oranje streep.
 • Groot en duidelijk: zwart op wit of wit op zwart, in vijf tekstgroottes. Tik om regel voor regel te scrollen, veeg opzij naar het volgende couplet, of laat de pagina de leider volgen.
 • Als de leider het kampvuur beëindigt, blijft de tekst leesbaar tot je het verlaat; daarna is alles van je telefoon gewist.
@@ -47,9 +48,9 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 kampvuur,zingen,liedteksten,liedbundel,scouting,liederen,kampliedjes,bluetooth,meezingen,kamp
 
-### Wat is er nieuw (≤ 4000), 0.6.0
+### Wat is er nieuw (≤ 4000), 0.7.0
 
-De app ziet eruit en werkt zoals de Android-app: dezelfde schermen, knoppen, dialogen en letter. Kies de taal van de app in Instellingen. In Over kun je zoeken naar een nieuwe versie; alleen dan gaat de app online, en dan alleen naar GitHub.
+Meedoen met de QR-code: scan de QR-code van de leider met je camera, en Zangbundel opent en doet mee, ook bij een kampvuur dat alleen via de QR-code open is. In Je gegevens staan de namen van knoppen vet. Over zegt dat de app zonder garantie komt.
 
 ## English (en-US)
 
@@ -74,6 +75,7 @@ One phone is the leader: it starts a campfire and picks the songs; the app sends
 How it works on your iPhone
 • Tap Find campfires; the campfires nearby appear with their name and two words that tell you it is the right one.
 • Tap the campfire to join, with the join code if the leader asks for one. No account, no registration.
+• Or scan the QR code on the leader's screen with your camera: Zangbundel opens and joins at once.
 • The leader picks a song; the lyrics appear on your screen. All the evening's songs follow one another, the current one marked in orange.
 • Large and clear: black on white or white on black, in five text sizes. Tap to scroll line by line, swipe sideways to the next verse, or let the page follow the leader.
 • When the leader ends the gathering, the lyrics stay readable until you leave; then everything is deleted from your phone.
@@ -94,9 +96,9 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 campfire,singalong,lyrics,songbook,scouting,camp,bluetooth,sing,songs,campfire songs
 
-### What's New in This Version (≤ 4000), 0.6.0
+### What's New in This Version (≤ 4000), 0.7.0
 
-The app looks and works like the Android app: the same screens, buttons, dialogs and typeface. Choose the app's language in Settings. On About you can check for a new version; only then does the app go online, and only to GitHub.
+Join with the QR code: scan the leader's QR code with your camera, and Zangbundel opens and joins, also a campfire that is open only through its QR code. In Your data, the names of buttons are bold. About says the app comes without warranty.
 
 ## For every language
 

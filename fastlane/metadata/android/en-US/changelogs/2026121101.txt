@@ -1,0 +1,1 @@
+A campfire's name is now at most 15 letters, so singers see the whole name. Most screens now have a back button ‹, and names of buttons are bold in the explanations. Without songs, the line under Lead a campfire says why you cannot start yet. After the end, the notification says the campfire is over. About says the app comes without warranty.

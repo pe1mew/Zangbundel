@@ -44,6 +44,10 @@ Zangbundel ist Open Source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.7.0 (2026121101)
+
+Der Name eines Lagerfeuers hat jetzt höchstens 15 Buchstaben, damit die Sänger*innen den ganzen Namen sehen. Die meisten Bildschirme haben jetzt eine Zurück-Taste ‹, und in den Erklärungen sind die Namen von Tasten fett. Ohne Lieder steht unter Lagerfeuer leiten, warum du noch nicht starten kannst. Nach dem Ende sagt die Benachrichtigung, dass das Lagerfeuer vorbei ist. Über sagt, dass die App ohne Gewährleistung kommt.
+
 ### 0.6.0 (2026120701)
 
 Das Schloss neben einem Lagerfeuer, das nach einem Code fragt, ist jetzt in der eigenen Farbe der App gezeichnet, sodass es auf jedem Telefon gleich aussieht.

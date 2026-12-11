@@ -44,6 +44,10 @@ Zangbundel is open source: https://github.com/pe1mew/Zangbundel
 
 ## Release notes (≤ 500)
 
+### 0.7.0 (2026121101)
+
+A campfire's name is now at most 15 letters, so singers see the whole name. Most screens now have a back button ‹, and names of buttons are bold in the explanations. Without songs, the line under Lead a campfire says why you cannot start yet. After the end, the notification says the campfire is over. About says the app comes without warranty.
+
 ### 0.6.0 (2026120701)
 
 The lock beside a campfire that asks for a code is now drawn in the app's own colour, so it looks the same on every phone.

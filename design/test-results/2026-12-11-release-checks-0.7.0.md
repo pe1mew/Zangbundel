@@ -1,0 +1,50 @@
+# Release checks 0.7.0 – 2026-12-11
+
+Test plan section 6.1 for Android version 0.7.0 (versionCode 2026121101), on the Mac, on the working tree of `main` at `b227ed4` with this release's changes, before they are committed. Compared with 0.6.0 (tag `v0.6.0`, `c4b8ab6`). The iPhone's version follows Android's (`docs/IOS-RUNBOOK.md` Decisions); its checks G-11 to G-20 are below.
+
+**What changed in the Android app since 0.6.0:** issue pe1mew/Zangbundel#18 (guiDesign v0.95): the campfire name limited to the 15 bytes of the beacon (`CampfireName.kt`), bold names in explanatory texts (`BoldText.kt`, `<b>` in the string files), a ‹ back button (`BackButton.kt`, `ZangbundelApp.kt`, `ConfigurationScreen.kt`, `SongScreen.kt`), the reason under a greyed start, the start screen scrolling above *Starten*, the notification after the end (`GatheringService.kt`, `Gathering.kt`); the warranty line and licence link on *Over* (D-96); the version lines. In the shared core only `core/framework`'s `SingerSession.kt` (Apple source set), the iPhone's join-link entry point (`git diff --stat v0.6.0 -- android/core android/platform`: that one file).
+
+| Check | How | Result |
+|---|---|---|
+| **G-01** Permissions | `git diff v0.6.0` on the manifests; `aapt2 dump badging` of the release APK | **Pass.** No manifest changed; the APK reports 0.7.0 and 2026121101, with 14 permission lines, as 0.6.0. |
+| **G-02** Backup | `git diff v0.6.0` on the manifests and `res/xml` | **Pass.** Nothing changed. |
+| **G-03** Network during a campfire | `git diff v0.6.0 -- android/app/src`, searched for `HttpsFetcher`, `URL(`, `openConnection` and `Socket` on added lines | **Pass by code.** Nothing found; the changes are screens, texts and the service's notification. |
+| **G-04** Network during import | Packet capture | **Not run**, as for every release since 0.4.0: no capture app on the phones. |
+| **G-05** Logs | The diff, searched for `Log.`, `println` | **Pass.** No log call added. |
+| **G-06** Dependencies | `git diff v0.6.0` on `android/gradle` and the build files | **Pass.** Unchanged but for the two version lines. |
+| **G-07** Reproducibility | A fresh clone of the tag against CI's unsigned APK | **To do on the Windows PC** after the tag. The Mac's unsigned release APK of the working tree is below for comparison. |
+| **G-08** Signature | `apksigner verify --print-certs` on the GitHub APK and a Play install | **To do** after the tag (Windows PC; a Play install on the Mac). |
+| **G-09** Fuzzing | Every target whose code changed | **Pass: no target is due.** No parser changed: `core/protocol` is unchanged, and the iPhone's join-link entry calls the existing `JoinLink.parse`. |
+| **G-10** Assessment | `design/security-privacy-assessment.md` v0.62 | **Pass.** Since 0.6.0: SP-55 (the iPhone's join link), SP-32 (the licence link), SP-17 (the second notification text, neutral). Nothing changes what the Android app sends, keeps or asks for. |
+
+**Build.**
+- `./gradlew check assembleRelease assembleDebug`, with the Apple tests of `core:protocol` and `platform:apple` on macOS and in the iOS simulator, passes (2026-12-11, exit 0).
+- The unsigned release APK of the working tree: 5 916 898 bytes, SHA-256 `1a7da8ea7aa193f726e66beedafecee695296d55aa3b99fb501514e63534a332`.
+- `check-design.sh` (FRD v0.32), `check-translation.py all`, `test-check-translation.py`, `ios-strings.py --check`, `ios-assets.py --check` and `store-metadata.sh --check` pass (2026-12-11).
+
+**For the Windows PC, after the owner's commit and tag `v0.7.0`:**
+- the bundle with the upload key, and the Play upload with the release notes of `docs/store-listing/` (Dutch, English, German);
+- G-07 on a fresh clone of the tag against CI;
+- the APK signed with the app signing key for the GitHub release (G-08);
+- the F-Droid entry;
+- `README.md`, which names 0.6.0.
+
+**For the Mac, after the tag:**
+- the iPhone archive from a clean checkout of `v0.7.0`, the binary checks below on it, and the App Store export (G-11, `get-task-allow` false there);
+- the upload, by the owner from Xcode's Organizer, and a new version 0.7.0 on App Store Connect with the *What's New* text and the description's new bullet of `docs/store-listing/app-store.md`;
+- G-19 (export compliance) once the build is processed;
+- the wiki's *Manual* and *Handleiding* published, which now say the iPhone joins by the QR code from 0.7.0.
+
+## The iPhone build
+
+**A trial archive of the working tree (2026-12-11), before the commit.** `xcodebuild archive`, Release, generic iOS. The first attempt failed: the release App ID's profile lacked the Associated Domains capability, which the join link of D-35 needs (SP-55). With `-allowProvisioningUpdates` Xcode added it, as it had for the debug App ID on 2026-12-10: *ARCHIVE SUCCEEDED*. Not for upload: the archive that is uploaded is made from a clean checkout of the tag, and these checks are repeated on it.
+
+| Check | Result on the trial archive |
+|---|---|
+| **G-11** (archive) | **Pass so far.** One usage description, `NSBluetoothAlwaysUsageDescription`; no `UIBackgroundModes` or queried schemes; one URL type, `zangbundel`. The archive's signature carries the application and team identifiers and `com.apple.developer.associated-domains` with `applinks:pe1mew.github.io` only; `get-task-allow` is true in the archive's development signature, and is checked on the App Store export after the tag. |
+| **G-13** (binary) | **Pass** (architecture A-38). `nm -u` shows the URL session's symbols (`NSURLSession`, `NSURLSessionConfiguration`, the async-bytes API) and no socket, Network framework (`nw_`), `CFSocket`/`CFStream` or name-lookup symbol. The source search finds network code only in `UpdateCheck.swift`; `SingerSettings.swift` matches only for `Data(contentsOf:)` on its own small files in Application Support, as in 0.6.0. A universal link is resolved by iOS, not by the app. |
+| **G-14** (binary) | **Pass.** No `RadioProbe` or `ConformanceView` symbol; no `singer:`, `Testvuur`, *Conformance corpus*, *Radio probe* or `storeshots` string; no corpus or song file in the bundle. |
+| **G-16** | **Pass.** `nl.pe1mew.zangbundel.app`, 0.7.0, 2026121101. |
+| **G-18** | **Pass.** The privacy manifest is byte-identical to the repository's. The bundle carries `Roboto.ttf` and `Roboto-Italic.ttf` with `OFL.txt`, their SHA-256 those of architecture section 8 (`d7598e12…`, `9725a847…`). |
+
+G-12, G-15, G-17, G-19 and G-20 are run on the archive of the tag and the build in App Store Connect.

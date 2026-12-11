@@ -114,7 +114,7 @@ Switch **battery saver off** and bring a **power bank**: a campfire lasts hours,
    - **Who may join**:
      - **Everyone nearby**: singers tap the campfire in their list;
      - **With a join code**: four digits you say aloud. That keeps chance visitors out; someone who keeps trying long enough can guess four digits;
-     - **Only with the QR code**: singers scan the QR code on your screen, so nobody else gets in. Recommended for young groups. An iPhone cannot join this way yet: with iPhones among the singers, choose one of the other two;
+     - **Only with the QR code**: singers scan the QR code on your screen, so nobody else gets in. Recommended for young groups. From version 0.7.0 an iPhone joins this way too;
    - a **setlist**, or **No setlist**.
 3. Tap **Start**. The first time, the app explains that a notification shows while the campfire runs, and Android asks whether that is allowed. Refusing is fine: the campfire works exactly the same.
 
@@ -157,7 +157,7 @@ If the app stops while you lead, open it again within 10 minutes: you get **Resu
 ### Joining
 
 - **From the list**: open the app. Under *Campfires nearby* each campfire shows its two words and how close it is. Tap it. If it shows a lock, type the **join code** the leader says.
-- **With the QR code**: scan the QR code on the leader's screen with your **camera app**. Zangbundel opens and looks for the campfire. If you do not have the app yet, a web page opens that leads to Google Play. This does not work on an iPhone yet.
+- **With the QR code**: scan the QR code on the leader's screen with your **camera app**. Zangbundel opens and looks for the campfire. If you do not have the app yet, a web page opens that leads to Google Play, or on an iPhone to the App Store. On an iPhone this works from version 0.7.0.
 
 Two campfires with nearly the same name? Ask the leader for **the two words**. If your phone is set to another language than the leader's, you see the same words translated.
 
@@ -222,7 +222,7 @@ Install Zangbundel from the [App Store](https://apps.apple.com/app/zangbundel/id
 1. Open the app. It says what it uses Bluetooth for; tap **Find campfires**. The first time, iOS asks whether Zangbundel may use Bluetooth: allow it.
 2. Under **Campfires nearby** each campfire shows its two words and how close it is. Tap it. If it shows a lock, type the **join code** the leader says and tap **Join**.
 
-The leader's **QR code** does not work on an iPhone yet, and a campfire set to **Only with the QR code** does not show in the list. With iPhones among the singers, the leader chooses **Everyone nearby** or **With a join code**.
+From version 0.7.0 the iPhone joins by the leader's **QR code** too: scan it with the **camera app** and Zangbundel opens and joins. A campfire set to **Only with the QR code** does not show in the list; scanning the code is the way in.
 
 **Keep the app open** while you sing. If you switch to another app or lock the iPhone, no lyrics come in; open the app again and it catches up by itself. While you are in a campfire the screen stays on.
 
