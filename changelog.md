@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- 0.7.0 after the tag (2026-12-11, on the Windows PC): G-07 passes (a fresh clone of tag `v0.7.0` on `8fba9de` builds the same APK as CI and the Mac, `1a7da8ea…`); the bundle is signed with the upload key and uploaded to Play by the owner, where 0.7.0 is offered; the GitHub release carries `zangbundel-0.7.0.apk` signed with the app signing key (G-08 on the GitHub APK, `c93f3910…`), and G-08 passes on the Play installs of the S9 and the Huawei (the Mac). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.7.0; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-11-fdroid-0.7.0.md`). The README's status says 0.7.0 for Android, and that the iPhone's 0.7.0 is in Apple's review.
+
 ## [0.7.0] - 2026-12-11
 
 Version 0.7.0 (versionCode 2026121101) for both apps, with release notes in Dutch, English and German. Android: the campfire name is at most what the beacon carries, buttons' and screens' names are bold in explanatory texts, every screen but home, first use and the campfire has a ‹ back button, the reason for a greyed start stands under it, the notification says when a campfire has ended, and *Over* says the app comes without warranty (issue pe1mew/Zangbundel#18, guiDesign v0.95; D-96). The iPhone: it joins from the leader's QR code through the camera (universal link, D-35), bold names in its privacy texts, and the warranty line. No change to the Bluetooth protocol or the song format. The wiki's *Manual* and *Handleiding* say the iPhone can use the QR code from 0.7.0 (published to the wiki on 2026-12-11).
