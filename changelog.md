@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+- **Production access requested on Google Play** (2026-12-13, the owner: "we can request production"): the dashboard showed the closed test's three conditions met (release published, 12 testers opted in, 12 testers for 14 days); the three-step form was filled in with answers the owner approved and sent at 09:23. Google reviews it and e-mails the account owner, usually within 7 days. Approval publishes nothing; production starts with a staged rollout (RUNBOOK Step 9). The answers are in `docs/RUNBOOK.md` Step 7.
 - 0.7.0 after the tag (2026-12-11, on the Windows PC): G-07 passes (a fresh clone of tag `v0.7.0` on `8fba9de` builds the same APK as CI and the Mac, `1a7da8ea…`); the bundle is signed with the upload key and uploaded to Play by the owner, where 0.7.0 is offered; the GitHub release carries `zangbundel-0.7.0.apk` signed with the app signing key (G-08 on the GitHub APK, `c93f3910…`), and G-08 passes on the Play installs of the S9 and the Huawei (the Mac). F-Droid: `docs/fdroid/nl.pe1mew.zangbundel.app.yml` builds 0.7.0; in the build container it builds, its APK is identical to CI's, it accepts the GitHub APK's signature, and the scanner finds 0 problems (`design/test-results/2026-12-11-fdroid-0.7.0.md`). The README's status says 0.7.0 for Android, and that the iPhone's 0.7.0 is in Apple's review.
 
 ## [0.7.0] - 2026-12-11

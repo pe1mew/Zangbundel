@@ -195,6 +195,20 @@ The account is personal and was created after 13 November 2023, so Play requires
 
 Both test tracks still require the dashboard tasks of Step 3 to be complete.
 
+**Production access requested 2026-12-13, 09:23** (the owner, "we can request production", answers approved by the owner and sent from the Windows session). Play Console's dashboard showed the three closed-test tasks done (closed-test release published, at least 12 testers opted in, at least 12 testers for at least 14 days). The route: *Dashboard* → *Productie* → *Een aanvraag indienen voor productie*, a form in three steps, each text at most 300 characters; *Toepassen* sends it. Play answered *We hebben je aanvraag voor productietoegang gekregen*: reviewed, the account owner gets an e-mail, usually within 7 days. Approval publishes nothing: production starts with Step 9 point 6. The answers, in Dutch:
+
+| Step | Question | Answer |
+|---|---|---|
+| 1 | Recruitment | Via een Google-groep 'Zangbundel testers'. Ik heb scoutingleiding, ouders en andere vrijwilligers uit mijn eigen netwerk uitgenodigd, met een uitlegpagina op de GitHub-wiki. Alleen volwassenen; geen betaalde testprovider. |
+| 1 | How easy | *Niet moeilijk of makkelijk* |
+| 1 | Engagement | Testers hielden kampvuren met twee of meer telefoons: één leider en zangers, meedoen via de lijst, met een deelnamecode en met de QR-code, liederen sturen en bibliotheken toevoegen. Dat lijkt op echt gebruik, behalve dat een echt kampvuur buiten is, met een grotere groep. |
+| 1 | Feedback | Feedback kwam via GitHub-issues, e-mail en gesprekken. Voorbeelden: de QR-code te groot op een tablet, een telefoon die geen kampvuur kon starten, en kleine punten in schermen en teksten. De meeste zijn opgelost in versies 0.5.7 tot en met 0.7.0. |
+| 2 | Audience | Scoutinggroepen en andere groepen die samen rond een kampvuur zingen, van 13 jaar en ouder. De leiding start een kampvuur op een Android-telefoon; de zangers lezen mee op hun eigen telefoon. De app is niet ontworpen voor kinderen onder de 13. |
+| 2 | Value | Eén telefoon stuurt de liedtekst via Bluetooth naar alle telefoons rond het kampvuur, zonder internet, wifi of koppelen. Iedereen ziet hetzelfde lied tegelijk, zonder papieren zangbundels. Gratis en open source, zonder reclame, account of tracking. |
+| 2 | Installs in the first year | *Weet ik niet* |
+| 3 | Changes after the closed test | Een duidelijke melding als de telefoon niet kan uitzenden; de leider komt vanzelf terug na Bluetooth uit en aan; betere afhandeling van een verkeerde deelnamecode; de naam van een kampvuur beperkt tot wat zangers zien; een terugknop op de meeste schermen; en uitleg waarom starten nog niet kan. |
+| 3 | How readiness was decided | Bij elke versie slagen de releasecontroles (rechten, back-ups, netwerk, logs, afhankelijkheden, reproduceerbare build, ondertekening, fuzzing, privacybeoordeling), op een netwerkmeting na. De test liep 14 dagen met 12+ testers. Veldtests volgen tijdens een gefaseerde uitrol. |
+
 ### The Google group for the closed test (prepared 2026-10-28)
 
 Testers come in through a Google group instead of a mailing list: they add themselves, and Play Console needs no change per tester. The owner creates it at groups.google.com with the Google account of the developer account (Play Console only accepts the group's full address, so note it):
