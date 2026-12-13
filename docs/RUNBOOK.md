@@ -209,6 +209,13 @@ Both test tracks still require the dashboard tasks of Step 3 to be complete.
 | 3 | Changes after the closed test | Een duidelijke melding als de telefoon niet kan uitzenden; de leider komt vanzelf terug na Bluetooth uit en aan; betere afhandeling van een verkeerde deelnamecode; de naam van een kampvuur beperkt tot wat zangers zien; een terugknop op de meeste schermen; en uitleg waarom starten nog niet kan. |
 | 3 | How readiness was decided | Bij elke versie slagen de releasecontroles (rechten, back-ups, netwerk, logs, afhankelijkheden, reproduceerbare build, ondertekening, fuzzing, privacybeoordeling), op een netwerkmeting na. De test liep 14 dagen met 12+ testers. Veldtests volgen tijdens een gefaseerde uitrol. |
 
+**Production access approved; first production release sent for review 2026-12-13, about 17:00** (the owner: "the app is approved, we can now release it", then "Yes, 100 %" and "Yes, send"). The owner chose a **full rollout, not the staged 20 % → 50 % → 100 %** of the table above; field tests have not been done. What was done, in Play Console:
+
+1. *Productie* → *Landen/regio's*: none were selected (*Alle landen/regio's (0)*); all were selected and saved. The publishing overview lists this as two changes, 177 countries/regions and *Rest van de wereld*, each marked *Heeft invloed op andere tracks*.
+2. *Nieuwe release maken* → *Toevoegen vanuit bibliotheek*: bundle 2026121101 (0.7.0), the one on the closed test; release name 0.7.0; notes copied with *Kopiëren uit een eerdere release* from the closed-test 0.7.0 (nl-NL, de-DE, en-GB).
+3. *Volgende*: the version-code error of the troubleshooting table, answered with *Toch doorgaan* (by the owner); the warning about missing native debug symbols left as it is. *Opslaan*.
+4. *Publicatieoverzicht*: three changes, *Productie 0.7.0 — Volledige uitrol starten* and the two country changes; *3 wijzigingen indienen voor beoordeling* → *Wijzigingen ter beoordeling sturen*. Play: *3 wijzigingen verstuurd voor beoordeling*, usually within 7 days. *Beheerd publiceren* is off, so the release goes live in all countries as soon as Google approves it.
+
 ### The Google group for the closed test (prepared 2026-10-28)
 
 Testers come in through a Google group instead of a mailing list: they add themselves, and Play Console needs no change per tester. The owner creates it at groups.google.com with the Google account of the developer account (Play Console only accepts the group's full address, so note it):
