@@ -3,8 +3,8 @@
 Zangbundel ("songbook" in Dutch) is a mobile songbook app for singing together around a campfire, for example at scouting events. One phone is the **leader** (*kampvuurleider*): it starts a campfire, advertises a Bluetooth Low Energy beacon and broadcasts the lyrics of the current song to every **singer** (*zanger*) phone around the fire. No internet, Wi-Fi, hotspot or pairing is involved. Lyrics come from external, git-hosted song libraries, so copyright and licences are managed outside the app.
 
 <p>
-<a href="https://apps.apple.com/app/zangbundel/id6843350688"><img alt="Download on the App Store" src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" height="54"></a>
-<a href="https://play.google.com/store/apps/details?id=nl.pe1mew.zangbundel.app"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a>
+<a href="https://apps.apple.com/app/zangbundel/id6843350688"><img alt="Download on the App Store" src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" width="162" align="middle"></a>
+<a href="https://play.google.com/store/apps/details?id=nl.pe1mew.zangbundel.app"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="208" align="middle"></a>
 </p>
 
 Free, without ads, accounts or tracking. A campfire needs one Android phone to lead it; singers can use Android phones or iPhones. The signed Android APK is also on [GitHub Releases](https://github.com/pe1mew/Zangbundel/releases/latest).
