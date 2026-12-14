@@ -493,6 +493,11 @@
 **Root cause**: Choosing *No* for France grew the dialog with an information box, which moved *Save* down; the click used the position from the screenshot taken before the answer. Same mechanism as "Tapping a remembered coordinate after the screen changed".
 **Fix**: Answered again, screenshot after the last answer, *Save* clicked at its new place; *Missing Compliance* gone after a reload. In a browser, click by `ref` from `find` rather than by a coordinate after anything on the page changed.
 
+### GitHub sizes a README image by `width` only: `height` becomes a cap (2026-12-14)
+**Problem**: The README's App Store badge (`height="54"`) showed 40 px high and Google Play's (`height="80"`) 54 px visible, sitting higher.
+**Root cause**: GitHub rewrites `height="N"` to `style="height: auto; max-height: Npx"`, so an image smaller than N keeps its natural size (Apple's SVG is 120 × 40); Google's PNG carries 41 px of transparent margin all round (646 × 250), and inline images align on the baseline.
+**Fix**: Set `width` (kept as given) and `align="middle"` (kept); size a padded badge by its visible part. `gh api markdown -f mode=gfm -f text=…` shows what GitHub keeps; measure in the page (`getBoundingClientRect`) before pushing.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.
