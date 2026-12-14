@@ -537,8 +537,9 @@
      - `proposed` — the shape is named, no check exists yet
      - `live` — the check exists AND a seeded positive has made it go red.
        Nothing becomes `live` on the author's read of it.
-     - `rejected` — triaged and judged NOT mechanizable; the Check cell
-       carries the reason. Kept, not deleted.
+     - `rejected` — judged NOT mechanizable; the Check cell carries the
+       reason. Optional: no step writes it since review-changes Step 3.1
+       dropped its per-finding triage (framework v1.57.0). Kept, not deleted.
      - `retired` — the class can no longer occur; say what removed it
 
      OCCURRENCES here counts sightings AFTER the row went `live` only.
