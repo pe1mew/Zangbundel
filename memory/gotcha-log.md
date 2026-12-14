@@ -498,6 +498,11 @@
 **Root cause**: GitHub rewrites `height="N"` to `style="height: auto; max-height: Npx"`, so an image smaller than N keeps its natural size (Apple's SVG is 120 × 40); Google's PNG carries 41 px of transparent margin all round (646 × 250), and inline images align on the baseline.
 **Fix**: Set `width` (kept as given) and `align="middle"` (kept); size a padded badge by its visible part. `gh api markdown -f mode=gfm -f text=…` shows what GitHub keeps; measure in the page (`getBoundingClientRect`) before pushing.
 
+### A check that prints a diff but does not count it passed for two weeks (2026-12-14)
+**Problem**: The F-Droid upload file (metadata without comments) was not what `fdroid rewritemeta` writes, so fdroiddata's CI would have failed it; every container test since 0.5.2 (2026-11-28) passed.
+**Root cause**: `scandelete` was added above `sudo`, and `rewritemeta` moves it below `gradle`. The script printed rewritemeta's diff under "comments only is fine" but did not compare it, and `rewritemeta` exits 0 whatever it rewrites; the docs repeated a check of 2026-10-28, before `scandelete` existed.
+**Fix**: The script now compares the comment-stripped file with rewritemeta's output and fails on any difference (seeded: the old order fails), and saves that output as the file to upload. A check that shows output for a human to read is not a check: make it fail.
+
 ## Promoted
 
 <!-- Track gotchas that have been promoted to topic files or the memory index.
@@ -561,3 +566,4 @@
 | 2026-10-18 | A "section N.M" reference in `design/ble-protocol.md` pointing at a heading that no longer exists after renumbering | `scripts/check-design.sh` | live | 2 (2026-10-25: caught "section 9.9" in a change row; 2026-12-07: caught "section 2.4", meant as the FRD's, in a change row of the protocol) |
 | 2026-10-25 | A bare "(N.M)" reference in `design/ble-protocol.md` pointing at a heading that does not exist (the "(9.9)" of error `0x8A`) | `scripts/check-design.sh`, extended to parenthesised numbers | proposed | 1 |
 | 2026-10-18 | A downstream spec whose "Depends on" header names an FRD version other than the FRD's current one | `scripts/check-design.sh` | live | 1 (2026-12-07: caught `design/architecture.md` and `design/test-plan.md` still on FRD v0.31 after the bump to v0.32) |
+| 2026-12-14 | The F-Droid metadata without comments differs from what `fdroid rewritemeta` writes (a key in another place), which fdroiddata's CI rejects | `scripts/fdroid-container-test.sh` | live (seeded 2026-12-14: `scandelete` above `sudo` made it fail, exit 1) | 0 |

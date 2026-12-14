@@ -3,9 +3,10 @@
 # Set to 0.2.0 on 2026-10-28, the owner's decision to submit with 0.2.0 rather than the production release; for
 # every later release set the Builds entry and CurrentVersion to its tag commit. Store texts and graphics are not here: F-Droid reads them from
 # fastlane/metadata/android/ in the source repository at the tag.
+# Categories from fdroiddata's config/categories.yml; Multimedia dropped 2026-12-14, one of the wide categories
+# that the new-app template asks to avoid (they have no description there and are to be removed).
 Categories:
   - Lyrics
-  - Multimedia
 License: Apache-2.0
 AuthorName: Remko Welling
 AuthorEmail: zangbundel@rfsee.nl
@@ -27,10 +28,6 @@ Builds:
     versionCode: 2026121101
     commit: 8fba9de28a491cea7bb3a11db848b8af4e4539f9
     subdir: android/app
-    # Fuzz findings are kept as their raw input, for the regression replay in `check` (test plan 3.4); one is a
-    # ZIP file, which the scanner reports as a binary. They are test data only and never part of the APK.
-    scandelete:
-      - android/core/songformat/src/fuzz/resources
     # The build asks Gradle for a JDK 17 toolchain, as CI uses; the buildserver is Debian 13, which has only
     # JDK 21, so JDK 17 comes from Debian 12 as in other recipes.
     sudo:
@@ -40,6 +37,11 @@ Builds:
       - update-java-alternatives -s java-1.17.0-openjdk-amd64
     gradle:
       - yes
+    # Fuzz findings are kept as their raw input, for the regression replay in `check` (test plan 3.4); one is a
+    # ZIP file, which the scanner reports as a binary. They are test data only and never part of the APK.
+    # After gradle, where fdroid rewritemeta puts it (2026-12-14).
+    scandelete:
+      - android/core/songformat/src/fuzz/resources
 
 AllowedAPKSigningKeys: 57867b3fc14d1f35f63840a841bb05f6ddfda9c36dc058295f87f546a2c89b10
 

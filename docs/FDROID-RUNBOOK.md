@@ -12,6 +12,8 @@ Status 2026-11-03: the merge request !54679 for 0.2.0 was closed by a maintainer
 
 Status 2026-12-14: **the owner pulls the resubmission forward, now that 0.7.0 is on Google Play for everyone and on the App Store.** The inclusion policy, read that day, asks 6 months of public development (2027-04-18 for this repository), unless the app has proven users; the merge request asks for that exception. `docs/fdroid/merge-request.md` and the metadata file are on 0.7.0 (tag commit `8fba9de`), whose container test passed on 2026-12-11 and again on 2026-12-14 against that day's fdroiddata (`design/test-results/2026-12-14-fdroid-0.7.0.md`). Open: the owner opens the merge request (Step 9).
 
+Status 2026-12-14 (evening): **merge request !62307 opened** (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62307), *New app: Zangbundel*, from a fresh fork `pe1mew/fdroiddata` (the old fork, which carried the 0.2.0 commits on its `master`, was deleted), branch `nl.pe1mew.zangbundel.app`: one new file against F-Droid's `master` `45061257`, the upload file `dece4f29…` (rewritemeta's output, categories `Lyrics` only), squash and delete-source-branch on, maintainers may push. The `/label` line of the description did not set a label (only members can). Both its pipelines passed (branch 3198622936, merge request 3198634705, all jobs including `fdroid build` and `check apk`); the earlier uploads had failed on `fdroid rewritemeta` (`design/test-results/2026-12-14-fdroid-0.7.0.md`). The four non-Info Reports findings are explained in a comment. Open: the reviewers; answer promptly.
+
 Status 2026-10-20: requirements investigated; code licence changed to plain Apache 2.0 and the app artwork to CC BY-SA 4.0, so the app qualifies with no anti-feature label; the background photograph is the owner's, needs no consent and is CC BY-SA 4.0 like the other app graphics; store texts and graphics exist for Play (`docs/store-listing/`). No app code exists yet, so nothing can be built or submitted; the steps below are what to do from the first release on. The signing decision (Step 3) is made: the owner's own app signing key in every channel, keystore created 2026-10-20.
 
 ## What F-Droid is, in one paragraph
@@ -218,7 +220,7 @@ Before a release exists, for a pushed commit:
 bash scripts/fdroid-container-test.sh --commit HEAD --no-binaries
 ```
 
-Fix the YAML or the app until all of them pass. `checkupdates` reports *No matching tags found* until the first `v` tag exists; that is expected. `rewritemeta` only drops the file's comments.
+Fix the YAML or the app until all of them pass. `checkupdates` reports *No matching tags found* until the first `v` tag exists; that is expected. Since 2026-12-14 the script fails when `rewritemeta` changes more than the comments, and saves its output as `out/rewritemeta.yml`, which is the file to upload: from 0.5.2 (2026-11-28) to 2026-12-14 `rewritemeta` moved `scandelete` below `gradle` on every run, shown in the log but not counted, so the comment-stripped file differed from what fdroiddata's CI accepts.
 
 ### Step 9 — Merge request and review
 

@@ -35,6 +35,15 @@ if [ "${1:-}" = "--inside" ]; then
   step fdroid rewritemeta "$app" || failed=1
   echo "--- what rewritemeta changes (comments only is fine):"
   diff /tmp/before.yml "metadata/$app.yml"
+  # fdroiddata's CI rejects a file that rewritemeta would change, and the owner uploads the file without its
+  # comments, so that file must be exactly rewritemeta's output: a moved key fails here (scandelete, 2026-12-14).
+  grep -v '^ *#' /tmp/before.yml | tr -d '\r' > /tmp/upload.yml
+  if diff -q /tmp/upload.yml "metadata/$app.yml" > /dev/null; then
+    echo "=== rewritemeta: the file without comments is unchanged"
+  else
+    echo "=== REWRITEMETA CHANGES MORE THAN COMMENTS: reorder docs/fdroid/$app.yml as above"; failed=1
+  fi
+  mkdir -p /out && cp "metadata/$app.yml" /out/rewritemeta.yml
   cp /tmp/before.yml "metadata/$app.yml"
   # Fails with "No matching tags found" until the first v<major>.<minor>.<patch> tag exists: reported, not counted.
   step fdroid checkupdates --allow-dirty "$app"
@@ -77,6 +86,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -u vagrant --entrypoint /bin/bash \
 result=$?
 echo "image $(docker image inspect --format '{{index .RepoDigests 0}}' "$image")"
 grep -E "^=== |^fdroidserver |problems found|No matching tags" "$out/fdroid.log"
+[ -f "$out/out/rewritemeta.yml" ] && echo "rewritemeta output (the file to upload): $out/out/rewritemeta.yml"
 
 apk=$(ls "$out"/out/unsigned/*.apk 2>/dev/null | head -1)
 if [ -n "$apk" ]; then
