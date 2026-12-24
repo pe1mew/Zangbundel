@@ -18,6 +18,8 @@ Status 2026-12-18: **!62307 merged** by linsui at 14:20 UTC, squashed into fdroi
 
 Status 2026-12-20: **not yet on f-droid.org, and nothing to do on our side.** The merge missed a build cycle: F-Droid's current cycle (`repo/status/build.json`) started 2026-12-17 10:36 UTC from fdroiddata `3330575a` (committed 10:14 that day), 28 hours before the merge, so it does not contain the app; the last published index (`repo/entry.json`) is from 2026-12-16 17:31 UTC. The metadata on fdroiddata master is byte-identical to the one the pipelines passed (`dece4f29…`). The app comes with the next cycle, which starts from a newer fdroiddata after this one is signed and deployed.
 
+Status 2026-12-24: **the app is in F-Droid**, https://f-droid.org/packages/nl.pe1mew.zangbundel.app/, 0.7.0 (2026121101), *Added on Dec 23, 2026*, *built and signed by the original developer*, no anti-feature. The APK F-Droid serves is byte-identical to the GitHub release's (`c93f3910…7fb0b3`, `design/test-results/2026-12-14-fdroid-0.7.0.md`). *After inclusion* is done. Next: Step 10, the first update that F-Droid picks up from a tag by itself.
+
 Status 2026-10-20: requirements investigated; code licence changed to plain Apache 2.0 and the app artwork to CC BY-SA 4.0, so the app qualifies with no anti-feature label; the background photograph is the owner's, needs no consent and is CC BY-SA 4.0 like the other app graphics; store texts and graphics exist for Play (`docs/store-listing/`). No app code exists yet, so nothing can be built or submitted; the steps below are what to do from the first release on. The signing decision (Step 3) is made: the owner's own app signing key in every channel, keystore created 2026-10-20.
 
 ## What F-Droid is, in one paragraph
@@ -242,9 +244,9 @@ Fix the YAML or the app until all of them pass. `checkupdates` reports *No match
 
 ### After inclusion
 
-- [ ] Add the F-Droid link next to the Play link on the join page `docs/j/index.html` and in the README (FRD FR-DIST-01).
-- [ ] Option A: add F-Droid's certificate SHA-256 for this app to `assetlinks.json` (RUNBOOK Step 5c) so App Links verify on F-Droid copies too.
-- [ ] Mention F-Droid in the privacy policy's "where to get the app" text if it names stores.
+- [x] Add the F-Droid link next to the Play link on the join page `docs/j/index.html` and in the README (FRD FR-DIST-01). *2026-12-24:* a text link under the store button, hidden on an iPhone or iPad; in the README the badge and the status.
+- [x] *Not needed: option B, F-Droid serves our own signed APK.* Option A: add F-Droid's certificate SHA-256 for this app to `assetlinks.json` (RUNBOOK Step 5c) so App Links verify on F-Droid copies too.
+- [x] Mention F-Droid in the privacy policy's "where to get the app" text if it names stores. *2026-12-24:* it has no such text; it names Google Play only for that store's age group, so it stays as it is.
 
 ## Common problems
 

@@ -52,11 +52,13 @@
     <a class="btn primary" data-open href="#">Open in Zangbundel</a>
     <p class="muted">Staat Zangbundel nog niet op je telefoon? Installeer de app en scan de QR-code daarna opnieuw.</p>
     <a class="btn secondary" data-play href="#">Installeren via Google Play</a>
+    <p class="muted" data-fdroid>Of installeer via <a href="https://f-droid.org/packages/nl.pe1mew.zangbundel.app/">F-Droid</a>; het is dezelfde app.</p>
   </div>
   <div id="nl-install" class="hidden">
     <h2>Installeren</h2>
     <p>Zangbundel is de liedbundel-app voor rond het kampvuur. De leider stuurt de liedtekst via Bluetooth naar iedereen rond het vuur; internet is daarna niet nodig.</p>
     <a class="btn primary" data-play href="#">Installeren via Google Play</a>
+    <p class="muted" data-fdroid>Of installeer via <a href="https://f-droid.org/packages/nl.pe1mew.zangbundel.app/">F-Droid</a>; het is dezelfde app.</p>
     <p class="muted">Heb je een QR-code van de leider gescand? Installeer eerst de app en scan de code daarna opnieuw om mee te zingen.</p>
   </div>
   <div id="nl-bad" class="hidden bad">
@@ -77,11 +79,13 @@
     <a class="btn primary" data-open href="#">Open in Zangbundel</a>
     <p class="muted">Don't have Zangbundel yet? Install the app, then scan the QR code again.</p>
     <a class="btn secondary" data-play href="#">Install from Google Play</a>
+    <p class="muted" data-fdroid>Or install from <a href="https://f-droid.org/packages/nl.pe1mew.zangbundel.app/">F-Droid</a>; it is the same app.</p>
   </div>
   <div id="en-install" class="hidden">
     <h2>Install</h2>
     <p>Zangbundel is the songbook app for the campfire. The leader sends the lyrics over Bluetooth to everyone around the fire; no internet is needed after that.</p>
     <a class="btn primary" data-play href="#">Install from Google Play</a>
+    <p class="muted" data-fdroid>Or install from <a href="https://f-droid.org/packages/nl.pe1mew.zangbundel.app/">F-Droid</a>; it is the same app.</p>
     <p class="muted">Scanned a QR code from the leader? Install the app first, then scan the code again to join.</p>
   </div>
   <div id="en-bad" class="hidden bad">
@@ -154,6 +158,9 @@
     a.href = STORE_IOS;
     a.textContent = a.textContent.replace("via Google Play", "via de App Store").replace("from Google Play", "from the App Store");
   });
+
+  // F-Droid is for Android only (in F-Droid since 2026-12-23).
+  if (isApple) setAll("[data-fdroid]", function (p) { p.classList.add("hidden"); });
 
   function render() {
     setAll("section > div", function (d) { d.classList.add("hidden"); });
